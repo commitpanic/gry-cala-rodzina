@@ -51,6 +51,9 @@ const USTAWIENIA = {
   uderzenNaSpadanie: 4,           // przez ile uderzeń melodii kwadracik leci z góry do linii
   spadanieNajkrocej: 1.8,         // ...ale nie krócej niż tyle sekund
   spadanieNajdluzej: 2.8,         // ...i nie dłużej niż tyle sekund
+  // Prędkość melodii w procentach: 100 = prawdziwe tempo melodii, mniej = wolniej
+  predkosciMelodii: [40, 50, 60, 70, 80, 90, 100],
+  predkoscMelodiiNaStart: 60,     // tak jest, dopóki nie zmienisz
 };
 
 // Oceny trafienia
@@ -64,6 +67,8 @@ const OCENY = {
 // ---------- KLAWISZE PIANINA ----------
 // Białe klawisze – na nie spadają prostokąty.
 // "klawisz" to litera na klawiaturze komputera, "czestotliwosc" to wysokość dźwięku.
+// W grze na punkty jest 7 klawiszy (C–H). Wyższe (C2 D2 E2 F2) pojawiają się tylko
+// w swobodnym graniu, kiedy melodia ich potrzebuje.
 const BIALE = [
   { nuta: 'C', klawisz: 'A', kod: 'KeyA', czestotliwosc: 261.63, kolor: '#ff5a5f' },
   { nuta: 'D', klawisz: 'S', kod: 'KeyS', czestotliwosc: 293.66, kolor: '#ff9f1c' },
@@ -72,7 +77,12 @@ const BIALE = [
   { nuta: 'G', klawisz: 'G', kod: 'KeyG', czestotliwosc: 392.00, kolor: '#4cc9f0' },
   { nuta: 'A', klawisz: 'H', kod: 'KeyH', czestotliwosc: 440.00, kolor: '#6c8cff' },
   { nuta: 'H', klawisz: 'J', kod: 'KeyJ', czestotliwosc: 493.88, kolor: '#c77dff' },
+  { nuta: 'C2', klawisz: 'K', kod: 'KeyK', czestotliwosc: 523.25, kolor: '#ff7eb6' },
+  { nuta: 'D2', klawisz: 'L', kod: 'KeyL', czestotliwosc: 587.33, kolor: '#ffb86b' },
+  { nuta: 'E2', klawisz: ';', kod: 'Semicolon', czestotliwosc: 659.25, kolor: '#fff07a' },
+  { nuta: 'F2', klawisz: "'", kod: 'Quote', czestotliwosc: 698.46, kolor: '#7af0b8' },
 ];
+const BIALE_NA_PUNKTY = 7;   // ile białych klawiszy jest w grze na punkty
 
 // Czarne klawisze – można na nich grać dla zabawy, ale prostokąty na nie nie spadają.
 // "po" mówi, za którym białym klawiszem leży czarny (0 = za C, 1 = za D, ...).
@@ -82,10 +92,12 @@ const CZARNE = [
   { nuta: 'Fis', klawisz: 'R', kod: 'KeyR', czestotliwosc: 369.99, po: 3 },
   { nuta: 'Gis', klawisz: 'T', kod: 'KeyT', czestotliwosc: 415.30, po: 4 },
   { nuta: 'B',   klawisz: 'Y', kod: 'KeyY', czestotliwosc: 466.16, po: 5 },
+  { nuta: 'Cis2', klawisz: 'U', kod: 'KeyU', czestotliwosc: 554.37, po: 7 },
+  { nuta: 'Dis2', klawisz: 'I', kod: 'KeyI', czestotliwosc: 622.25, po: 8 },
 ];
 const KOLOR_CZARNYCH = '#b9a6ff';   // kolor poświaty czarnych prostokątów
 // Litery czarnych klawiszy do napisów, np. "W E R T Y" (zmieniają się same, gdy zmienisz klawisze wyżej)
-const LITERY_CZARNYCH = CZARNE.map((kl) => kl.klawisz).join(' ');
+const LITERY_CZARNYCH = CZARNE.filter((kl) => kl.po + 1 < BIALE_NA_PUNKTY).map((kl) => kl.klawisz).join(' ');
 
 
 // ---------- PIOSENKI ----------
@@ -94,14 +106,21 @@ const LITERY_CZARNYCH = CZARNE.map((kl) => kl.klawisz).join(' ');
 // Możesz dopisać własną – wystarczy skopiować jedną piosenkę i zmienić nazwę i nuty.
 //
 //  nuty  – numery białych klawiszy: 0=C 1=D 2=E 3=F 4=G 5=A 6=H
+//          wyższe: 7=C2 8=D2 9=E2 10=F2 (tylko w swobodnym graniu)
+//          czarne klawisze piszemy nazwą w cudzysłowie: 'Cis' 'Dis' 'Fis' 'Gis' 'B'
 //  rytm  – jak długo trwa każda nuta: 1 = ćwierćnuta (jedno uderzenie), 2 = półnuta,
 //          4 = cała nuta, 0.5 = ósemka, 1.5 = ćwierćnuta z kropką
 //  tempo – ile uderzeń na minutę (w swobodnym graniu kwadraciki spadają w tym rytmie)
 //
+//  swieta – true = świąteczna melodia (na liście ma choinkę 🎄)
+//  krotko – krótsza nazwa na wąski ekran (niekonieczna)
+//
 //  W grze na punkty liczą się tylko nuty – kwadraciki spadają równo, jak w marszu.
+//  Melodie z wysokimi albo czarnymi klawiszami są tylko w swobodnym graniu.
 const PIOSENKI = [
   {
     nazwa: 'Wlazł kotek na płotek',
+    krotko: 'Wlazł kotek',
     tempo: 100,
     nuty: [4, 2,   2,   3, 1,   1,   0,   2,   4,   4, 2,   2,   3, 1,   1,   0,   2,   0],
     rytm: [1, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 2,   1, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 2],
@@ -124,6 +143,7 @@ const PIOSENKI = [
   },
   {
     nazwa: 'Twinkle, Twinkle, Little Star',
+    krotko: 'Twinkle, Twinkle',
     tempo: 100,
     nuty: [0, 0, 4, 4, 5, 5, 4,   3, 3, 2, 2, 1, 1, 0,
            4, 4, 3, 3, 2, 2, 1,   4, 4, 3, 3, 2, 2, 1,
@@ -134,6 +154,7 @@ const PIOSENKI = [
   },
   {
     nazwa: 'Mary Had a Little Lamb',
+    krotko: 'Mary Had a Lamb',
     tempo: 110,
     nuty: [2, 1, 0, 1, 2, 2, 2,   1, 1, 1,   2, 4, 4,
            2, 1, 0, 1, 2, 2, 2, 2,   1, 1, 2, 1, 0],
@@ -150,6 +171,7 @@ const PIOSENKI = [
   },
   {
     nazwa: 'Jingle Bells',
+    swieta: true,
     tempo: 120,
     nuty: [2, 2, 2,   2, 2, 2,   2, 4, 0,   1,   2,
            3, 3, 3,   3,   3, 2, 2, 2,   2,     2, 1, 1, 2,   1, 4,
@@ -218,7 +240,88 @@ const PIOSENKI = [
     rytm: [1, 1, 1, 4,   1, 1, 1, 4,   1, 1, 1, 2, 2, 2, 2, 4,
            1, 1, 1, 3, 1, 2, 1, 1, 4,   1, 1, 2, 2, 2, 2, 4],
   },
+  {
+    nazwa: 'Row, Row, Row Your Boat',
+    krotko: 'Row Your Boat',
+    tempo: 100,
+    nuty: [0,   0,   0, 1,   2,     2, 1,   2, 3,   4,
+           7,   7,   7,   4,   4,   4,   2,   2,   2,   0,   0,   0,
+           4, 3,   2, 1,   0],
+    rytm: [1.5, 1.5, 1, 0.5, 1.5,   1, 0.5, 1, 0.5, 3,
+           0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,
+           1, 0.5, 1, 0.5, 3],
+  },
+  {
+    nazwa: 'Happy Birthday',
+    tempo: 100,
+    nuty: [0,   0,   1, 0, 3, 2,   0,   0,   1, 0, 4, 3,
+           0,   0,   7, 5, 3, 2, 1,   'B', 'B', 5, 3, 4, 3],
+    rytm: [0.5, 0.5, 1, 1, 1, 2,   0.5, 0.5, 1, 1, 1, 2,
+           0.5, 0.5, 1, 1, 1, 1, 2,   0.5, 0.5, 1, 1, 1, 2],
+  },
+
+  // ---------- KOLĘDY ----------
+  {
+    nazwa: 'Lulajże, Jezuniu',
+    swieta: true,
+    tempo: 96,
+    nuty: [2, 2, 2, 4,   3,   2, 3, 1,   1, 3, 5, 4,
+           2, 2, 2, 4,   3,   2, 3, 1,   4, 3, 3, 2,
+           4, 4, 7, 6,   5,   4,         3, 3, 5, 5, 4,
+           2, 2, 2, 4,   3,   2, 3, 1,   4, 3, 3, 2],
+    rytm: [1, 1, 1, 1.5, 0.5, 1, 2, 1,   1, 1, 1, 3,
+           1, 1, 1, 1.5, 0.5, 1, 2, 1,   1, 1, 1, 3,
+           1, 1, 1, 1.5, 0.5, 1,         1, 1, 1, 1, 2,
+           1, 1, 1, 1.5, 0.5, 1, 2, 1,   1, 1, 1, 3],
+  },
+  {
+    nazwa: 'Cicha noc',
+    swieta: true,
+    tempo: 90,
+    nuty: [4,   5,   4, 2,   4,   5,   4, 2,   8, 8, 6,   7, 7, 4,
+           5, 5, 7,   6,   5,   4,   5,   4, 2,
+           5, 5, 7,   6,   5,   4,   5,   4, 2,
+           8, 8, 10,  8,   6,   7, 9,
+           7, 4, 2,   4,   3,   1,   0],
+    rytm: [1.5, 0.5, 1, 3,   1.5, 0.5, 1, 3,   2, 1, 3,   2, 1, 3,
+           2, 1, 1.5, 0.5, 1,   1.5, 0.5, 1, 3,
+           2, 1, 1.5, 0.5, 1,   1.5, 0.5, 1, 3,
+           2, 1, 1.5, 0.5, 1,   3, 3,
+           1, 1, 1,   1.5, 0.5, 1,   3],
+  },
+  {
+    nazwa: 'Pójdźmy wszyscy do stajenki',
+    krotko: 'Pójdźmy do stajenki',
+    swieta: true,
+    tempo: 110,
+    nuty: [4, 5, 4, 5, 4, 7, 9, 7,   4, 5, 4, 5, 4, 7, 9, 7,
+           10, 9, 8, 8, 9, 8, 7, 7,   6, 6, 5, 6, 7, 8, 9, 9,
+           10, 9, 8, 8, 9, 8, 7, 7,   6, 6, 5, 6, 7, 8, 9, 9],
+    rytm: [1, 1, 1, 1, 1, 1, 1, 2,   1, 1, 1, 1, 1, 1, 1, 2,
+           1, 1, 1, 1, 1, 1, 1, 2,    1, 1, 1, 1, 1, 1, 1, 2,
+           1, 1, 1, 1, 1, 1, 1, 2,    1, 1, 1, 1, 1, 1, 1, 2],
+  },
 ];
+
+// Nuta z piosenki → kwadracik: numer to biały klawisz, nazwa (np. 'B') to czarny
+function kafelNuty(nuta) {
+  if (typeof nuta === 'number') return { kolumna: nuta, czarny: false };
+  return { kolumna: CZARNE.findIndex((kl) => kl.nuta === nuta), czarny: true };
+}
+
+// Ile białych klawiszy potrzebuje melodia (co najmniej 7)
+function klawiszeMelodii(piosenka) {
+  let ile = BIALE_NA_PUNKTY;
+  for (const nuta of piosenka.nuty) {
+    const { kolumna, czarny } = kafelNuty(nuta);
+    ile = Math.max(ile, czarny ? CZARNE[kolumna].po + 2 : kolumna + 1);
+  }
+  return ile;
+}
+
+// W grze na punkty tylko melodie na 7 białych klawiszy
+const PIOSENKI_NA_PUNKTY = PIOSENKI.filter((p) => klawiszeMelodii(p) === BIALE_NA_PUNKTY &&
+                                                  p.nuty.every((n) => typeof n === 'number'));
 
 // Jak długo trwa nuta nr i (w uderzeniach). Gdy rytmu brak – 1 uderzenie.
 function dlugoscNuty(piosenka, i) {
@@ -249,6 +352,7 @@ let spadanieSwobodne = 2.4;    // ile sekund kwadracik leci w tej melodii
 let najkrotszyOdstep = 1;      // najkrótszy odstęp (w sekundach) między nutami w tej samej kolumnie
 let koniecMelodiiOd = -1;
 let najlepszeWyniki = wczytajWyniki();   // najlepszy procent dla każdej melodii
+let predkoscMelodii = wczytajPredkosc(); // prędkość swobodnego grania w procentach (100 = prawdziwe tempo)
 let zycia = USTAWIENIA.zycia;
 let poziom = 1;
 let rekord = wczytajRekord();
@@ -267,6 +371,20 @@ let koniecOd = 0;              // kiedy skończyła się gra
 let napisPoziomu = 0;          // jak długo jeszcze pokazywać „Poziom X!”
 let trzesienie = 0;            // trzęsienie ekranu po pudle
 let wyciszone = false;
+
+let bialeWGrze = BIALE_NA_PUNKTY;   // ile białych klawiszy widać teraz na pianinie
+
+// Ile czarnych klawiszy widać (tylko te, które leżą między widocznymi białymi)
+function czarneWGrze() {
+  return CZARNE.filter((kl) => kl.po + 1 < bialeWGrze).length;
+}
+
+// Zmiana liczby klawiszy – pianino i plansza układają się od nowa
+function ustawKlawisze(ile) {
+  if (ile === bialeWGrze) return;
+  bialeWGrze = ile;
+  dopasujRozmiar();
+}
 
 const wcisnieteBiale = new Array(BIALE.length).fill(-10);   // kiedy naciśnięto klawisz
 const wcisnieteCzarne = new Array(CZARNE.length).fill(-10);
@@ -292,14 +410,14 @@ function dopasujRozmiar() {
   plotno.style.height = L.H + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-  L.gameW = Math.min(L.W, 760);                 // szerokość pianina
+  L.gameW = Math.min(L.W, 108 * bialeWGrze);    // szerokość pianina (więcej klawiszy = szersze)
   L.offX = (L.W - L.gameW) / 2;                 // odstęp z lewej (żeby było na środku)
   L.hudH = 60;                                  // górny pasek z sercami i punktami
   L.kbH = ogranicz(L.H * 0.24, 110, 220);       // wysokość klawiatury
   L.kbTop = L.H - L.kbH;                        // gdzie zaczyna się klawiatura
   L.playTop = L.hudH;
   L.playH = Math.max(100, L.kbTop - L.playTop); // wysokość planszy, po której spadają prostokąty
-  L.laneW = L.gameW / BIALE.length;             // szerokość jednej kolumny
+  L.laneW = L.gameW / bialeWGrze;               // szerokość jednej kolumny
   L.kafelBazowy = ogranicz(Math.min(L.laneW * 0.8, L.playH * 0.12), 30, 90); // zwykła wysokość kwadracika
   L.czarnyW = L.laneW * 0.58;                   // szerokość czarnego klawisza
   L.czarnyH = (L.kbH - 6) * 0.56;               // wysokość czarnego klawisza
@@ -444,6 +562,25 @@ function zapiszRekord(wynik) {
   }
 }
 
+// Swobodne granie: wybrana prędkość
+function wczytajPredkosc() {
+  try {
+    const p = parseInt(localStorage.getItem('spadajace-nuty-predkosc'), 10);
+    if (USTAWIENIA.predkosciMelodii.includes(p)) return p;
+  } catch (e) {
+    // trudno
+  }
+  return USTAWIENIA.predkoscMelodiiNaStart;
+}
+
+function zapiszPredkosc() {
+  try {
+    localStorage.setItem('spadajace-nuty-predkosc', String(predkoscMelodii));
+  } catch (e) {
+    // trudno
+  }
+}
+
 // Swobodne granie: najlepszy procent dla każdej melodii, np. { "Panie Janie": 87 }
 function wczytajWyniki() {
   try {
@@ -485,6 +622,7 @@ function wyzeruj() {
 function nowaGra() {
   wyzeruj();
   tryb = 'zycia';
+  ustawKlawisze(BIALE_NA_PUNKTY);
   licznikPojawiania = 0.6;
   piosenkaNr = 0;
   nutaNr = 0;
@@ -501,7 +639,9 @@ function zacznijMelodie(nr) {
   wybranaPiosenka = nr;
   const piosenka = PIOSENKI[nr];
   nazwaPiosenki = piosenka.nazwa;
-  const sekNaUderzenie = 60 / (piosenka.tempo || 100);
+  ustawKlawisze(klawiszeMelodii(piosenka));   // pianino dokłada wysokie klawisze, jeśli trzeba
+  // Prędkość: 100% = prawdziwe tempo melodii, 60% = wolniej
+  const sekNaUderzenie = 60 / tempoGry(piosenka);
 
   // Jak długo kwadracik leci – zależy od tempa melodii
   spadanieSwobodne = ogranicz(
@@ -515,12 +655,14 @@ function zacznijMelodie(nr) {
   najkrotszyOdstep = Infinity;
   const ostatniaWKolumnie = {};
   let t = spadanieSwobodne + 0.8;   // chwila na przygotowanie
-  piosenka.nuty.forEach((kolumna, i) => {
-    nutyDoZagrania.push({ kolumna, czas: t });
-    if (ostatniaWKolumnie[kolumna] !== undefined) {
-      najkrotszyOdstep = Math.min(najkrotszyOdstep, t - ostatniaWKolumnie[kolumna]);
+  piosenka.nuty.forEach((nuta, i) => {
+    const { kolumna, czarny } = kafelNuty(nuta);
+    nutyDoZagrania.push({ kolumna, czarny, czas: t });
+    const klucz = (czarny ? 'c' : 'b') + kolumna;
+    if (ostatniaWKolumnie[klucz] !== undefined) {
+      najkrotszyOdstep = Math.min(najkrotszyOdstep, t - ostatniaWKolumnie[klucz]);
     }
-    ostatniaWKolumnie[kolumna] = t;
+    ostatniaWKolumnie[klucz] = t;
     t += dlugoscNuty(piosenka, i) * sekNaUderzenie;
   });
   if (!isFinite(najkrotszyOdstep)) najkrotszyOdstep = 1;
@@ -537,12 +679,34 @@ function pokazStart() {
   stan = 'start';
   prostokaty = [];
   efekty = [];
+  ustawKlawisze(BIALE_NA_PUNKTY);
 }
 
 function pokazListe() {
   stan = 'wybor';
   prostokaty = [];
   efekty = [];
+  ustawKlawisze(BIALE_NA_PUNKTY);
+}
+
+// ---------- Prędkość swobodnego grania ----------
+// Tempo, w jakim naprawdę gramy (uderzenia na minutę)
+function tempoGry(piosenka) {
+  return ((piosenka.tempo || 100) * predkoscMelodii) / 100;
+}
+
+// kierunek: -1 = wolniej, +1 = szybciej
+function zmienPredkosc(kierunek) {
+  const lista = USTAWIENIA.predkosciMelodii;
+  let i = lista.indexOf(predkoscMelodii);
+  if (i < 0) i = lista.indexOf(USTAWIENIA.predkoscMelodiiNaStart);
+  i = ogranicz(i + kierunek, 0, lista.length - 1);
+  predkoscMelodii = lista[i];
+  zapiszPredkosc();
+}
+
+function tekstPredkosciMelodii() {
+  return predkoscMelodii >= 100 ? `${predkoscMelodii}% – prawdziwe tempo` : `${predkoscMelodii}%`;
 }
 
 // Prędkość na obecnym poziomie: 1,00 → 1,05 → 1,10 → ...
@@ -627,7 +791,7 @@ function wygladProstokata(p) {
 
 // Nad którym czarnym klawiszem jest palec / myszka (albo -1)
 function czarnyPodPalcem(x) {
-  for (let c = 0; c < CZARNE.length; c++) {
+  for (let c = 0; c < czarneWGrze(); c++) {
     const srodek = L.offX + (CZARNE[c].po + 1) * L.laneW;
     if (Math.abs(x - srodek) < L.czarnyW / 2) return c;
   }
@@ -643,11 +807,11 @@ function pojawNastepnyProstokat() {
 
   // Od wysokiego poziomu czasem zamiast nuty z piosenki spada prostokąt na czarny klawisz
   if (poziom >= USTAWIENIA.poziomCzarnych && Math.random() < USTAWIENIA.szansaCzarnych) {
-    prostokaty.push({ kolumna: Math.floor(Math.random() * CZARNE.length), poz: 0, czarny: true });
+    prostokaty.push({ kolumna: Math.floor(Math.random() * czarneWGrze()), poz: 0, czarny: true });
     return;
   }
 
-  const piosenka = PIOSENKI[piosenkaNr];
+  const piosenka = PIOSENKI_NA_PUNKTY[piosenkaNr];
   if (nutaNr === 0) nazwaPiosenki = piosenka.nazwa;
   prostokaty.push({ kolumna: piosenka.nuty[nutaNr], poz: 0, czarny: false });
   nutaNr++;
@@ -662,10 +826,10 @@ function pojawNastepnyProstokat() {
 
 // Nowy poziom = nowa piosenka (zaczynamy ją od początku, po krótkiej przerwie)
 function zmienPiosenke() {
-  piosenkaNr = (poziom - 1) % PIOSENKI.length;
+  piosenkaNr = (poziom - 1) % PIOSENKI_NA_PUNKTY.length;
   nutaNr = 0;
   przerwa = 2;
-  nazwaPiosenki = PIOSENKI[piosenkaNr].nazwa;
+  nazwaPiosenki = PIOSENKI_NA_PUNKTY[piosenkaNr].nazwa;
 }
 
 function aktualizujGre(dt) {
@@ -708,7 +872,7 @@ function aktualizujMelodie(dt) {
   while (nastepnaNuta < nutyDoZagrania.length &&
          nutyDoZagrania[nastepnaNuta].czas - czasPiosenki <= spadanieSwobodne) {
     const n = nutyDoZagrania[nastepnaNuta++];
-    prostokaty.push({ kolumna: n.kolumna, poz: 0, czarny: false, czas: n.czas });
+    prostokaty.push({ kolumna: n.kolumna, poz: 0, czarny: n.czarny, czas: n.czas });
   }
 
   // Miejsce każdego kwadracika wynika z czasu – dzięki temu rytm zawsze się zgadza
@@ -902,6 +1066,15 @@ function przelaczPauze() {
   else if (stan === 'pauza') stan = 'gra';
 }
 
+// Klawisze „-” i „+” zmieniają prędkość melodii
+function klawiszWolniej(kod) {
+  return kod === 'Minus' || kod === 'NumpadSubtract';
+}
+
+function klawiszSzybciej(kod) {
+  return kod === 'Equal' || kod === 'NumpadAdd';
+}
+
 // Klawisze 1–9 → numer 0–8 (albo -1)
 function numerZKlawisza(kod) {
   const m = /^(Digit|Numpad)([1-9])$/.exec(kod);
@@ -945,6 +1118,8 @@ function klawiszSterowania(e) {
     }
     else if (zatwierdz) zacznijMelodie(wybranaPiosenka);
     else if (wstecz) pokazStart();
+    else if (klawiszWolniej(kod)) zmienPredkosc(-1);
+    else if (klawiszSzybciej(kod)) zmienPredkosc(1);
     else return false;
     return true;
   }
@@ -957,6 +1132,10 @@ function klawiszSterowania(e) {
     return true;
   }
 
+  if (stan === 'wynik' && (klawiszWolniej(kod) || klawiszSzybciej(kod))) {
+    zmienPredkosc(klawiszWolniej(kod) ? -1 : 1);
+    return true;
+  }
   if (stan === 'koniec' || stan === 'wynik') {
     if (zatwierdz) grajZnowu();
     else if (wstecz) {
@@ -977,13 +1156,13 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
 
   const b = BIALE.findIndex((kl) => kl.kod === e.code);
-  if (b >= 0) {
+  if (b >= 0 && b < bialeWGrze) {
     e.preventDefault();
     nacisnijBialy(b);
     return;
   }
   const c = CZARNE.findIndex((kl) => kl.kod === e.code);
-  if (c >= 0) {
+  if (c >= 0 && c < czarneWGrze()) {
     e.preventDefault();
     nacisnijCzarny(c);
   }
@@ -1002,7 +1181,7 @@ function nacisnijPod(x, y) {
     }
   }
   const k = Math.floor((x - L.offX) / L.laneW);
-  if (k >= 0 && k < BIALE.length) nacisnijBialy(k);
+  if (k >= 0 && k < bialeWGrze) nacisnijBialy(k);
 }
 
 plotno.addEventListener('pointerdown', (e) => {
@@ -1130,7 +1309,7 @@ function rysujTlo() {
 
 function rysujKolumny() {
   const { offX, playTop, playH, laneW, kbTop } = L;
-  for (let k = 0; k < BIALE.length; k++) {
+  for (let k = 0; k < bialeWGrze; k++) {
     const x = offX + k * laneW;
     ctx.fillStyle = k % 2 ? 'rgba(255,255,255,0.02)' : 'rgba(255,255,255,0.045)';
     ctx.fillRect(x, playTop, laneW, playH);
@@ -1149,7 +1328,7 @@ function rysujKolumny() {
   }
 
   // Światło nad naciśniętym czarnym klawiszem
-  for (let c = 0; c < CZARNE.length; c++) {
+  for (let c = 0; c < czarneWGrze(); c++) {
     const sila = 1 - (czas - wcisnieteCzarne[c]) / 0.3;
     if (sila <= 0) continue;
     const wys = playH * 0.6;
@@ -1162,7 +1341,7 @@ function rysujKolumny() {
   }
 
   ctx.fillStyle = 'rgba(255,255,255,0.07)';
-  for (let k = 1; k < BIALE.length; k++) ctx.fillRect(offX + k * laneW - 0.5, playTop, 1, playH);
+  for (let k = 1; k < bialeWGrze; k++) ctx.fillRect(offX + k * laneW - 0.5, playTop, 1, playH);
 }
 
 // Pole trafień nad klawiaturą: dwie kreski (góra i dół) i przerywana linia na środku.
@@ -1206,11 +1385,11 @@ function rysujProstokaty() {
 
   // W każdej kolumnie zaznaczymy ten prostokąt, który zostanie trafiony po naciśnięciu klawisza
   const doTrafienia = new Set();
-  for (let k = 0; k < BIALE.length; k++) {
+  for (let k = 0; k < bialeWGrze; k++) {
     const p = najnizszyDoTrafienia(k);
     if (p) doTrafienia.add(p);
   }
-  for (let c = 0; c < CZARNE.length; c++) {
+  for (let c = 0; c < czarneWGrze(); c++) {
     const p = najnizszyDoTrafienia(c, true);
     if (p) doTrafienia.add(p);
   }
@@ -1292,7 +1471,7 @@ function rysujKlawiature() {
   ctx.textBaseline = 'middle';
 
   // Białe klawisze
-  for (let k = 0; k < BIALE.length; k++) {
+  for (let k = 0; k < bialeWGrze; k++) {
     const kl = BIALE[k];
     const wcis = czas - wcisnieteBiale[k] < 0.15;
     const x = offX + k * laneW + 1.5;
@@ -1333,7 +1512,7 @@ function rysujKlawiature() {
   const bw = L.czarnyW;
   const bh = L.czarnyH;
   const fsCzarne = ogranicz(laneW * 0.17, 10, 16);
-  for (let c = 0; c < CZARNE.length; c++) {
+  for (let c = 0; c < czarneWGrze(); c++) {
     const kl = CZARNE[c];
     const wcis = czas - wcisnieteCzarne[c] < 0.15;
     const x = offX + (kl.po + 1) * laneW - bw / 2;
@@ -1404,6 +1583,12 @@ function rysujNapisPoziomu() {
     ctx.font = czcionka(L.fs * 1.1, true);
     ctx.fillStyle = '#ffffff';
     ctx.fillText('Graj w rytmie – trafiaj w przerywaną linię!', L.W / 2, y + L.fs * 2.2);
+    const nowe = klawiszeDoPodpowiedzi();
+    if (nowe) {
+      ctx.font = czcionka(L.fs, true);
+      ctx.fillStyle = '#ff7eb6';
+      ctx.fillText(nowe, L.W / 2, y + L.fs * 4);
+    }
     ctx.globalAlpha = 1;
     return;
   }
@@ -1423,6 +1608,15 @@ function rysujNapisPoziomu() {
     ctx.fillText(`Nowa melodia: ♪ ${nazwaPiosenki}`, L.W / 2, y + L.fs * 4);
   }
   ctx.globalAlpha = 1;
+}
+
+// Napis o dodatkowych klawiszach w tej melodii, np. „Tu grasz też klawiszami: K L Y”
+function klawiszeDoPodpowiedzi() {
+  const litery = BIALE.slice(BIALE_NA_PUNKTY, bialeWGrze).map((kl) => kl.klawisz);
+  for (const n of nutyDoZagrania) {
+    if (n.czarny && !litery.includes(CZARNE[n.kolumna].klawisz)) litery.push(CZARNE[n.kolumna].klawisz);
+  }
+  return litery.length ? `Tu grasz też klawiszami: ${litery.join(' ')}` : '';
 }
 
 function rysujPasek() {
@@ -1491,7 +1685,7 @@ function rysujPasek() {
     }
     let drugi;
     if (wMenu) drugi = 'wybierz, jak chcesz grać';
-    else if (wMelodii) drugi = `tempo ${PIOSENKI[wybranaPiosenka].tempo || 100}`;
+    else if (wMelodii) drugi = `tempo ${Math.round(tempoGry(PIOSENKI[wybranaPiosenka]))} · prędkość ${predkoscMelodii}%`;
     else drugi = `Poziom ${poziom} · prędkość ${tekstPredkosci()}`;
     if (!wMenu && seria >= 3) drugi += ` · seria ${seria}`;
     if (wyciszone) drugi += ' · dźwięk wył. (M)';
@@ -1526,7 +1720,8 @@ function rysujOkienko(elementy, najwiekszaSzer = 520) {
   ctx.fillStyle = 'rgba(5, 6, 18, 0.72)';
   ctx.fillRect(0, 0, L.W, L.kbTop);   // klawiatura zostaje odsłonięta – można na niej grać!
 
-  const szer = Math.min(L.gameW - 32, najwiekszaSzer);
+  // zwykłe okienko mieści się nad pianinem, szersze (lista melodii) może zająć cały ekran
+  const szer = Math.min((najwiekszaSzer > 520 ? L.W : L.gameW) - 32, najwiekszaSzer);
   const wewn = szer - 48;
   const wiersze = [];
   let wys = 0;
@@ -1577,13 +1772,14 @@ function rysujOkienko(elementy, najwiekszaSzer = 520) {
     }
     if (w.siatka) {
       // Przyciski w kolumnach: najpierw w dół pierwszej kolumny, potem następnej
-      const szerKolumny = wewn / w.kolumny;
+      const szerSiatki = Math.min(wewn, w.najwiekszaSzer || wewn);
+      const szerKolumny = szerSiatki / w.kolumny;
       w.siatka.forEach((b, i) => {
         const kol = Math.floor(i / w.ileWierszy);
         const wiersz = i % w.ileWierszy;
         const bw = szerKolumny - (w.kolumny > 1 ? 10 : 0);
         const bh = Math.max(b.rozmiar * 1.75, 32);
-        const bx = x + 24 + kol * szerKolumny + (szerKolumny - bw) / 2;
+        const bx = x + 24 + (wewn - szerSiatki) / 2 + kol * szerKolumny + (szerKolumny - bw) / 2;
         const by = yy + wiersz * w.wysWiersza + (w.wysWiersza - bh) / 2;
         rysujPrzycisk(b, bx, by, bw, bh);
         // Za długi napis robimy trochę mniejszy, żeby zmieścił się w przycisku
@@ -1629,15 +1825,31 @@ function rysujEkranStartowy() {
     ...(rekord > 0 ? [{ tekst: `Twój rekord: ${rekord} pkt`, rozmiar: fs * 0.85, gruba: true, kolor: '#3ddc97' }] : []),
     { odstep: fs * 0.5 },
     { przycisk: true, akcja: pokazListe, tekst: '2 · Swobodne granie', rozmiar: fs * 1.05, gruba: true, kolor: '#4cc9f0' },
-    { tekst: 'wybierz melodię i graj ją w jej prawdziwym rytmie', rozmiar: fs * 0.8, kolor: '#a9a3d9' },
+    { tekst: 'wybierz melodię (są też kolędy!) i graj ją w jej rytmie – wolniej albo szybciej', rozmiar: fs * 0.8, kolor: '#a9a3d9' },
     { odstep: fs * 0.6 },
     elementMenu(fs),
   ]);
 }
 
 // Lista melodii do swobodnego grania
+// Przyciski „wolniej / szybciej” (na liście melodii i po zagraniu)
+function elementyPredkosci(fs) {
+  return [
+    { tekst: `Prędkość: ${tekstPredkosciMelodii()}`, rozmiar: fs * 0.95, gruba: true, kolor: '#3ddc97' },
+    {
+      siatka: [
+        { ciasny: true, akcja: () => zmienPredkosc(-1), tekst: '🐢 Wolniej (−)', rozmiar: fs * 0.85, gruba: true, kolor: '#e4ddff' },
+        { ciasny: true, akcja: () => zmienPredkosc(1), tekst: 'Szybciej (+) 🐇', rozmiar: fs * 0.85, gruba: true, kolor: '#e4ddff' },
+      ],
+      kolumny: 2, najwiekszaSzer: 380,
+    },
+  ];
+}
+
 function rysujListe() {
   const fs = L.fs;
+  const kolumny = kolumnyListy();
+  const waskie = (Math.min(L.W - 32, SZEROKOSC_LISTY) - 48) / kolumny < 260;   // mało miejsca → krótsze nazwy
   const melodie = PIOSENKI.map((piosenka, nr) => {
     const najlepszy = najlepszeWyniki[piosenka.nazwa];
     // na liście tylko zdobyte gwiazdki (puste ☆ w małym napisie wyglądają prawie jak pełne)
@@ -1645,7 +1857,7 @@ function rysujListe() {
     return {
       ciasny: true, nr, wybrany: nr === wybranaPiosenka,
       akcja: () => zacznijMelodie(nr),
-      tekst: `${nr + 1}. ${piosenka.nazwa}${gw}`,
+      tekst: `${nr + 1}. ${piosenka.swieta ? '🎄 ' : ''}${(waskie && piosenka.krotko) || piosenka.nazwa}${gw}`,
       rozmiar: fs * 0.92, gruba: true, kolor: nr === wybranaPiosenka ? '#ffd23f' : '#e4ddff',
     };
   });
@@ -1653,18 +1865,20 @@ function rysujListe() {
     { tekst: 'Wybierz melodię', rozmiar: fs * 1.7, gruba: true, kolor: '#4cc9f0' },
     { tekst: 'kliknij albo strzałki + SPACJA (pierwsze 9: klawisze 1–9)', rozmiar: fs * 0.8, kolor: '#a9a3d9' },
     { odstep: fs * 0.5 },
-    { siatka: melodie, kolumny: kolumnyListy() },
+    { siatka: melodie, kolumny },
     { odstep: fs * 0.5 },
+    ...elementyPredkosci(fs),
+    { odstep: fs * 0.3 },
     { przycisk: true, akcja: pokazStart, tekst: '← Wróć (Esc)', rozmiar: fs * 0.85, gruba: true, kolor: '#e4ddff' },
   ], SZEROKOSC_LISTY);
 }
 
-// Lista melodii jest szersza od innych okienek – na dużym ekranie mieści dwie kolumny
-const SZEROKOSC_LISTY = 700;
+// Lista melodii jest szersza od innych okienek – na dużym ekranie mieści trzy kolumny
+const SZEROKOSC_LISTY = 920;
 
 function kolumnyListy() {
-  const wewn = Math.min(L.gameW - 32, SZEROKOSC_LISTY) - 48;
-  return wewn >= 440 ? 2 : 1;
+  const wewn = Math.min(L.W - 32, SZEROKOSC_LISTY) - 48;
+  return wewn >= 660 ? 3 : 2;
 }
 
 function wierszeListy() {
@@ -1734,6 +1948,8 @@ function rysujWynik() {
     { odstep: fs * 0.3 },
     { tekst: tekstOcen(), rozmiar: fs * 0.8, kolor: '#a9a3d9' },
     { tekst: `Najdłuższa seria: ${najdluzszaSeria}`, rozmiar: fs * 0.8, kolor: '#a9a3d9' },
+    { odstep: fs * 0.4 },
+    ...elementyPredkosci(fs),
     { odstep: fs * 0.6 },
     { przycisk: true, akcja: grajZnowu, tekst: '▶ Jeszcze raz (SPACJA)', rozmiar: fs, gruba: true, kolor: '#ffd23f' },
     { przycisk: true, akcja: pokazListe, tekst: '♪ Inna melodia (Esc)', rozmiar: fs * 0.9, gruba: true, kolor: '#4cc9f0' },

@@ -17,19 +17,22 @@ Z góry spadają kolorowe kwadraciki. Nad klawiaturą jest pole: dwie kreski (g�
 Na starcie wybierasz tryb:
 
 - **1 · Gra na punkty**: 3 życia, przepuszczony kwadracik zabiera jedno. Co 10 trafionych nut nowy poziom, nowa piosenka i prędkość rośnie o 0,05.
-- **2 · Swobodne granie**: wybierasz melodię i grasz ją w jej prawdziwym rytmie i tempie, bez żyć. Na końcu dostajesz wynik w procentach i gwiazdki, a gra pamięta najlepszy wynik każdej melodii.
+- **2 · Swobodne granie**: wybierasz jedną z 18 melodii (są też kolędy 🎄) i grasz ją w jej rytmie, bez żyć. Prędkość ustawiasz od 40% do 100%, gdzie 100% to prawdziwe tempo melodii (na start jest 60%, gra pamięta twój wybór). Na końcu dostajesz wynik w procentach i gwiazdki, a gra pamięta najlepszy wynik każdej melodii.
+- Niektóre melodie potrzebują wyższych dźwięków: wtedy pianino samo dokłada klawisze `K L ; '` (C2 D2 E2 F2), a czasem trzeba też nacisnąć czarny klawisz.
 
 | Klawisze | Co robią |
 |---|---|
 | `A S D F G H J` | białe klawisze (C D E F G A H) |
 | `W E R T Y` | czarne klawisze (od poziomu 20) |
+| `K L ; '` i `U I` | wysokie klawisze w niektórych melodiach |
 | `1` / `2` | wybór trybu na starcie |
-| `1`–`7`, `↑` `↓` | wybór melodii w swobodnym graniu |
+| `1`–`9`, strzałki | wybór melodii w swobodnym graniu |
+| `-` / `+` | wolniej / szybciej (lista melodii i wynik) |
 | `Spacja` | start / graj dalej / jeszcze raz |
 | `P` / `Esc` | pauza |
 | `M` | wycisz dźwięk |
 
-Piosenki są w `pianino/gra.js` w `PIOSENKI`: `nuty` to klawisze, `rytm` to długość każdej nuty (1 = ćwierćnuta, 2 = półnuta, 0.5 = ósemka), a `tempo` to uderzenia na minutę.
+Piosenki są w `pianino/gra.js` w `PIOSENKI`: `nuty` to klawisze (0–6 to C–H, 7–10 to C2–F2, czarne jako nazwa, np. `'B'`), `rytm` to długość każdej nuty (1 = ćwierćnuta, 2 = półnuta, 0.5 = ósemka), a `tempo` to uderzenia na minutę.
 
 ## 🏎️ Wyścigi
 
