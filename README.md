@@ -6,18 +6,30 @@ Nic nie trzeba instalować: otwórz plik `index.html` w przeglądarce i wybierz 
 
 ## 🎹 Spadające nuty
 
-Z góry spadają kolorowe prostokąty. Naciśnij właściwy klawisz pianina, zanim prostokąt do niego doleci. Kiedy trafiasz, grasz melodię, a każdy poziom ma inną piosenkę.
+Z góry spadają kolorowe kwadraciki. Nad klawiaturą jest pole: dwie kreski (góra i dół) i przerywana linia na środku. Naciśnij właściwy klawisz, kiedy kwadracik jest w polu, a najlepiej wtedy, gdy jest na przerywanej linii. Kiedy trafiasz, grasz melodię.
+
+| Trafienie | Punkty |
+|---|---|
+| na przerywanej linii: **Idealnie!** | 3 |
+| blisko linii: **Dobrze!** | 2 |
+| gdzieś w polu: **OK** | 1 |
+
+Na starcie wybierasz tryb:
+
+- **1 · Gra na punkty**: 3 życia, przepuszczony kwadracik zabiera jedno. Co 10 trafionych nut nowy poziom, nowa piosenka i prędkość rośnie o 0,05.
+- **2 · Swobodne granie**: wybierasz melodię i grasz ją w jej prawdziwym rytmie i tempie, bez żyć. Na końcu dostajesz wynik w procentach i gwiazdki, a gra pamięta najlepszy wynik każdej melodii.
 
 | Klawisze | Co robią |
 |---|---|
 | `A S D F G H J` | białe klawisze (C D E F G A H) |
 | `W E R T Y` | czarne klawisze (od poziomu 20) |
-| `Spacja` | start / graj dalej |
+| `1` / `2` | wybór trybu na starcie |
+| `1`–`7`, `↑` `↓` | wybór melodii w swobodnym graniu |
+| `Spacja` | start / graj dalej / jeszcze raz |
 | `P` / `Esc` | pauza |
 | `M` | wycisz dźwięk |
 
-- 3 życia: przepuszczony prostokąt zabiera jedno.
-- Co 10 punktów nowy poziom, a prędkość rośnie o 0,05.
+Piosenki są w `pianino/gra.js` w `PIOSENKI`: `nuty` to klawisze, `rytm` to długość każdej nuty (1 = ćwierćnuta, 2 = półnuta, 0.5 = ósemka), a `tempo` to uderzenia na minutę.
 
 ## 🏎️ Wyścigi
 
