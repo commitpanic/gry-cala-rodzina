@@ -37,6 +37,7 @@ const USTAWIENIA = {
   zasiegMagnesu: 70,        // z jak daleka magnes przyciąga kulki
   czasOchrony: 2,           // ile sekund po zderzeniu nic ci nie grozi
   kombo: [[5, 2], [10, 3], [20, 4]],   // [od ilu kulek z rzędu, jaki mnożnik]
+  glosnoscMuzyki: 1,        // 1 = normalnie, 0.5 = ciszej, 2 = głośniej
 };
 
 // ---------- KRAINY – co poziom inna (potem wszystko od nowa, ale szybciej) ----------
@@ -44,6 +45,7 @@ const USTAWIENIA = {
 const KRAINY = [
   {
     nazwa: 'Las',
+    muzyka: 'las', instrument: 'square', tempo: 150,   // melodia z MELODIE, czym gra i jak szybko
     woda: '#3a8fd6', glebia: '#3283ca', smuga: '#7cc0f2', piana: '#e6f6ff',
     brzeg: '#4fbf55', brzeg2: '#3d9e46', brzeg3: '#79d97a', piasek: '#d9c27e',
     kamien: { k: OBRYS, g: '#8e96a3', l: '#c5ccd6', G: '#5b6270' },
@@ -55,6 +57,7 @@ const KRAINY = [
   },
   {
     nazwa: 'Kanion',
+    muzyka: 'kanion', instrument: 'square', tempo: 132,   // melodia z MELODIE, czym gra i jak szybko
     woda: '#2fa6b5', glebia: '#2898a8', smuga: '#7fdbe0', piana: '#effcff',
     brzeg: '#d9814a', brzeg2: '#b8613a', brzeg3: '#f0a56a', piasek: '#f2cf8a',
     kamien: { k: OBRYS, g: '#b0705a', l: '#e09a7a', G: '#7a4436' },
@@ -66,6 +69,7 @@ const KRAINY = [
   },
   {
     nazwa: 'Dżungla',
+    muzyka: 'dzungla', instrument: 'triangle', tempo: 168,   // melodia z MELODIE, czym gra i jak szybko
     woda: '#2f9a86', glebia: '#288c79', smuga: '#72d4bc', piana: '#e8fff6',
     brzeg: '#2e8f3e', brzeg2: '#22722f', brzeg3: '#4fb85a', piasek: '#bfa868',
     kamien: { k: OBRYS, g: '#6e7a6a', l: '#a2b09a', G: '#465244' },
@@ -76,6 +80,7 @@ const KRAINY = [
   },
   {
     nazwa: 'Kraina lodu',
+    muzyka: 'lod', instrument: 'sine', tempo: 116,   // melodia z MELODIE, czym gra i jak szybko
     woda: '#4a7fd0', glebia: '#4274c4', smuga: '#9cc4f4', piana: '#ffffff',
     brzeg: '#eef6ff', brzeg2: '#c8dcf2', brzeg3: '#ffffff', piasek: '#a9c4e2',
     kamien: { k: OBRYS, g: '#8a98b0', l: '#ffffff', G: '#5a6680' },
@@ -86,6 +91,7 @@ const KRAINY = [
   },
   {
     nazwa: 'Cukierkowa kraina',
+    muzyka: 'cukierki', instrument: 'square', tempo: 176,   // melodia z MELODIE, czym gra i jak szybko
     woda: '#8a7dff', glebia: '#8072f5', smuga: '#c2b9ff', piana: '#fff0ff',
     brzeg: '#ffb3d9', brzeg2: '#f28cc2', brzeg3: '#ffd6ec', piasek: '#fff1c4',
     kamien: { k: OBRYS, g: '#c77dff', l: '#e8c4ff', G: '#8a4fc6' },
@@ -151,7 +157,9 @@ let koniecOd = 0;
 let trzesienie = 0;
 let napisPoziomu = 0;         // ile sekund jeszcze widać „Poziom 2 – Kanion”
 let przeplyw = 0;             // jak daleko odpłynęły fale na wodzie
-let wyciszone = false;
+let wyciszone = false;        // M – wszystkie dźwięki wyłączone
+let muzykaWlaczona = true;    // N – muzyka włączona
+wczytajUstawieniaDzwieku();
 let kamI = 0;                 // miejsce na rzece, które jest na samym dole ekranu
 
 const L = {};                 // rozmiary ekranu
@@ -278,7 +286,11 @@ function przygotujDzwiek() {
   if (!audio) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
-    audio = new AC();
+    try {
+      audio = new AC();
+    } catch (e) {
+      return false;
+    }
     wzmacniacz = audio.createGain();
     wzmacniacz.gain.value = 0.45;
     const kompresor = audio.createDynamicsCompressor();
@@ -286,7 +298,8 @@ function przygotujDzwiek() {
     kompresor.connect(audio.destination);
   }
   if (audio.state !== 'running') {
-    audio.resume();
+    const obietnica = audio.resume();
+    if (obietnica && obietnica.catch) obietnica.catch(() => {});
     // iPhone włącza dźwięk dopiero wtedy, gdy coś zagra zaraz po dotknięciu – gramy chwilkę ciszy
     const cisza = audio.createBufferSource();
     cisza.buffer = audio.createBuffer(1, 1, audio.sampleRate);
@@ -296,12 +309,127 @@ function przygotujDzwiek() {
   return true;
 }
 
+// ---------- iPhone ----------
+// iPhone: dźwięk gra nawet wtedy, gdy telefon jest wyciszony przełącznikiem z boku (nowe iPhone'y)
 try {
   if (navigator.audioSession) navigator.audioSession.type = 'playback';
 } catch (e) {
-  // starszy iPhone – trudno
+  // starszy iPhone – niżej jest sztuczka z cichym odtwarzaczem
 }
-for (const zdarzenie of ['touchend', 'click']) window.addEventListener(zdarzenie, () => przygotujDzwiek());
+
+const toIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPad udaje komputer Mac
+
+// Starszy iPhone wycisza dźwięki gry przełącznikiem z boku. Sztuczka: zwykły odtwarzacz
+// gra w kółko pół sekundy ciszy i wtedy iPhone traktuje stronę jak muzykę, a nie jak dzwonek.
+let cichyOdtwarzacz = null;
+
+function plikCiszy() {
+  const probki = 4000;                               // pół sekundy (8000 próbek na sekundę)
+  const dane = new Uint8Array(44 + probki);
+  const v = new DataView(dane.buffer);
+  const napis = (miejsce, tekst) => [...tekst].forEach((z, i) => v.setUint8(miejsce + i, z.charCodeAt(0)));
+  napis(0, 'RIFF');
+  v.setUint32(4, 36 + probki, true);
+  napis(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);                          // zwykły dźwięk (PCM)
+  v.setUint16(22, 1, true);                          // jeden głośnik (mono)
+  v.setUint32(24, 8000, true);
+  v.setUint32(28, 8000, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true);                          // 8 bitów
+  napis(36, 'data');
+  v.setUint32(40, probki, true);
+  dane.fill(128, 44);                                // 128 = cisza
+  return new Blob([dane], { type: 'audio/wav' });
+}
+
+function wlaczCichyOdtwarzacz() {
+  if (!toIPhone || navigator.audioSession || wyciszone) return;
+  if (!cichyOdtwarzacz) {
+    cichyOdtwarzacz = document.createElement('audio');
+    cichyOdtwarzacz.src = URL.createObjectURL(plikCiszy());
+    cichyOdtwarzacz.loop = true;
+    cichyOdtwarzacz.preload = 'auto';
+    cichyOdtwarzacz.setAttribute('playsinline', '');
+    cichyOdtwarzacz.setAttribute('x-webkit-airplay', 'deny');
+  }
+  if (cichyOdtwarzacz.paused) {
+    const obietnica = cichyOdtwarzacz.play();
+    if (obietnica && obietnica.catch) obietnica.catch(() => {});
+  }
+}
+
+function zatrzymajCichyOdtwarzacz() {
+  if (cichyOdtwarzacz && !cichyOdtwarzacz.paused) cichyOdtwarzacz.pause();
+}
+
+// iPhone pozwala włączyć dźwięk dopiero po puszczeniu palca (samo dotknięcie nie wystarcza)
+function odblokujDzwiek() {
+  wlaczCichyOdtwarzacz();   // najpierw cichy odtwarzacz, żeby iPhone od razu przełączył się na „muzykę”
+  przygotujDzwiek();
+}
+for (const zdarzenie of ['touchend', 'click', 'keydown']) window.addEventListener(zdarzenie, odblokujDzwiek);
+
+// Gdy wracasz do gry (np. po telefonie albo z innej aplikacji), budzimy dźwięk.
+// Gdy wychodzisz – zatrzymujemy, żeby iPhone nie pokazywał odtwarzacza na ekranie blokady.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    zatrzymajCichyOdtwarzacz();
+  } else if (audio && audio.state !== 'running') {
+    const obietnica = audio.resume();
+    if (obietnica && obietnica.catch) obietnica.catch(() => {});
+  }
+});
+window.addEventListener('pagehide', zatrzymajCichyOdtwarzacz);
+
+// ---------- Włączanie i wyłączanie (zapamiętywane w przeglądarce) ----------
+function wczytajUstawieniaDzwieku() {
+  try {
+    const u = JSON.parse(localStorage.getItem('splyw-pontonem-dzwiek') || '{}');
+    wyciszone = u.wyciszone === true;
+    muzykaWlaczona = u.muzyka !== false;
+  } catch (e) {
+    // trudno – zostaje wszystko włączone
+  }
+}
+
+function zapiszUstawieniaDzwieku() {
+  try {
+    localStorage.setItem('splyw-pontonem-dzwiek', JSON.stringify({ wyciszone, muzyka: muzykaWlaczona }));
+  } catch (e) {
+    // trudno – po prostu nie zapamiętamy
+  }
+}
+
+function przelaczDzwiek() {
+  wyciszone = !wyciszone;
+  if (wyciszone) zatrzymajCichyOdtwarzacz();
+  else odblokujDzwiek();
+  zapiszUstawieniaDzwieku();
+}
+
+function przelaczMuzyke() {
+  muzykaWlaczona = !muzykaWlaczona;
+  if (muzykaWlaczona) odblokujDzwiek();
+  zapiszUstawieniaDzwieku();
+}
+
+// Jeden dźwięk o stałej wysokości. kiedy = dokładny czas w zegarze dźwięku.
+function ton(czestotliwosc, dlugosc, typ, glosnosc, kiedy, wyjscie = wzmacniacz) {
+  const osc = audio.createOscillator();
+  osc.type = typ;
+  osc.frequency.value = czestotliwosc;
+  const g = audio.createGain();
+  g.gain.setValueAtTime(0.0001, kiedy);
+  g.gain.exponentialRampToValueAtTime(glosnosc, kiedy + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, kiedy + dlugosc);
+  osc.connect(g);
+  g.connect(wyjscie);
+  osc.start(kiedy);
+  osc.stop(kiedy + dlugosc + 0.02);
+}
 
 function pisk(czestotliwosc, dlugosc = 0.15, typ = 'square', glosnosc = 0.12, opoznienie = 0) {
   slizg(czestotliwosc, czestotliwosc, dlugosc, typ, glosnosc, opoznienie);
@@ -404,6 +532,108 @@ function dzwiekPoziomu() {
 
 function dzwiekKonca() {
   [392, 330, 262, 196].forEach((f, i) => pisk(f, 0.3, 'triangle', 0.18, 0.2 + i * 0.25));
+}
+
+
+// =====================================================
+//   MUZYKA – każda kraina ma swoją melodię
+// =====================================================
+//  Nuty: litera, (#), oktawa, a po dwukropku – ile ósemek trwa. R = cisza.
+//  Tak jak na pianinie: C D E F G A H (B to H z bemolem). Kreska | to koniec taktu
+//  (w takcie jest 8 ósemek). Możesz napisać własną melodię!
+const MELODIE = {
+  las: {
+    nuty: 'E5:2 G5:2 C6:2 G5:2 | A5:2 G5:1 E5:1 G5:4 | F5:2 A5:2 G5:2 E5:2 | D5:2 E5:1 D5:1 C5:4 | ' +
+          'E5:1 F5:1 G5:2 G5:2 A5:1 G5:1 | F5:2 E5:2 D5:4 | E5:2 G5:1 F5:1 E5:2 D5:2 | C5:6 R:2',
+    bas: 'C3:2 G3:2 E3:2 G3:2 | F2:2 C3:2 C3:2 G3:2 | F2:2 A2:2 C3:2 A2:2 | G2:2 D3:2 G2:2 H2:2 | ' +
+         'C3:2 G3:2 E3:2 G3:2 | F2:2 A2:2 G2:2 H2:2 | C3:2 E3:2 G2:2 H2:2 | C3:2 G2:2 C3:4',
+  },
+  kanion: {
+    nuty: 'A4:1 A4:1 E5:2 D5:1 C5:1 D5:2 | E5:3 G5:1 E5:4 | D5:1 D5:1 C5:2 A4:1 G4:1 A4:2 | C5:3 D5:1 A4:4 | ' +
+          'A4:1 C5:1 E5:2 A5:2 G5:1 E5:1 | G5:2 E5:2 D5:4 | C5:1 D5:1 E5:2 D5:2 C5:1 G4:1 | A4:6 R:2',
+    bas: 'A2:2 E3:1 E3:1 A2:2 E3:1 E3:1 | A2:2 E3:1 E3:1 C3:2 E3:1 E3:1 | D3:2 A3:1 A3:1 D3:2 A3:1 A3:1 | ' +
+         'F2:2 C3:1 C3:1 E2:2 H2:1 H2:1 | A2:2 E3:1 E3:1 A2:2 E3:1 E3:1 | C3:2 G3:1 G3:1 G2:2 D3:1 D3:1 | ' +
+         'F2:2 C3:1 C3:1 E2:2 H2:1 H2:1 | A2:2 E3:1 E3:1 A2:4',
+  },
+  dzungla: {
+    nuty: 'G5:1 R:1 G5:1 A5:1 H5:1 R:1 D6:2 | H5:1 A5:1 G5:1 E5:1 G5:4 | E5:1 R:1 E5:1 G5:1 A5:1 R:1 H5:2 | ' +
+          'A5:1 G5:1 E5:1 D5:1 E5:4 | D5:1 E5:1 G5:1 A5:1 H5:2 A5:1 G5:1 | E5:2 G5:1 E5:1 D5:4 | ' +
+          'E5:1 G5:1 A5:1 H5:1 D6:2 H5:1 A5:1 | G5:6 R:2',
+    bas: 'G2:1 R:1 D3:1 G3:1 G2:1 R:1 D3:1 G3:1 | E2:1 R:1 H2:1 E3:1 G2:1 R:1 D3:1 G3:1 | ' +
+         'C3:1 R:1 G3:1 C3:1 C3:1 R:1 G3:1 C3:1 | D3:1 R:1 A2:1 D3:1 C3:1 R:1 G2:1 C3:1 | ' +
+         'G2:1 R:1 D3:1 G3:1 G2:1 R:1 D3:1 G3:1 | C3:1 R:1 G3:1 C3:1 D3:1 R:1 A2:1 D3:1 | ' +
+         'C3:1 R:1 G2:1 C3:1 D3:1 R:1 A2:1 D3:1 | G2:1 D3:1 G2:2 R:4',
+  },
+  lod: {
+    nuty: 'H5:2 A5:1 G5:1 F#5:2 G5:2 | A5:2 F#5:2 D5:4 | E5:2 F#5:1 G5:1 A5:2 H5:2 | A5:6 R:2 | ' +
+          'D6:2 H5:1 A5:1 G5:2 A5:2 | H5:2 G5:2 E5:4 | F#5:2 G5:1 A5:1 G5:2 F#5:2 | E5:6 R:2',
+    bas: 'E3:4 H2:4 | D3:4 A2:4 | C3:4 G2:4 | D3:4 F#3:4 | G2:4 D3:4 | E3:4 H2:4 | C3:4 D3:4 | E3:4 H2:4',
+  },
+  cukierki: {
+    nuty: 'C5:1 F5:1 A5:1 F5:1 C6:2 A5:2 | B5:1 A5:1 G5:1 F5:1 G5:4 | C5:1 E5:1 G5:1 E5:1 B5:2 G5:2 | ' +
+          'A5:1 G5:1 F5:1 E5:1 F5:4 | A5:1 A5:1 B5:1 C6:1 D6:2 C6:2 | B5:1 A5:1 G5:1 A5:1 B5:4 | ' +
+          'G5:1 A5:1 B5:1 G5:1 E5:2 G5:2 | F5:6 R:2',
+    bas: 'F2:2 C3:2 F2:2 C3:2 | C3:2 G2:2 C3:2 E2:2 | C3:2 G2:2 C3:2 G2:2 | F2:2 C3:2 F2:2 A2:2 | ' +
+         'D3:2 A2:2 F2:2 A2:2 | G2:2 D3:2 C3:2 E3:2 | C3:2 G2:2 C3:2 E3:2 | F2:2 C3:2 F2:4',
+  },
+};
+
+function czestotliwoscNuty(nazwa) {
+  const m = /^([A-H])(#?)(\d)$/.exec(nazwa);
+  if (!m) return 0;
+  const polozenie = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, H: 11, B: 10 }[m[1]] + (m[2] ? 1 : 0);
+  const midi = (parseInt(m[3], 10) + 1) * 12 + polozenie;
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function rozbierzNuty(tekst) {
+  return tekst.split(/\s+/).filter((t) => t && t !== '|').map((t) => {
+    const [n, d] = t.split(':');
+    return [n === 'R' ? 0 : czestotliwoscNuty(n), parseFloat(d) || 1];
+  });
+}
+for (const m of Object.values(MELODIE)) {
+  m.nuty = rozbierzNuty(m.nuty);
+  m.bas = rozbierzNuty(m.bas);
+}
+
+let muzyka = null;   // co teraz gra: { nazwa, instrument, tempo, iN, iB, tN, tB }
+
+function wlaczMuzyke(k, opoznienie = 0) {
+  if (!k) {
+    muzyka = null;
+    return;
+  }
+  // co 5 poziomów (gdy krainy wracają od początku) melodia gra trochę szybciej
+  const tempo = k.tempo * (1 + Math.min(0.3, Math.floor((poziom - 1) / KRAINY.length) * 0.1));
+  muzyka = { nazwa: k.muzyka, instrument: k.instrument, tempo, iN: 0, iB: 0, tN: -1, tB: -1, start: opoznienie };
+}
+
+// Nuty planujemy trochę do przodu (0,2 sekundy), żeby muzyka nie zacinała się nawet na wolnym telefonie
+function grajMuzyke() {
+  if (!muzyka || !muzykaWlaczona || wyciszone || !audio || audio.state !== 'running') return;
+  const m = MELODIE[muzyka.nazwa];
+  if (!m) return;
+  const teraz = audio.currentTime;
+  const osemka = 30 / muzyka.tempo;
+  const g = U.glosnoscMuzyki;
+  if (muzyka.tN < teraz - 0.25) {     // na początku i po pauzie zaczynamy melodię od nowa
+    muzyka.tN = muzyka.tB = teraz + 0.08 + muzyka.start;
+    muzyka.iN = muzyka.iB = 0;
+    muzyka.start = 0;
+  }
+  while (muzyka.tN < teraz + 0.2) {
+    const [f, d] = m.nuty[muzyka.iN];
+    if (f) ton(f, d * osemka * 0.85, muzyka.instrument, (muzyka.instrument === 'sine' ? 0.06 : 0.026) * g, muzyka.tN);
+    muzyka.tN += d * osemka;
+    muzyka.iN = (muzyka.iN + 1) % m.nuty.length;
+  }
+  while (muzyka.tB < teraz + 0.2) {
+    const [f, d] = m.bas[muzyka.iB];
+    if (f) ton(f, d * osemka * 0.8, 'triangle', 0.07 * g, muzyka.tB);
+    muzyka.tB += d * osemka;
+    muzyka.iB = (muzyka.iB + 1) % m.bas.length;
+  }
 }
 
 
@@ -846,6 +1076,7 @@ function nowaGra() {
   napisPoziomu = 2.5;
   kamI = Math.round(ponton.y - L.odDolu);
   stan = 'gra';
+  wlaczMuzyke(kraina(ponton.y));
 }
 
 function nowyPoziom() {
@@ -855,6 +1086,7 @@ function nowyPoziom() {
   turboPaliwo = 1;
   dodajNapis(`Meta! +${U.punktyZaMete}`, ponton.x, ponton.y + 20, '#ffffff', 1.4);
   dzwiekPoziomu();
+  wlaczMuzyke(kraina(ponton.y), 0.7);   // nowa kraina = nowa melodia (po fanfarze)
   const kolory = ['#ff5a5f', '#ffd23f', '#3ddc97', '#4cc9f0', '#c77dff', '#ffffff'];
   for (let i = 0; i < 40; i++) {
     czastki.push(nowaKropla(ponton.x + losowa(-50, 50), ponton.y + losowa(0, 30), losowa(-30, 30), losowa(-20, 40), kolory[i % kolory.length], losowa(0.8, 1.4)));
@@ -866,6 +1098,7 @@ function koniecGry() {
   koniecOd = czas;
   magnes = 0;
   turboWlaczone = false;
+  wlaczMuzyke(null);
   if (punkty > rekord) {
     rekord = punkty;
     nowyRekord = true;
@@ -899,19 +1132,30 @@ function aktualizujDryf(dt) {
 // =====================================================
 //   STEROWANIE
 // =====================================================
-let przyciskMenu = null;   // gdzie na ekranie jest przycisk „Menu gier”
+let przyciski = [];   // gdzie na ekranie są przyciski z okienka (żeby dało się je kliknąć)
 
 function idzDoMenu() {
   window.location.href = '../index.html';
 }
 
-function wPrzyciskuMenu(x, y) {
-  const p = przyciskMenu;
-  return p !== null && x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h;
+// Który przycisk jest pod palcem albo myszką
+function przyciskPod(x, y) {
+  return przyciski.find((p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h) || null;
 }
 
 function elementMenu(fs) {
-  return { przycisk: true, tekst: '← Menu gier (Q)', rozmiar: fs * 0.9, gruba: true, kolor: '#e4ddff' };
+  return { przyciski: [{ tekst: '← Menu gier (Q)', akcja: idzDoMenu }], rozmiar: fs * 0.9 };
+}
+
+// Przyciski do muzyki i dźwięku – na telefonie nie ma klawiszy M i N
+function elementDzwieku(fs) {
+  return {
+    przyciski: [
+      { tekst: muzykaWlaczona && !wyciszone ? '🎵 Muzyka: tak (N)' : '🎵 Muzyka: nie (N)', akcja: przelaczMuzyke, wylaczony: !muzykaWlaczona || wyciszone },
+      { tekst: wyciszone ? '🔇 Dźwięk: nie (M)' : '🔊 Dźwięk: tak (M)', akcja: przelaczDzwiek, wylaczony: wyciszone },
+    ],
+    rozmiar: fs * 0.85,
+  };
 }
 
 function akcjaGlowna() {
@@ -939,7 +1183,11 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (e.code === 'KeyM') {
-    wyciszone = !wyciszone;
+    przelaczDzwiek();
+    return;
+  }
+  if (e.code === 'KeyN') {
+    przelaczMuzyke();
     return;
   }
   if (e.code === 'KeyQ' && stan !== 'gra') {
@@ -976,7 +1224,8 @@ plotno.addEventListener('pointerdown', (e) => {
   przygotujDzwiek();
   if (e.pointerType === 'touch') dotykowe = true;
   if (stan !== 'gra') {
-    if (wPrzyciskuMenu(e.clientX, e.clientY)) idzDoMenu();
+    const p = przyciskPod(e.clientX, e.clientY);
+    if (p) p.akcja();
     else akcjaGlowna();
     return;
   }
@@ -1667,6 +1916,7 @@ function rysujPasek() {
     const m = mnoznik();
     let drugi = kombo >= 2 ? `Kombo: ${kombo}${m > 1 ? `  ·  punkty ×${m}` : ''}` : `Kulki: ${kulkiZlapane}`;
     if (wyciszone) drugi += ' · dźwięk wył. (M)';
+    else if (!muzykaWlaczona) drugi += ' · muzyka wył. (N)';
     rozmiar = fs * 0.78;
     ctx.font = czcionka(rozmiar, kombo >= 2);
     const szer2 = ctx.measureText(drugi).width;
@@ -1743,6 +1993,11 @@ function rysujWskazniki() {
   }
 }
 
+// Na telefonie przyciski są wyższe, żeby łatwo trafić palcem
+function wysokoscPrzycisku(rozmiar) {
+  return Math.max(rozmiar * 2, dotykowe ? 40 : 0);
+}
+
 // Okienko na środku (start, pauza, koniec gry)
 function rysujOkienko(elementy) {
   ctx.fillStyle = 'rgba(5, 6, 18, 0.55)';
@@ -1758,9 +2013,24 @@ function rysujOkienko(elementy) {
       wys += el.odstep;
       continue;
     }
+    if (el.przyciski) {
+      // przyciski stoją obok siebie, a jak się nie mieszczą – jeden pod drugim
+      ctx.font = czcionka(el.rozmiar, true);
+      const odstep = el.rozmiar;
+      const szerokosci = el.przyciski.map((p) => ctx.measureText(p.tekst).width + el.rozmiar * (dotykowe ? 3 : 2));
+      const razem = szerokosci.reduce((a, c) => a + c, 0) + odstep * (szerokosci.length - 1);
+      const rzedy = razem <= wewn ? [el.przyciski.map((p, i) => ({ ...p, w: szerokosci[i] }))]
+        : el.przyciski.map((p, i) => [{ ...p, w: szerokosci[i] }]);
+      for (const rzad of rzedy) {
+        const h = Math.max(el.rozmiar * 2.6, wysokoscPrzycisku(el.rozmiar) + 8);
+        wiersze.push({ rzad, rozmiar: el.rozmiar, odstepPrzyciskow: odstep, h });
+        wys += h;
+      }
+      continue;
+    }
     ctx.font = czcionka(el.rozmiar, el.gruba);
     for (const linia of zawijajTekst(el.tekst, wewn)) {
-      const h = el.przycisk ? el.rozmiar * 2.6 : el.rozmiar * 1.35;
+      const h = el.rozmiar * 1.35;
       wiersze.push({ ...el, tekst: linia, h });
       wys += h;
     }
@@ -1790,21 +2060,30 @@ function rysujOkienko(elementy) {
       yy += w.odstep;
       continue;
     }
+    if (w.rzad) {
+      // przyciski w kształcie pigułki – zapamiętujemy, gdzie są, żeby dało się je kliknąć
+      ctx.font = czcionka(w.rozmiar, true);
+      const bh = wysokoscPrzycisku(w.rozmiar);
+      const razem = w.rzad.reduce((a, p) => a + p.w, 0) + w.odstepPrzyciskow * (w.rzad.length - 1);
+      let px = L.W / 2 - razem / 2;
+      const py = yy + (w.h - bh) / 2;
+      for (const p of w.rzad) {
+        sciezkaZaokraglona(px, py, p.w, bh, bh / 2);
+        ctx.fillStyle = p.wylaczony ? 'rgba(255,255,255,0.05)' : 'rgba(180,160,255,0.15)';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = p.wylaczony ? 'rgba(180,160,255,0.25)' : 'rgba(180,160,255,0.55)';
+        ctx.stroke();
+        ctx.fillStyle = p.wylaczony ? '#8a84b8' : '#e4ddff';
+        ctx.fillText(p.tekst, px + p.w / 2, py + bh / 2 + 1);
+        przyciski.push({ x: px, y: py, w: p.w, h: bh, akcja: p.akcja });
+        px += p.w + w.odstepPrzyciskow;
+      }
+      yy += w.h;
+      continue;
+    }
     ctx.font = czcionka(w.rozmiar, w.gruba);
     ctx.globalAlpha = w.alfa ?? 1;
-    if (w.przycisk) {
-      const bw = ctx.measureText(w.tekst).width + w.rozmiar * 2;
-      const bh = w.rozmiar * 2;
-      const px = L.W / 2 - bw / 2;
-      const py = yy + (w.h - bh) / 2;
-      sciezkaZaokraglona(px, py, bw, bh, bh / 2);
-      ctx.fillStyle = 'rgba(180,160,255,0.15)';
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = 'rgba(180,160,255,0.55)';
-      ctx.stroke();
-      przyciskMenu = { x: px, y: py, w: bw, h: bh };
-    }
     ctx.fillStyle = w.kolor || '#e8e6ff';
     ctx.fillText(w.tekst, L.W / 2, yy + w.h / 2);
     yy += w.h;
@@ -1833,6 +2112,7 @@ function rysujEkranStartowy() {
     { odstep: fs * 0.7 },
     { tekst: 'Kliknij albo naciśnij SPACJĘ, żeby zacząć', rozmiar: fs * 1.05, gruba: true, kolor: '#ffffff', alfa: migotanie() },
     { odstep: fs * 0.3 },
+    elementDzwieku(fs),
     elementMenu(fs),
   ]);
 }
@@ -1844,8 +2124,7 @@ function rysujPauze() {
     { odstep: fs * 0.6 },
     { tekst: 'Kliknij albo naciśnij SPACJĘ, żeby płynąć dalej', rozmiar: fs, gruba: true, kolor: '#ffffff', alfa: migotanie() },
     { odstep: fs * 0.4 },
-    { tekst: 'M – wycisz / włącz dźwięk', rozmiar: fs * 0.85, kolor: '#a9a3d9' },
-    { odstep: fs * 0.4 },
+    elementDzwieku(fs),
     elementMenu(fs),
   ]);
 }
@@ -1867,12 +2146,13 @@ function rysujKoniec() {
       ? { tekst: 'Kliknij albo naciśnij SPACJĘ, żeby płynąć znowu', rozmiar: fs * 1.05, gruba: true, kolor: '#ffffff', alfa: migotanie() }
       : { odstep: fs * 1.4 },
     { odstep: fs * 0.4 },
+    elementDzwieku(fs),
     elementMenu(fs),
   ]);
 }
 
 function rysuj() {
-  przyciskMenu = null;   // przycisk menu istnieje tylko wtedy, gdy narysuje go okienko
+  przyciski = [];   // przyciski istnieją tylko wtedy, gdy narysuje je okienko
 
   // świat na małym płótnie
   rysujRzeke();
@@ -1919,6 +2199,7 @@ function petla(teraz) {
     else aktualizujDryf(dt);
     aktualizujEfekty(dt);
   }
+  if (stan === 'gra') grajMuzyke();
   rysuj();
 
   requestAnimationFrame(petla);

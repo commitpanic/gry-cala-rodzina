@@ -227,8 +227,12 @@ Gra w stylu pixel art. Płyniesz pontonem w dół rzeki i łapiesz kulki. Omijaj
 | palec / myszka (trzymaj) | ponton płynie tam, gdzie jest palec |
 | przycisk `TURBO` w rogu | turbo na telefonie |
 | `P` / `Esc` | pauza |
-| `M` | wycisz dźwięk |
+| `N` | wyłącz / włącz muzykę |
+| `M` | wycisz wszystkie dźwięki |
 
+- Każda kraina ma swoją melodię. Muzykę i dźwięk można też wyłączyć przyciskami na ekranie startowym i w pauzie (na telefonie stuknij w górny pasek). Gra zapamiętuje, co wybrałeś.
+- Na iPhonie dźwięk włącza się po pierwszym stuknięciu i gra nawet wtedy, gdy telefon jest wyciszony przełącznikiem z boku.
+- Melodie są w `ponton/gra.js` w `MELODIE`: nuty zapisane literami (np. `C5:2` to C trwające 2 ósemki). Możesz napisać własną!
 - Czerwona kulka = 1 pkt, żółta kulka = 3 pkt, dopłynięcie do mety = 10 pkt.
 - **Kombo**: kulki złapane jedna po drugiej. Od 5 kulek punkty ×2, od 10 ×3, od 20 ×4. Przepuszczona kulka albo zderzenie psuje kombo.
 - 3 serca: zderzenie z kamieniem, kłodą albo środkiem wiru zabiera jedno. Brzeg nie boli, ponton się od niego odbija.
