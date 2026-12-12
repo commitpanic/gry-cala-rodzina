@@ -27,6 +27,8 @@
 //   galki     – nakładasz gałki lodów (stukasz w pudełka)
 //   dekoruj   – posypujesz i dekorujesz lody
 //   gofrownica – wylewasz ciasto do gofrownicy, zamykasz ją i otwierasz, kiedy dzwoni
+//   wykrawaj  – wybierasz foremkę i wycinasz pierniki z ciasta (ile: ile pierników)
+//   lukruj    – ozdabiasz pierniki lukrem: kreski, oczka, uśmiechy, kulki
 //
 //  naczynie przy kroku – zmienia naczynie (np. makaron z garnka na talerz)
 //  grupa: 'zupy' – przepis jest w książce pod kartą „Zupy”
@@ -80,6 +82,7 @@ const SKLADNIKI = {
   krem:       { obrazek: '*krem', kolor: '#5a3220', nazwa: 'Krem czekoladowy', sloik: true },
   cukier:     { obrazek: '*cukier', kolor: '#ffffff', nazwa: 'Cukier puder', sloik: true },
   bitaSmietana: { obrazek: '*bitaSmietana', kolor: '#ffffff', nazwa: 'Bita śmietana' },
+  przyprawa:  { obrazek: '*przyprawa', kolor: '#8a5a34', nazwa: 'Przyprawa do piernika', rodzaj: 'sypkie' },
 
   // Dodatki do lodów
   posypka:     { obrazek: '*posypka', kolor: '#ff7eb6', nazwa: 'Kolorowa posypka', sloik: true },
@@ -293,6 +296,24 @@ const PRZEPISY = [
     ],
   },
   {
+    id: 'pierniki',
+    nazwa: 'Pierniki',
+    naczynie: 'miska',
+    porcja: 'piernik',
+    kolor: '#c98b55',
+    kroki: [
+      { co: 'jajko', skladnik: 'jajko', ile: 3, tekst: 'Rozbij jajko. Stukaj w nie!' },
+      { co: 'polej', skladnik: 'miod', tekst: 'Dodaj miód' },
+      { co: 'polej', skladnik: 'maka', tekst: 'Wsyp mąkę' },
+      { co: 'polej', skladnik: 'przyprawa', tekst: 'Dosyp przyprawę do piernika' },
+      { co: 'mieszaj', ile: 3, tekst: 'Wymieszaj ciasto' },
+      { co: 'walkuj', naczynie: 'stolnica', tekst: 'Rozwałkuj ciasto. Jeździj palcem tam i z powrotem!' },
+      { co: 'wykrawaj', ile: 6, tekst: 'Wybierz foremkę i stukaj w ciasto, żeby wyciąć pierniki!' },
+      { co: 'piecz', naczynie: 'blacha', tekst: 'Włóż pierniki do piekarnika. Stuknij w piekarnik!' },
+      { co: 'lukruj', naczynie: 'pierniki', tekst: 'Ozdób pierniki lukrem! Wybierz i maluj palcem' },
+    ],
+  },
+  {
     id: 'spaghetti',
     nazwa: 'Spaghetti',
     naczynie: 'garnek',
@@ -342,7 +363,7 @@ const PRZEPISY = [
 // ulubione: co każdy najbardziej lubi (składniki i smaki lodów).
 // Jak to jest w potrawie, przyjaciel pokazuje to w chmurce i bardzo się cieszy.
 const PRZYJACIELE = [
-  { typ: 'panda', imie: 'Panda', glos: 0.9, mowi: 'Pycha!', ulubione: ['jablko', 'pistacjowe', 'ogorek'] },
+  { typ: 'panda', imie: 'Panda', glos: 0.9, mowi: 'Pycha!', ulubione: ['miod', 'jablko', 'pistacjowe', 'ogorek'] },
   { typ: 'jez', imie: 'Jeżyk', glos: 1.6, mowi: 'Mniam, mniam!', ulubione: ['pieczarka', 'jagody', 'jagodowe', 'jablko'] },
   { typ: 'malpka', imie: 'Małpka', glos: 1.8, mowi: 'Pyszne!', ulubione: ['banan', 'czekoladowe', 'krem'] },
   { typ: 'kotek', imie: 'Kotek', glos: 1.5, mowi: 'Dziękuję!', ulubione: ['smietana', 'bitaSmietana', 'mleko', 'ser', 'waniliowe'] },
@@ -481,3 +502,31 @@ const SMAKI_LODOW = [
 
 // Czym można udekorować lody
 const DEKORACJE_LODOW = ['posypka', 'posypkaCzek', 'sosCzek', 'sosTrusk', 'wisienka', 'wafelek'];
+
+
+// =====================================================
+//   PIERNIKI
+// =====================================================
+// Foremki do wycinania pierników
+const FORMY_PIERNIKOW = [
+  { id: 'ludzik', nazwa: 'Pan Piernik' },
+  { id: 'pani', nazwa: 'Pani Piernikowa' },
+  { id: 'choinka', nazwa: 'Choinka' },
+  { id: 'sniezynka', nazwa: 'Śnieżynka' },
+  { id: 'gwiazdka', nazwa: 'Gwiazdka' },
+  { id: 'serce', nazwa: 'Serduszko' },
+  { id: 'dzwonek', nazwa: 'Dzwonek' },
+  { id: 'bombka', nazwa: 'Bombka' },
+];
+
+// Czym ozdabia się pierniki.
+// typ: 'linia' (malujesz palcem), 'oczka', 'usmiech', 'kulka', 'posypka' (stukasz)
+const NARZEDZIA_LUKRU = [
+  { id: 'bialy', nazwa: 'Biały lukier', typ: 'linia', kolor: '#ffffff' },
+  { id: 'rozowy', nazwa: 'Różowy lukier', typ: 'linia', kolor: '#ff8fb3' },
+  { id: 'zielony', nazwa: 'Zielony lukier', typ: 'linia', kolor: '#7ed957' },
+  { id: 'oczka', nazwa: 'Oczka', typ: 'oczka' },
+  { id: 'usmiech', nazwa: 'Uśmiech', typ: 'usmiech' },
+  { id: 'kulki', nazwa: 'Cukrowe kulki', typ: 'kulka' },
+  { id: 'posypka', nazwa: 'Posypka', typ: 'posypka' },
+];

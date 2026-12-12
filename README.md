@@ -110,6 +110,7 @@ Przepisy:
 - **naleśniki**: na koniec wybierasz, czym je posmarować: dżem, krem czekoladowy, cukier puder (można wszystko po kolei),
 - **sałatka owocowa**, **pizza**, **spaghetti** z sosem, parmezanem i klopsikami, **sok pomarańczowy**,
 - **lody**: wybierasz do 3 gałek (6 smaków), a potem dekorujesz posypką, sosem, wisienką i wafelkiem,
+- **pierniki** 🎄: robisz ciasto z miodem i przyprawą do piernika, wałkujesz je, a potem wybierasz foremki (Pan Piernik, Pani Piernikowa, choinka, śnieżynka, gwiazdka, serduszko, dzwonek, bombka) i wycinasz 6 pierników. Po upieczeniu ozdabiasz je po kolei: każdy piernik jest duży na środku, a na dole są małe pierniki (stuknij, żeby wybrać inny) i strzałka do następnego. Malujesz palcem białym, różowym i zielonym lukrem, stukasz oczka, uśmiechy, cukrowe kulki i posypkę. Każdy przyjaciel dostaje jeden z Twoich pierników,
 - **gofry**: robisz ciasto, wylewasz je do gofrownicy, zamykasz ją, a kiedy zadzwoni, otwierasz. Potem wybierasz dodatki: bitą śmietanę, truskawki, jagody, krem czekoladowy, cukier puder (można kilka).
 
 | Co robisz | Jak |
@@ -123,7 +124,7 @@ Przepisy:
 
 | Klawisze | Co robią |
 |---|---|
-| `1` – `9` | wybór karty w książce (`1` to Zupy, `9` to Moja potrawa) |
+| `1` – `9` | wybór karty w książce (`1` to Zupy) |
 | `Esc` / `Q` | powrót do książki / do menu gier |
 | `M` | wycisz dźwięk i mowę |
 

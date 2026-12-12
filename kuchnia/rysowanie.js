@@ -22,6 +22,9 @@ const NACZYNIA = {
   rozek:    { R: 60,  e: 0.4,  doNazwa: 'na rożek', wielkoscKawalka: 40 },
   gofrownica: { R: 150, e: 0.6, doNazwa: 'do gofrownicy', wielkoscKawalka: 40 },
   gofr:     { R: 170, e: 0.62, doNazwa: 'na gofra', wielkoscKawalka: 50 },
+  stolnica: { R: 200, e: 0.65, doNazwa: 'na stolnicę', wielkoscKawalka: 50 },
+  blacha:   { R: 200, e: 0.65, doNazwa: 'na blachę', wielkoscKawalka: 50 },
+  pierniki: { R: 300, e: 0.66, doNazwa: 'na pierniki', wielkoscKawalka: 50 },
 };
 
 
@@ -650,6 +653,45 @@ const RYSUNKI = {
     ctx.restore();
   },
 
+  // przyprawa do piernika (solniczka z brązowym proszkiem)
+  przyprawa() {
+    zaokraglony(-22, -18, 44, 62, 12);
+    ctx.fillStyle = 'rgba(250, 240, 228, 0.95)';
+    ctx.fill();
+    ctx.strokeStyle = '#b08a64';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.fillStyle = '#8a5a34';
+    zaokraglony(-18, 6, 36, 34, 9);
+    ctx.fill();
+    ctx.fillStyle = '#e25b45';
+    ctx.beginPath();
+    ctx.moveTo(-24, -16);
+    ctx.lineTo(-24, -30);
+    ctx.quadraticCurveTo(0, -50, 24, -30);
+    ctx.lineTo(24, -16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#5b2a1a';
+    for (const [x, y] of [[-9, -33], [0, -36], [9, -33]]) {
+      kolo(x, y, 2.4);
+      ctx.fill();
+    }
+    // gwiazdka anyżu na etykiecie
+    ctx.fillStyle = '#fff3dc';
+    elipsa(0, 22, 13, 11);
+    ctx.fill();
+    ctx.fillStyle = '#6b3d22';
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) {
+      const a = -Math.PI / 2 + (i / 16) * Math.PI * 2;
+      const r = i % 2 === 0 ? 9 : 3.5;
+      ctx.lineTo(Math.cos(a) * r, 22 + Math.sin(a) * r);
+    }
+    ctx.closePath();
+    ctx.fill();
+  },
+
   // kleks bitej śmietany
   bitaSmietana() {
     ctx.fillStyle = 'rgba(0,0,0,0.08)';
@@ -766,6 +808,7 @@ function rysujButelkeSosu(kolor) {
 
 // Skąd wylewa się płyn albo sypie się proszek (w kwadracie 100 × 100, przed obróceniem)
 const WYLOTY = {
+  przyprawa: [0, -44],
   smietana: [28, -38],
   woda: [44, -48],
   mleko: [28, -44],
@@ -964,8 +1007,447 @@ function rysujNaczynie(n, x, y, s = 1, czas = 0) {
     case 'rozek': rysujRozek(n, czas); break;
     case 'gofrownica': rysujGofrownice(n); break;
     case 'gofr': rysujGofr(n); break;
+    case 'stolnica': rysujStolnice(n); break;
+    case 'blacha': rysujBlache(n); break;
+    case 'pierniki': rysujPiernikiDoOzdabiania(n); break;
   }
   ctx.restore();
+}
+
+// =====================================================
+//   PIERNIKI
+// =====================================================
+// Kształt piernika. (0, 0) to środek, s to wysokość (mniej więcej).
+function sciezkaPiernika(ksztalt, s) {
+  const k = s / 100;
+  const P = (x, y) => [x * k, y * k];
+  ctx.beginPath();
+  const gwiazda = (ile, rZew, rWew, obrot = -Math.PI / 2, wzor = null) => {
+    const n = wzor ? wzor.length * ile : ile * 2;
+    for (let i = 0; i < n; i++) {
+      const a = obrot + (i / n) * Math.PI * 2;
+      const r = wzor ? wzor[i % wzor.length] : (i % 2 === 0 ? rZew : rWew);
+      ctx.lineTo(Math.cos(a) * r * k, Math.sin(a) * r * k);
+    }
+    ctx.closePath();
+  };
+  switch (ksztalt) {
+    case 'ludzik': {
+      ctx.moveTo(...P(-9, -18));
+      ctx.lineTo(...P(9, -18));
+      ctx.lineTo(...P(30, -15));
+      ctx.quadraticCurveTo(...P(42, -9), ...P(33, 0));
+      ctx.lineTo(...P(15, 2));
+      ctx.lineTo(...P(25, 37));
+      ctx.quadraticCurveTo(...P(27, 49), ...P(15, 48));
+      ctx.lineTo(...P(0, 24));
+      ctx.lineTo(...P(-15, 48));
+      ctx.quadraticCurveTo(...P(-27, 49), ...P(-25, 37));
+      ctx.lineTo(...P(-15, 2));
+      ctx.lineTo(...P(-33, 0));
+      ctx.quadraticCurveTo(...P(-42, -9), ...P(-30, -15));
+      ctx.closePath();
+      ctx.moveTo(...P(17, -31));
+      ctx.arc(0, -31 * k, 17 * k, 0, Math.PI * 2);
+      break;
+    }
+    case 'pani': {
+      ctx.moveTo(...P(-8, -18));
+      ctx.lineTo(...P(8, -18));
+      ctx.lineTo(...P(29, -13));
+      ctx.quadraticCurveTo(...P(39, -6), ...P(30, 1));
+      ctx.lineTo(...P(13, -1));
+      ctx.lineTo(...P(31, 40));
+      ctx.quadraticCurveTo(...P(33, 49), ...P(23, 49));
+      ctx.lineTo(...P(-23, 49));
+      ctx.quadraticCurveTo(...P(-33, 49), ...P(-31, 40));
+      ctx.lineTo(...P(-13, -1));
+      ctx.lineTo(...P(-30, 1));
+      ctx.quadraticCurveTo(...P(-39, -6), ...P(-29, -13));
+      ctx.closePath();
+      ctx.moveTo(...P(16, -31));
+      ctx.arc(0, -31 * k, 16 * k, 0, Math.PI * 2);
+      ctx.moveTo(...P(8, -48));
+      ctx.arc(0, -48 * k, 8 * k, 0, Math.PI * 2);   // kok
+      break;
+    }
+    case 'choinka': {
+      const pkt = [[0, -50], [19, -22], [10, -22], [29, 4], [16, 4], [37, 32], [8, 32], [8, 48], [-8, 48], [-8, 32], [-37, 32], [-16, 4], [-29, 4], [-10, -22], [-19, -22]];
+      pkt.forEach(([x, y], i) => (i ? ctx.lineTo(...P(x, y)) : ctx.moveTo(...P(x, y))));
+      ctx.closePath();
+      break;
+    }
+    case 'sniezynka':
+      gwiazda(6, 0, 0, -Math.PI / 2, [48, 19, 31, 19]);
+      break;
+    case 'gwiazdka':
+      gwiazda(5, 50, 22);
+      break;
+    case 'serce':
+      ctx.moveTo(...P(0, 44));
+      ctx.bezierCurveTo(...P(-58, 6), ...P(-36, -54), ...P(0, -24));
+      ctx.bezierCurveTo(...P(36, -54), ...P(58, 6), ...P(0, 44));
+      ctx.closePath();
+      break;
+    case 'dzwonek':
+      ctx.moveTo(...P(0, -44));
+      ctx.quadraticCurveTo(...P(27, -44), ...P(28, -6));
+      ctx.quadraticCurveTo(...P(30, 22), ...P(42, 32));
+      ctx.lineTo(...P(-42, 32));
+      ctx.quadraticCurveTo(...P(-30, 22), ...P(-28, -6));
+      ctx.quadraticCurveTo(...P(-27, -44), ...P(0, -44));
+      ctx.closePath();
+      ctx.moveTo(...P(9, 40));
+      ctx.arc(0, 40 * k, 9 * k, 0, Math.PI * 2);
+      ctx.moveTo(...P(7, -49));
+      ctx.arc(0, -49 * k, 7 * k, 0, Math.PI * 2);
+      break;
+    case 'bombka':
+    default:
+      ctx.moveTo(...P(41, 8));
+      ctx.arc(0, 8 * k, 41 * k, 0, Math.PI * 2);
+      ctx.rect(-11 * k, -42 * k, 22 * k, 14 * k);
+      ctx.moveTo(...P(6, -47));
+      ctx.arc(0, -47 * k, 6 * k, 0, Math.PI * 2);
+      break;
+  }
+}
+
+const KOLOR_SUROWEGO_PIERNIKA = '#d19a63';
+const KOLOR_UPIECZONEGO_PIERNIKA = '#a5622c';
+
+function rysujPiernik(ksztalt, x, y, s, upieczenie = 1, alfa = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.globalAlpha *= alfa;
+  const kolor = mieszajKolory(KOLOR_SUROWEGO_PIERNIKA, KOLOR_UPIECZONEGO_PIERNIKA, upieczenie);
+  ctx.save();
+  ctx.translate(2, 4);
+  sciezkaPiernika(ksztalt, s);
+  ctx.fillStyle = 'rgba(60, 30, 10, 0.25)';
+  ctx.fill();
+  ctx.restore();
+  sciezkaPiernika(ksztalt, s);
+  ctx.fillStyle = kolor;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = 'rgba(255, 230, 190, 0.18)';
+  ctx.fillRect(-s, -s, s * 2, s * 0.8);
+  ctx.restore();
+  ctx.strokeStyle = przyciemnij(kolor, 0.82);
+  ctx.lineWidth = Math.max(1.5, s * 0.03);
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Foremka do wycinania (metalowy obrys)
+function rysujForemke(ksztalt, x, y, s, wybrana) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = wybrana ? '#ffd23f' : 'rgba(255,255,255,0.85)';
+  kolo(0, 0, s * 0.62);
+  ctx.fill();
+  if (wybrana) {
+    ctx.strokeStyle = '#f4a300';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+  sciezkaPiernika(ksztalt, s * 0.78);
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#7d8794';
+  ctx.lineWidth = 7;
+  ctx.stroke();
+  ctx.strokeStyle = '#d5dbe2';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Ozdoba z lukru: oczka, uśmiech, kulka cukrowa, posypka. (x, y) to miejsce ozdoby.
+function rysujOzdobe(o, x, y, k = 1) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  switch (o.typ) {
+    case 'oczka':
+      for (const sx of [-1, 1]) {
+        ctx.fillStyle = '#ffffff';
+        kolo(sx * 10, 0, 7.5);
+        ctx.fill();
+        ctx.fillStyle = '#3a2416';
+        kolo(sx * 10 + 1, 1, 3.8);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        kolo(sx * 10 + 2.2, -0.6, 1.3);
+        ctx.fill();
+      }
+      break;
+    case 'usmiech':
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, -7, 12, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+      break;
+    case 'kulka':
+      ctx.fillStyle = o.kolor;
+      kolo(0, 0, 6.5);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      kolo(-2, -2, 2);
+      ctx.fill();
+      break;
+    case 'posypka':
+      for (const q of o.punkty || []) {
+        ctx.save();
+        ctx.translate(q[0], q[1]);
+        ctx.rotate(q[2]);
+        ctx.fillStyle = q[3];
+        zaokraglony(-4, -1.4, 8, 2.8, 1.4);
+        ctx.fill();
+        ctx.restore();
+      }
+      break;
+  }
+  ctx.restore();
+}
+
+// Ikonka narzędzia do lukrowania
+function rysujNarzedzieLukru(n, x, y, r, wybrane) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = wybrane ? '#ffd23f' : 'rgba(255,255,255,0.88)';
+  kolo(0, 0, r);
+  ctx.fill();
+  if (wybrane) {
+    ctx.strokeStyle = '#f4a300';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+  }
+  const k = r / 46;
+  ctx.scale(k, k);
+  if (n.typ === 'linia') {
+    // rękaw cukierniczy z lukrem
+    ctx.save();
+    ctx.rotate(0.6);
+    ctx.fillStyle = '#f4f0ea';
+    ctx.beginPath();
+    ctx.moveTo(-16, -30);
+    ctx.lineTo(16, -30);
+    ctx.lineTo(4, 18);
+    ctx.lineTo(-4, 18);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#c9bfb2';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = n.kolor;
+    ctx.beginPath();
+    ctx.moveTo(-12, -14);
+    ctx.lineTo(12, -14);
+    ctx.lineTo(4, 16);
+    ctx.lineTo(-4, 16);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#9aa3ae';
+    ctx.beginPath();
+    ctx.moveTo(-4, 16);
+    ctx.lineTo(4, 16);
+    ctx.lineTo(0, 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = n.kolor === '#ffffff' ? '#e6dccb' : n.kolor;
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-30, 26);
+    ctx.quadraticCurveTo(-22, 16, -14, 26);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#b8743c';
+    kolo(0, 0, 30);
+    ctx.fill();
+    if (n.typ === 'oczka') rysujOzdobe({ typ: 'oczka' }, 0, -4, 1.4);
+    else if (n.typ === 'usmiech') rysujOzdobe({ typ: 'usmiech' }, 0, 2, 1.5);
+    else if (n.typ === 'kulka') {
+      [['#e63946', -12, -6], ['#3ddc97', 10, -10], ['#ffd23f', 0, 10], ['#4cc9f0', 14, 10]].forEach(([c, x, y]) => rysujOzdobe({ typ: 'kulka', kolor: c }, x, y, 1.2));
+    } else if (n.typ === 'posypka') {
+      const los = losowaZNasiona(4);
+      const pkt = [];
+      for (let i = 0; i < 14; i++) pkt.push([los() * 40 - 20, los() * 40 - 20, los() * 3, ['#ff5a5f', '#ffd23f', '#3ddc97', '#4cc9f0', '#ffffff'][i % 5]]);
+      rysujOzdobe({ typ: 'posypka', punkty: pkt }, 0, 0, 1.2);
+    }
+  }
+  ctx.restore();
+}
+
+// Stolnica z ciastem (wałkowanie i wycinanie). n.ciasto.r: 0.36 kula → 0.9 rozwałkowane
+function rysujStolnice(n) {
+  const R = 200, e = 0.65;
+  ctx.fillStyle = 'rgba(0,0,0,0.15)';
+  zaokraglony(-R * 1.05 + 6, -R * e * 1.12 + 12, R * 2.1, R * e * 2.24, 22);
+  ctx.fill();
+  ctx.fillStyle = '#c98d55';
+  zaokraglony(-R * 1.05, -R * e * 1.12, R * 2.1, R * e * 2.24, 22);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(150, 95, 45, 0.3)';
+  ctx.lineWidth = 2;
+  for (let i = -3; i <= 3; i++) {
+    ctx.beginPath();
+    ctx.moveTo(-R, i * R * e * 0.3);
+    ctx.lineTo(R, i * R * e * 0.3 + 4);
+    ctx.stroke();
+  }
+  // mąka rozsypana na stolnicy
+  const los = losowaZNasiona(12);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  for (let i = 0; i < 30; i++) {
+    kolo(-R + los() * 2 * R, -R * e + los() * 2 * R * e, 1.5 + los() * 3);
+    ctx.fill();
+  }
+  if (!n.ciasto) return;
+  const f = ogranicz((n.ciasto.r - 0.36) / 0.54, 0, 1);
+  const w = 2 * R * (0.32 + 0.53 * f);
+  const h = 2 * R * e * (0.45 + 0.4 * f);
+  const rog = Math.min(w, h) / 2 * (1 - f) + 18 * f;
+  const grubosc = 6 + (1 - f) * 24;
+  ctx.fillStyle = przyciemnij(KOLOR_SUROWEGO_PIERNIKA, 0.8);
+  zaokraglony(-w / 2, -h / 2 + grubosc, w, h, rog);
+  ctx.fill();
+  ctx.fillStyle = KOLOR_SUROWEGO_PIERNIKA;
+  zaokraglony(-w / 2, -h / 2, w, h, rog);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 235, 200, 0.25)';
+  zaokraglony(-w / 2 + 10, -h / 2 + 6, w - 20, h * 0.25, rog * 0.6);
+  ctx.fill();
+  // wycięte pierniki – widać je w cieście
+  for (const pk of n.pierniki || []) {
+    ctx.save();
+    ctx.translate(pk.u * R, pk.v * R * e);
+    sciezkaPiernika(pk.ksztalt, 80);
+    ctx.fillStyle = 'rgba(120, 70, 30, 0.25)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 240, 220, 0.8)';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+// Gdzie leżą pierniki na blasze (współrzędne lokalne)
+function pozycjaNaBlasze(i) {
+  return { x: (i % 3 - 1) * 120, y: (Math.floor(i / 3) - 0.5) * 112 };
+}
+
+function rysujBlache(n) {
+  const R = 200, e = 0.65;
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  zaokraglony(-R + 6, -R * e - 4 + 12, 2 * R, 2 * R * e + 8, 16);
+  ctx.fill();
+  ctx.fillStyle = '#5b5f6b';
+  zaokraglony(-R, -R * e - 4, 2 * R, 2 * R * e + 8, 16);
+  ctx.fill();
+  ctx.fillStyle = '#7b808d';
+  zaokraglony(-R + 8, -R * e + 4, 2 * R - 16, 2 * R * e - 8, 10);
+  ctx.fill();
+  // papier do pieczenia
+  ctx.fillStyle = '#f4ead8';
+  zaokraglony(-R + 18, -R * e + 12, 2 * R - 36, 2 * R * e - 24, 6);
+  ctx.fill();
+  (n.pierniki || []).forEach((pk, i) => {
+    const q = pozycjaNaBlasze(i);
+    rysujPiernik(pk.ksztalt, q.x, q.y, 96, n.upieczenie || 0);
+  });
+}
+
+// Pierniki do ozdabiania – duże, w dwóch rzędach
+const WIELKOSC_PIERNIKA = 150;
+const SKALA_OZDOB = 1.35;   // oczka, kulki i uśmiechy na dużych piernikach są trochę większe
+
+function pozycjaPiernika(i, ile) {
+  const kol = Math.min(3, ile);
+  const rzedy = Math.ceil(ile / 3);
+  const rzad = Math.floor(i / 3);
+  const wRz = Math.min(3, ile - rzad * 3);
+  return { x: ((i % 3) - (wRz - 1) / 2) * 178, y: (rzad - (rzedy - 1) / 2) * 176 };
+}
+
+// Ten sam kształt co sciezkaPiernika, ale jako Path2D (do przycinania)
+function budujSciezkePiernika(sciezka, ksztalt, s) {
+  const stary = ctx;
+  const nagrywacz = {
+    beginPath() {},
+    moveTo: (...a) => sciezka.moveTo(...a),
+    lineTo: (...a) => sciezka.lineTo(...a),
+    quadraticCurveTo: (...a) => sciezka.quadraticCurveTo(...a),
+    bezierCurveTo: (...a) => sciezka.bezierCurveTo(...a),
+    arc: (...a) => sciezka.arc(...a),
+    rect: (...a) => sciezka.rect(...a),
+    closePath: () => sciezka.closePath(),
+  };
+  ctx = nagrywacz;
+  sciezkaPiernika(ksztalt, s);
+  ctx = stary;
+}
+
+// Każdy piernik ma swój lukier i swoje ozdoby, w jednostkach piernika o wielkości 150:
+// pk.lukier – małe płótno z lukrem malowanym palcem, pk.ozdoby – oczka, uśmiechy, kulki, posypka
+const ZASIEG_LUKRU = 90;   // płótno lukru obejmuje od -90 do 90
+
+function rysujPiernikZOzdobami(pk, x, y, s, upieczenie = 1) {
+  rysujPiernik(pk.ksztalt, x, y, s, upieczenie);
+  const k = s / WIELKOSC_PIERNIKA;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(k, k);
+  if (pk.lukier) {
+    ctx.save();
+    sciezkaPiernika(pk.ksztalt, WIELKOSC_PIERNIKA);
+    ctx.clip();
+    ctx.drawImage(pk.lukier, -ZASIEG_LUKRU, -ZASIEG_LUKRU, 2 * ZASIEG_LUKRU, 2 * ZASIEG_LUKRU);
+    ctx.restore();
+  }
+  for (const o of pk.ozdoby || []) rysujOzdobe(o, o.x, o.y, SKALA_OZDOB);
+  ctx.restore();
+}
+
+function rysujPiernikiDoOzdabiania(n) {
+  const lista = n.pierniki || [];
+  if (n.ozdabiam && lista[n.aktywny]) {
+    // ozdabianie: jeden duży piernik na okrągłej desce
+    const s = n.duzy || 390;
+    const pojaw = n.pojawPiernika === undefined ? 1 : sprezyna(n.pojawPiernika);
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    elipsa(8, 16, s * 0.64, s * 0.6);
+    ctx.fill();
+    ctx.fillStyle = '#f4ead8';
+    elipsa(0, 0, s * 0.64, s * 0.6);
+    ctx.fill();
+    ctx.strokeStyle = '#e2d3b8';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    if (pojaw > 0.02) rysujPiernikZOzdobami(lista[n.aktywny], 0, 0, s * pojaw);
+    return;
+  }
+  // wszystkie pierniki na desce (np. na stole)
+  ctx.fillStyle = 'rgba(0,0,0,0.13)';
+  zaokraglony(-300 + 6, -195 + 10, 600, 390, 30);
+  ctx.fill();
+  ctx.fillStyle = '#f4ead8';
+  zaokraglony(-300, -195, 600, 390, 30);
+  ctx.fill();
+  ctx.strokeStyle = '#e2d3b8';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  lista.forEach((pk, i) => {
+    const q = pozycjaPiernika(i, lista.length);
+    rysujPiernikZOzdobami(pk, q.x, q.y, WIELKOSC_PIERNIKA);
+  });
 }
 
 // Gofr (prostokąt w kratkę). (0, 0) to środek, w i h to wymiary.
@@ -2073,7 +2555,7 @@ function rysujPiekarnik(x, y, s, swiatlo, postep, wnetrze) {
 //   PORCJE – to, co dostają przyjaciele
 //   (0, 0) to miejsce, gdzie talerz stoi na stole
 // =====================================================
-function rysujPorcje(p, x, y, s, zostalo) {
+function rysujPorcje(p, x, y, s, zostalo, nr = 0) {
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(s, s);
@@ -2089,6 +2571,7 @@ function rysujPorcje(p, x, y, s, zostalo) {
     case 'spaghetti': porcjaSpaghetti(zostalo); break;
     case 'lody': porcjaLody(p, zostalo); break;
     case 'gofr': porcjaGofr(p, zostalo); break;
+    case 'piernik': porcjaPiernik(p, zostalo, nr); break;
   }
   ctx.restore();
 }
@@ -2177,6 +2660,36 @@ function porcjaSpaghetti(zostalo) {
     ctx.stroke();
   }
   rysujObrazek('*pulpet', -4, -12, 24);
+  ctx.restore();
+}
+
+function porcjaPiernik(p, zostalo, nr) {
+  talerz();
+  if (zostalo <= 0.01) return;
+  const k = 0.56 * (0.45 + 0.55 * zostalo);
+  ctx.save();
+  ctx.translate(0, -48);
+  if (p.pierniki && p.pierniki.length) {
+    const i = nr % p.pierniki.length;
+    const pk = p.pierniki[i];
+    ctx.scale(k, k);
+    rysujPiernikZOzdobami(pk, 0, 0, WIELKOSC_PIERNIKA);
+  } else {
+    // obrazek na karcie: Pan Piernik z oczkami, uśmiechem i guzikami
+    ctx.scale(k, k);
+    rysujPiernik('ludzik', 0, 0, WIELKOSC_PIERNIKA, 1);
+    rysujOzdobe({ typ: 'oczka' }, 0, -50);
+    rysujOzdobe({ typ: 'usmiech' }, 0, -36);
+    ['#e63946', '#3ddc97', '#ffd23f'].forEach((c, j) => rysujOzdobe({ typ: 'kulka', kolor: c }, 0, -12 + j * 16));
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    for (const sx of [-1, 1]) {
+      ctx.beginPath();
+      for (let j = 0; j < 4; j++) ctx.lineTo(sx * (30 + j * 5), -18 + (j % 2 ? 5 : -5));
+      ctx.stroke();
+    }
+  }
   ctx.restore();
 }
 

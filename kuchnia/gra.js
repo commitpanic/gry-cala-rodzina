@@ -46,6 +46,7 @@ const KOLORY_PRZEPISOW = {
   spaghetti: '#e85d3a',
   lody: '#ff7eb6',
   gofry: '#e2a14a',
+  pierniki: '#a5622c',
 };
 
 // Karta „Zupy” – po stuknięciu wybierasz jedną z zup
@@ -149,6 +150,9 @@ function ulozMiejsca() {
       rozek: { x: nx, y: 465 },
       gofrownica: { x: w * 0.64, y: 590 },
       gofr: { x: w * 0.62, y: 640 },
+      stolnica: { x: w * 0.66, y: 640 },
+      blacha: { x: w * 0.66, y: 640 },
+      pierniki: { x: w * 0.64, y: 445 },
     };
     const dx = w * 0.26;
     M.deska = { x: dx, y: 650 };
@@ -162,6 +166,11 @@ function ulozMiejsca() {
     M.gotowe = { x: w - 125, y: 755 };
     // pudełka z lodami i dodatki do lodów: 2 rzędy po 3
     M.pudelka = [0, 1, 2, 3, 4, 5].map((i) => ({ x: dx + (i % 3 - 1) * 145, y: 585 + Math.floor(i / 3) * 125 }));
+    // pierniki: foremki (2 rzędy po 4) i narzędzia do lukru (2 kolumny)
+    M.formy = FORMY_PIERNIKOW.map((f, i) => ({ x: dx + (i % 4 - 1.5) * 96, y: 580 + Math.floor(i / 4) * 122 }));
+    M.narzedzia = NARZEDZIA_LUKRU.map((n, i) => ({ x: dx + ((i % 2) - 0.5) * 130, y: 262 + Math.floor(i / 2) * 118 }));
+    M.gotoweLukru = { x: w - 125, y: 755 };
+    M.miniatury = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: dx + (i - 2.5) * 74, y: 735 }));
     M.polkaDeko = { x: w - 250, y: 240, w: 220 };
     // przy stole
     M.stolY = 520;
@@ -186,6 +195,9 @@ function ulozMiejsca() {
       rozek: { x: nx, y: M.blat - 30 },
       gofrownica: { x: nx, y: M.blat + 60 },
       gofr: { x: nx, y: M.blat + 10 },
+      stolnica: { x: nx, y: M.blat + 60 },
+      blacha: { x: nx, y: M.blat + 60 },
+      pierniki: { x: nx, y: M.blat - 140 },
     };
     const dy = M.blat + (h - M.blat) * 0.55;
     M.deska = { x: 400, y: dy };
@@ -197,6 +209,10 @@ function ulozMiejsca() {
     M.spizarnia = Array.from({ length: 12 }, (_, i) => ({ x: 400 + (i % 4 - 1.5) * 150, y: h - 280 + Math.floor(i / 4) * 95 }));
     M.gotowe = { x: 655, y: h - 385 };
     M.pudelka = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 400 + (i % 3 - 1) * 220, y: h - 290 + Math.floor(i / 3) * 140 }));
+    M.formy = FORMY_PIERNIKOW.map((f, i) => ({ x: 400 + (i % 4 - 1.5) * 150, y: h - 245 + Math.floor(i / 4) * 128 }));
+    M.narzedzia = NARZEDZIA_LUKRU.map((n, i) => ({ x: 400 + (i - 3) * 106, y: M.blat + 150 }));
+    M.gotoweLukru = { x: 400, y: h - 100 };
+    M.miniatury = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ x: 400 + (i - 2.5) * 110, y: h - 215 }));
     M.polkaDeko = { x: 560, y: M.blat - 400, w: 210 };
     M.stolY = Math.round(h * 0.55);
     M.zwY = M.stolY + 20;
@@ -717,7 +733,10 @@ function noweNaczynie(typ) {
     wir: 0,               // jak bardzo zakręcone (do fal na zupie)
     goracy: false,        // czy paruje
     // powierzchnia do smarowania i dodatków: ciasto pizzy, gniazdo makaronu, gofr
-    ciasto: typ === 'pizza' ? { r: 0.36 } : typ === 'talerz' ? { r: 0.8 } : typ === 'gofr' ? { r: 0.62 } : null,
+    ciasto: typ === 'pizza' || typ === 'stolnica' ? { r: 0.36 } : typ === 'talerz' ? { r: 0.8 } : typ === 'gofr' ? { r: 0.62 } : null,
+    pierniki: [],         // wycięte pierniki: { ksztalt, u, v }
+    lukier: null,         // płótno z lukrem (malowanym palcem)
+    ozdoby: [],           // oczka, uśmiechy, kulki, posypka
     gofr: typ === 'gofrownica' ? { ciasto: 0, upieczenie: 0, wieko: 1 } : null,
     galki: [],            // gałki lodów
     posypki: [],          // posypka na lodach
@@ -1046,7 +1065,8 @@ MECH.polej = {
       ob.x += (c.x - ob.x) * Math.min(1, dt * 6);
       ob.y += (c.y - ob.y) * Math.min(1, dt * 6);
     }
-    const docelowy = nad ? (ob.sk === 'sol' ? 2.6 : 1.95) : 0;
+    const solniczka = ob.sk === 'sol' || ob.sk === 'przyprawa';
+    const docelowy = nad ? (solniczka ? 2.6 : 1.95) : 0;
     ob.obrot += (docelowy - ob.obrot) * Math.min(1, dt * 7);
     k.leje = nad && ob.obrot > docelowy * 0.75;
     ob.trzes = 0;
@@ -1057,12 +1077,12 @@ MECH.polej = {
       const kolor = SKLADNIKI[ob.sk].kolor;
       k.dzw -= dt;
       if (k.rodzaj === 'sypkie') {
-        if (ob.sk === 'sol') ob.trzes = Math.sin(czas * 45) * 9;
+        if (solniczka) ob.trzes = Math.sin(czas * 45) * 9;
         for (let i = 0; i < 2; i++) {
-          dodajEfekt({ typ: 'ziarno', x: w.x + losowa(-8, 8), y: w.y + ob.trzes, vx: losowa(-30, 30), vy: losowa(60, 140), g: 900, zycie: 1.5, doY: g.cy + losowa(-12, 12), kolor: '#ffffff', r: ob.sk === 'maka' ? 4.5 : 2.5 });
+          dodajEfekt({ typ: 'ziarno', x: w.x + losowa(-8, 8), y: w.y + ob.trzes, vx: losowa(-30, 30), vy: losowa(60, 140), g: 900, zycie: 1.5, doY: g.cy + losowa(-12, 12), kolor: ob.sk === 'przyprawa' ? kolor : '#ffffff', r: ob.sk === 'maka' ? 4.5 : 2.5 });
         }
-        if (ob.sk === 'sol' && N.drobinki.length < 70 && Math.random() < 0.5) {
-          N.drobinki.push({ u: losowa(-0.6, 0.6), v: losowa(-0.6, 0.6), kolor: '#ffffff' });
+        if (solniczka && N.drobinki.length < 70 && Math.random() < 0.5) {
+          N.drobinki.push({ u: losowa(-0.6, 0.6), v: losowa(-0.6, 0.6), kolor: ob.sk === 'przyprawa' ? kolor : '#ffffff' });
         }
         if (k.kupka) k.kupka.w = Math.min(1, k.postep * 1.1);
         if (k.dzw <= 0) {
@@ -1226,6 +1246,7 @@ MECH.mieszaj = {
     const g = geo();
     k.lyzka = { x: g.cx + g.R * 0.35, y: g.cy };
     k.kolorStart = N.kolor;
+    k.bezPlynu = N.plyn < 0.02;   // np. pierniki: miód i mąka zamieniają się w ciasto
     for (const kp of N.kupki) kp.w0 = kp.w;
   },
   dotyk(k, x, y) {
@@ -1276,6 +1297,10 @@ MECH.mieszaj = {
     for (const kp of N.kupki) kp.w = (kp.w0 || 0) * (1 - w);
     for (const z of N.zoltka) z.alfa = 1 - w;
     for (const d of N.drobinki) d.alfa = 1 - w;
+    if (k.bezPlynu && przepis.kolor && N.kupki.length) {
+      N.plyn = 0.4 * w;
+      N.kolor = przepis.kolor;
+    }
     if (w >= 1 && !k.gotowe) krokGotowy();
   },
   rysuj(k) {
@@ -1583,6 +1608,290 @@ MECH.gofrownica = {
     if (!['czeka', 'zamknij', 'otworz'].includes(k.faza)) return null;
     const p = pozN();
     return { typ: 'stuk', x: p.x, y: p.y - (k.faza === 'czeka' ? 0 : 30) };
+  },
+};
+
+
+// ---------- PIERNIKI: wycinanie foremkami ----------
+const MIEJSCA_PIERNIKOW = [[-0.5, -0.32], [0, -0.32], [0.5, -0.32], [-0.5, 0.32], [0, 0.32], [0.5, 0.32], [-0.25, 0], [0.25, 0]];
+
+function miejsceWolne(u, v) {
+  const g = NACZYNIA.stolnica;
+  return N.pierniki.every((pk) => Math.hypot((pk.u - u) * g.R, (pk.v - v) * g.R * g.e) > 78);
+}
+
+MECH.wykrawaj = {
+  start(k) {
+    k.forma = 0;
+    k.zostalo = k.def.ile;
+  },
+  dotyk(k, x, y) {
+    for (let i = 0; i < M.formy.length; i++) {
+      const f = M.formy[i];
+      if (blisko(x, y, f.x, f.y, 48)) {
+        if (k.forma !== i) {
+          k.forma = i;
+          dzwiekKlik();
+        }
+        powiedz(FORMY_PIERNIKOW[i].nazwa);
+        return;
+      }
+    }
+    if (k.zostalo <= 0) return;
+    const uv = naUV(x, y);
+    if (Math.abs(uv.u) > 1 || Math.abs(uv.v) > 1) return;
+    // trochę za brzegiem? przesuwamy piernik do środka ciasta
+    const u = ogranicz(uv.u, -0.66, 0.66);
+    const v = ogranicz(uv.v, -0.56, 0.56);
+    if (!miejsceWolne(u, v)) {
+      dzwiekNieTo();
+      return;
+    }
+    N.pierniki.push({ ksztalt: FORMY_PIERNIKOW[k.forma].id, u, v });
+    k.zostalo--;
+    dzwiekCiach();
+    const g = geo();
+    iskry(g.cx + u * g.R, g.cy + v * g.R * g.e, 6);
+    if (k.zostalo <= 0) krokGotowy();
+  },
+  rysuj(k) {
+    M.formy.forEach((f, i) => {
+      rysujForemke(FORMY_PIERNIKOW[i].id, f.x, f.y, 78, k.forma === i);
+      napis(FORMY_PIERNIKOW[i].nazwa, f.x, f.y + 56, dopasujRozmiarNapisu(FORMY_PIERNIKOW[i].nazwa, 86, 15), '#8a4b1c', 'center', '#ffffff');
+    });
+    // foremka nad ciastem pokazuje, co teraz wytniesz
+    if (k.zostalo > 0 && wsk.wcisniety) {
+      const uv = naUV(wsk.x, wsk.y);
+      if (Math.abs(uv.u) < 1 && Math.abs(uv.v) < 1) rysujForemke(FORMY_PIERNIKOW[k.forma].id, wsk.x, wsk.y - 6, 90, false);
+    }
+  },
+  podpowiedz(k) {
+    if (k.zostalo <= 0) return null;
+    const m = MIEJSCA_PIERNIKOW.find(([u, v]) => miejsceWolne(u, v));
+    if (!m) return null;
+    const g = geo();
+    return { typ: 'stuk', x: g.cx + m[0] * g.R, y: g.cy + m[1] * g.R * g.e };
+  },
+};
+
+// ---------- PIERNIKI: lukrowanie (po jednym – duży piernik) ----------
+const KOLORY_KULEK = ['#e63946', '#ffd23f', '#3ddc97', '#4cc9f0', '#c77dff', '#ff9f1c', '#ffffff'];
+const testSciezki = document.createElement('canvas').getContext('2d');
+
+function wielkoscDuzego() {
+  return V.pion ? 430 : 390;
+}
+
+// Palec na ekranie → miejsce na dużym pierniku (w jednostkach piernika wielkości 150)
+function naPiernik(x, y) {
+  const p = pozN();
+  const k = wielkoscDuzego() / WIELKOSC_PIERNIKA;
+  return { x: (x - p.x) / k, y: (y - p.y) / k };
+}
+
+// Czy palec jest na pierniku (z małym zapasem, żeby łatwo trafić)
+function wPierniku(pk, l) {
+  const sc = new Path2D();
+  budujSciezkePiernika(sc, pk.ksztalt, WIELKOSC_PIERNIKA);
+  for (const [dx, dy] of [[0, 0], [6, 0], [-6, 0], [0, 6], [0, -6]]) {
+    if (testSciezki.isPointInPath(sc, l.x + dx, l.y + dy)) return true;
+  }
+  return false;
+}
+
+function kreskaLukru(pk, kolor, a, b) {
+  if (!pk.lukier) {
+    pk.lukier = document.createElement('canvas');
+    pk.lukier.width = ZASIEG_LUKRU * 4;
+    pk.lukier.height = ZASIEG_LUKRU * 4;
+  }
+  const g = pk.lukier.getContext('2d');
+  const X = (x) => (x + ZASIEG_LUKRU) * 2;
+  const Y = (y) => (y + ZASIEG_LUKRU) * 2;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(110, 60, 25, 0.35)';
+  g.lineWidth = 10;
+  g.beginPath();
+  g.moveTo(X(a.x) + 1.5, Y(a.y) + 3);
+  g.lineTo(X(b.x) + 1.5, Y(b.y) + 3);
+  g.stroke();
+  g.strokeStyle = kolor;
+  g.lineWidth = 8;
+  g.beginPath();
+  g.moveTo(X(a.x), Y(a.y));
+  g.lineTo(X(b.x), Y(b.y));
+  g.stroke();
+}
+
+function pokazPiernik(nr) {
+  if (nr === N.aktywny) return;
+  N.aktywny = nr;
+  N.pojawPiernika = 0;
+  dzwiekHop();
+  const forma = FORMY_PIERNIKOW.find((f) => f.id === N.pierniki[nr].ksztalt);
+  if (forma) powiedz(forma.nazwa);
+}
+
+function strzalkaDalej() {
+  const p = pozN();
+  return { x: p.x + (V.pion ? 300 : 285), y: p.y };
+}
+
+function zakonczLukrowanie(k) {
+  if (k.gotowe) return;
+  dzwiekKlik();
+  N.ozdabiam = false;
+  przepis.pierniki = N.pierniki;
+  krokGotowy();
+}
+
+MECH.lukruj = {
+  start(k) {
+    k.narzedzie = 0;
+    k.akcje = 0;
+    k.rysuje = false;
+    N.ozdabiam = true;
+    N.aktywny = 0;
+    N.pojawPiernika = 0;
+    for (const pk of N.pierniki) {
+      pk.ozdoby = pk.ozdoby || [];
+      pk.akcje = pk.akcje || 0;
+    }
+  },
+  dotyk(k, x, y) {
+    for (let i = 0; i < M.narzedzia.length; i++) {
+      const m = M.narzedzia[i];
+      if (blisko(x, y, m.x, m.y, 50)) {
+        k.narzedzie = i;
+        dzwiekKlik();
+        powiedz(NARZEDZIA_LUKRU[i].nazwa);
+        return;
+      }
+    }
+    for (let i = 0; i < N.pierniki.length; i++) {
+      const m = M.miniatury[i];
+      if (blisko(x, y, m.x, m.y, 36)) {
+        pokazPiernik(i);
+        return;
+      }
+    }
+    const st = strzalkaDalej();
+    if (blisko(x, y, st.x, st.y, 46)) {
+      pokazPiernik((N.aktywny + 1) % N.pierniki.length);
+      return;
+    }
+    const pk = N.pierniki[N.aktywny];
+    const l = naPiernik(x, y);
+    if (!wPierniku(pk, l)) return;
+    const n = NARZEDZIA_LUKRU[k.narzedzie];
+    k.akcje++;
+    pk.akcje++;
+    if (n.typ === 'linia') {
+      k.rysuje = true;
+      k.ost = l;
+      k.dl = 0;
+      kreskaLukru(pk, n.kolor, l, l);
+      return;
+    }
+    const o = { typ: n.typ, x: l.x, y: l.y };
+    if (n.typ === 'kulka') o.kolor = KOLORY_KULEK[Math.floor(Math.random() * KOLORY_KULEK.length)];
+    if (n.typ === 'posypka') {
+      o.punkty = [];
+      for (let i = 0; i < 12; i++) o.punkty.push([losowa(-20, 20), losowa(-20, 20), Math.random() * Math.PI, KOLORY_POSYPKI[i % KOLORY_POSYPKI.length]]);
+      dzwiekSypania();
+    } else {
+      dzwiekPlop();
+    }
+    pk.ozdoby.push(o);
+    iskry(x, y, 4);
+  },
+  ruch(k, x, y) {
+    if (!k.rysuje) return;
+    const pk = N.pierniki[N.aktywny];
+    const l = naPiernik(x, y);
+    kreskaLukru(pk, NARZEDZIA_LUKRU[k.narzedzie].kolor, k.ost, l);
+    k.dl += Math.hypot(l.x - k.ost.x, l.y - k.ost.y);
+    if (k.dl > 25) {
+      k.dl = 0;
+      dzwiekSmarowania();
+    }
+    k.ost = l;
+  },
+  puszczenie(k) {
+    k.rysuje = false;
+  },
+  update(k, dt) {
+    N.pojawPiernika = Math.min(1, (N.pojawPiernika || 0) + dt * 4);
+    N.duzy = wielkoscDuzego();
+  },
+  rysuj(k) {
+    M.narzedzia.forEach((m, i) => rysujNarzedzieLukru(NARZEDZIA_LUKRU[i], m.x, m.y, 46, k.narzedzie === i));
+    // małe pierniki: stuknij, żeby ozdabiać inny
+    N.pierniki.forEach((pk, i) => {
+      const m = M.miniatury[i];
+      const wybrany = i === N.aktywny;
+      ctx.fillStyle = wybrany ? '#ffd23f' : 'rgba(255,255,255,0.85)';
+      kolo(m.x, m.y, wybrany ? 36 : 32);
+      ctx.fill();
+      if (wybrany) {
+        ctx.strokeStyle = '#f4a300';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+      rysujPiernikZOzdobami(pk, m.x, m.y, 52);
+      if (pk.akcje > 0) {
+        ctx.fillStyle = '#2fbf71';
+        kolo(m.x + 24, m.y + 24, 9);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(m.x + 20, m.y + 24);
+        ctx.lineTo(m.x + 23, m.y + 27);
+        ctx.lineTo(m.x + 29, m.y + 20);
+        ctx.stroke();
+      }
+    });
+    // strzałka: następny piernik
+    const st = strzalkaDalej();
+    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    kolo(st.x, st.y + 5, 38);
+    ctx.fill();
+    ctx.fillStyle = '#ff9f1c';
+    kolo(st.x, st.y, 38);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(st.x - 10, st.y - 17);
+    ctx.lineTo(st.x + 16, st.y);
+    ctx.lineTo(st.x - 10, st.y + 17);
+    ctx.closePath();
+    ctx.fill();
+    if (k.akcje && !k.gotowe) {
+      const b = M.gotoweLukru;
+      const wszystkie = N.pierniki.every((pk) => pk.akcje > 0);
+      const puls = wszystkie ? 1 + Math.sin(czas * 5) * 0.04 : 1;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.scale(puls, puls);
+      rysujPrzyciskTekst(0, 0, 210, 76, 'Gotowe ✓', '#3ddc97', 32, czyWcisniety('gotowe'));
+      ctx.restore();
+      dodajPrzycisk('gotowe', b.x, b.y, 210, 80, () => zakonczLukrowanie(k));
+    }
+  },
+  podpowiedz(k) {
+    if (k.rysuje) return null;
+    const pk = N.pierniki[N.aktywny];
+    const p = pozN();
+    if (pk.akcje === 0) return { typ: 'maluj', x: p.x, y: p.y, r: 70, e: 0.7 };
+    if (N.pierniki.every((q) => q.akcje > 0)) return { typ: 'stuk', x: M.gotoweLukru.x, y: M.gotoweLukru.y };
+    if (pk.akcje >= 3) {
+      const st = strzalkaDalej();
+      return { typ: 'stuk', x: st.x, y: st.y };
+    }
+    return null;
   },
 };
 
@@ -1955,7 +2264,7 @@ MECH.piecz = {
     if (k.pojaw <= 0.01) return;
     const p = pozN();
     const s = (V.pion ? 0.8 : 0.85) * sprezyna(k.pojaw);
-    rysujPiekarnik(p.x, p.y - 30, s, k.faza === 'piecze' ? 1 : 0, k.t / USTAWIENIA.czasPieczenia, () => rysujPizze(N));
+    rysujPiekarnik(p.x, p.y - 30, s, k.faza === 'piecze' ? 1 : 0, k.t / USTAWIENIA.czasPieczenia, () => rysujNaczynie(N, 0, 0, 1, czas));
   },
   podpowiedz(k) {
     if (k.faza !== 'czeka') return null;
@@ -2592,7 +2901,9 @@ function zacznijKrok(zPochwala) {
   const def = przepis.kroki[nrKroku];
   if (def.naczynie && def.naczynie !== N.typ) {
     // nowe naczynie (np. patelnia do naleśników) pojawia się jak za dotknięciem różdżki
+    const stare = N;
     N = noweNaczynie(def.naczynie);
+    if (stare.pierniki.length) N.pierniki = stare.pierniki;   // pierniki przechodzą ze stolnicy na blachę
     dzwiekMagii();
   }
   K = { def, gotowe: false, poGotowym: 0 };
@@ -2641,6 +2952,7 @@ function rysujPodgladacza() {
 }
 
 function dotykOkna(x, y) {
+  if (K && K.def.co === 'lukruj') return false;   // przy lukrowaniu narzędzia leżą na oknie – one są ważniejsze
   const o = M.okno;
   if (!podgladacz || x < o.x || x > o.x + o.w || y < o.y || y > o.y + o.h + 30) return false;
   podgladacz.t = Math.min(podgladacz.t, 0.6);
@@ -2720,7 +3032,7 @@ function podaj(z) {
   dzwiekPodania();
   const d = M.danie;
   rzuc(d.x, d.y - 60, M.zwX[z.i], M.porcjaY, 170, 0.6,
-    (x, y, p) => rysujPorcje(przepis, x, y, M.porcjaS * (0.6 + 0.4 * p), 1),
+    (x, y, p) => rysujPorcje(przepis, x, y, M.porcjaS * (0.6 + 0.4 * p), 1, z.i),
     () => {
       z.porcja = 1;
       z.stan = 'je';
@@ -3136,6 +3448,8 @@ function ikonaKroku(def) {
     case 'galki': return '🍨';
     case 'dekoruj': return '🍒';
     case 'gofrownica': return '🧇';
+    case 'wykrawaj': return '🍪';
+    case 'lukruj': return '🖌️';
     default: return SKLADNIKI[def.skladnik].obrazek;
   }
 }
@@ -3213,7 +3527,7 @@ function rysujGotowanie() {
   rysujOkno(M.okno.x, M.okno.y, M.okno.w, M.okno.h);
   rysujPolke(M.polkaDeko.x, M.polkaDeko.y, M.polkaDeko.w);
   rysujPodgladacza();
-  if (!['pizza', 'talerz', 'rozek', 'gofrownica', 'gofr'].includes(N.typ) && !przepis.wlasny && przepis.id !== 'spaghetti') rysujDeske(M.deska.x, M.deska.y + 24);
+  if (!['pizza', 'talerz', 'rozek', 'gofrownica', 'gofr', 'stolnica', 'blacha', 'pierniki'].includes(N.typ) && !przepis.wlasny && przepis.id !== 'spaghetti') rysujDeske(M.deska.x, M.deska.y + 24);
   if (potrzebnaKuchenka()) {
     const p = pokretlo();
     const podswietl = K && K.def.co === 'gotuj' && K.faza === 'czeka' ? 0.6 + Math.sin(czas * 6) * 0.4 : 0;
@@ -3312,13 +3626,14 @@ function rysujStol() {
       rysujPorcje(p, zx, M.porcjaY, M.porcjaS, 0);
       if (z.ulubiony) rysujChmurke(z, zx);
     } else if (z.stan === 'je' || z.stan === 'zadowolony' || z.stan === 'skrzywiony') {
-      rysujPorcje(przepis, zx, M.porcjaY, M.porcjaS, z.porcja);
+      rysujPorcje(przepis, zx, M.porcjaY, M.porcjaS, z.porcja, z.i);
     }
   }
   for (const z of zwierzaki) if (z.dymek) rysujDymek(z, M.zwX[z.i]);
   // garnek z potrawą
   const d = M.danie;
   if (N.typ === 'rozek') rysujNaczynie(N, d.x, d.y - 10, d.s * 0.75, czas);   // wysoki rożek – trochę mniejszy
+  else if (N.typ === 'pierniki') rysujNaczynie(N, d.x, d.y - 30, d.s * 0.6, czas);
   else rysujNaczynie(N, d.x, d.y - (['pizza', 'talerz', 'gofr'].includes(N.typ) ? 0 : 60), d.s, czas);
   if (N.goracy && Math.random() < 0.05) para(d.x + losowa(-40, 40), d.y - 80);
   rysujLecace();
