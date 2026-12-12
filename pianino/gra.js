@@ -38,6 +38,9 @@ const USTAWIENIA = {
   // 0 = dokładnie na linii, 1 = na górnej albo dolnej kresce
   idealnie: 0.3,                  // „Idealnie!”
   dobrze: 0.65,                   // „Dobrze!” (dalej, ale jeszcze w polu = „OK”)
+  // Ile wolnego miejsca jest pod polem, nad klawiaturą (ile wysokości kwadracika).
+  // Tam spadają przepuszczone kwadraciki.
+  miejscePodPolem: 1.2,
 
   // Od którego poziomu prostokąty spadają też na czarne klawisze (W E R T Y)
   poziomCzarnych: 20,
@@ -157,6 +160,64 @@ const PIOSENKI = [
            1, 1, 2,   1, 1, 2,   1, 1, 1.5, 0.5, 4,
            1, 1, 1.5, 0.5, 1, 1, 1, 0.5, 0.5,   1, 1, 1, 1,   4],
   },
+  {
+    nazwa: 'Hot Cross Buns',
+    tempo: 100,
+    nuty: [2, 1, 0,   2, 1, 0,   0,   0,   0,   0,   1,   1,   1,   1,     2, 1, 0],
+    rytm: [1, 1, 2,   1, 1, 2,   0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5,   1, 1, 2],
+  },
+  {
+    nazwa: 'Kaczuszki',
+    tempo: 110,
+    nuty: [0, 1, 2, 3, 4, 4,   5, 5, 5, 5, 4,   5, 5, 5, 5, 4,
+           3, 3, 3, 3, 2, 2,   1, 1, 1, 1, 0],
+    rytm: [1, 1, 1, 1, 2, 2,   1, 1, 1, 1, 4,   1, 1, 1, 1, 4,
+           1, 1, 1, 1, 2, 2,   1, 1, 1, 1, 4],
+  },
+  {
+    nazwa: 'Au clair de la lune',
+    tempo: 100,
+    nuty: [0, 0, 0, 1, 2, 1,   0, 2, 1, 1, 0,
+           0, 0, 0, 1, 2, 1,   0, 2, 1, 1, 0,
+           1, 1, 1, 1, 5, 5,   1, 0, 6, 5, 4,
+           0, 0, 0, 1, 2, 1,   0, 2, 1, 1, 0],
+    rytm: [1, 1, 1, 1, 2, 2,   1, 1, 1, 1, 4,
+           1, 1, 1, 1, 2, 2,   1, 1, 1, 1, 4,
+           1, 1, 1, 1, 2, 2,   1, 1, 1, 1, 4,
+           1, 1, 1, 1, 2, 2,   1, 1, 1, 1, 4],
+  },
+  {
+    nazwa: 'Old MacDonald',
+    tempo: 120,
+    nuty: [3, 3, 3, 0, 1, 1, 0,   5, 5, 4, 4, 3,
+           3, 3, 3, 0, 1, 1, 0,   5, 5, 4, 4, 3,
+           0,   0,   3, 3, 3,   0,   0,   3, 3, 3,
+           3,   3,   3,   3,   3,   3,   3,   3,   3,   3,   3, 3,
+           3, 3, 3, 0, 1, 1, 0,   5, 5, 4, 4, 3],
+    rytm: [1, 1, 1, 1, 1, 1, 2,   1, 1, 1, 1, 4,
+           1, 1, 1, 1, 1, 1, 2,   1, 1, 1, 1, 4,
+           0.5, 0.5, 1, 1, 2,   0.5, 0.5, 1, 1, 2,
+           0.5, 0.5, 1,   0.5, 0.5, 1,   0.5, 0.5, 0.5, 0.5, 1, 1,
+           1, 1, 1, 1, 1, 1, 2,   1, 1, 1, 1, 4],
+  },
+  {
+    nazwa: 'This Old Man',
+    tempo: 110,
+    nuty: [4, 2, 4,   4, 2, 4,   5, 4, 3, 2, 1, 2, 3,
+           2,   3,   4, 0, 0,   0,   0,   0,   1,   2,   3,   4,
+           4, 1, 1, 3, 2, 1, 0],
+    rytm: [1, 1, 2,   1, 1, 2,   1, 1, 1, 1, 1, 1, 2,
+           0.5, 0.5, 1, 1, 0.5, 0.5, 1,   0.5, 0.5, 0.5, 0.5, 2,
+           1, 1, 1, 1, 1, 1, 2],
+  },
+  {
+    nazwa: 'When the Saints',
+    tempo: 120,
+    nuty: [0, 2, 3, 4,   0, 2, 3, 4,   0, 2, 3, 4, 2, 0, 2, 1,
+           2, 2, 1, 0, 0, 2, 4, 4, 3,   2, 3, 4, 2, 0, 1, 0],
+    rytm: [1, 1, 1, 4,   1, 1, 1, 4,   1, 1, 1, 2, 2, 2, 2, 4,
+           1, 1, 1, 3, 1, 2, 1, 1, 4,   1, 1, 2, 2, 2, 2, 4],
+  },
 ];
 
 // Jak długo trwa nuta nr i (w uderzeniach). Gdy rytmu brak – 1 uderzenie.
@@ -257,7 +318,8 @@ function ustawPole() {
   }
   L.tileH = h;
   L.polePol = (h * USTAWIENIA.wysokoscPola) / 2;  // połowa wysokości pola
-  L.liniaY = L.kbTop - 10 - L.polePol;            // przerywana linia na środku pola
+  L.podPolem = Math.max(16, h * USTAWIENIA.miejscePodPolem);   // wolne miejsce między polem a klawiaturą
+  L.liniaY = L.kbTop - L.podPolem - L.polePol;    // przerywana linia na środku pola
   L.startY = L.playTop - h / 2;                   // tu jest środek kwadracika, kiedy dopiero wylatuje (poz = 0)
 }
 
@@ -525,7 +587,7 @@ function odleglosc(p) {
 function najnizszyDoTrafienia(k, czarny = false) {
   let najlepszy = null;
   for (const p of prostokaty) {
-    if (p.kolumna !== k || p.czarny !== czarny || Math.abs(odleglosc(p)) > 1) continue;
+    if (p.pudlo || p.kolumna !== k || p.czarny !== czarny || Math.abs(odleglosc(p)) > 1) continue;
     if (!najlepszy || p.poz > najlepszy.poz) najlepszy = p;
   }
   return najlepszy;
@@ -534,7 +596,7 @@ function najnizszyDoTrafienia(k, czarny = false) {
 // Czy w tej kolumnie kwadracik jest już blisko pola, ale jeszcze nad nim?
 function zaWczesnie(k, czarny = false) {
   return prostokaty.some((p) => {
-    if (p.kolumna !== k || p.czarny !== czarny) return false;
+    if (p.pudlo || p.kolumna !== k || p.czarny !== czarny) return false;
     const d = odleglosc(p);
     return d < -1 && d > -2.5;
   });
@@ -622,10 +684,16 @@ function aktualizujGre(dt) {
     for (const p of prostokaty) p.poz += predkosc * dt;
   }
 
-  // Kwadracik przeleciał przez dolną kreskę pola – pudło!
   for (let i = prostokaty.length - 1; i >= 0; i--) {
-    if (odleglosc(prostokaty[i]) > 1) {
-      const p = prostokaty.splice(i, 1)[0];
+    const p = prostokaty[i];
+    // Przepuszczony kwadracik spada dalej pod polem i znika w klawiaturze
+    if (p.pudlo) {
+      if (yKafla(p) - L.tileH / 2 > L.kbTop) prostokaty.splice(i, 1);
+      continue;
+    }
+    // Kwadracik przeleciał przez dolną kreskę pola – pudło!
+    if (odleglosc(p) > 1) {
+      p.pudlo = true;
       pudlo(p);
       if (stan !== 'gra') return;
     }
@@ -869,6 +937,12 @@ function klawiszSterowania(e) {
     if (nr >= 0 && nr < n) zacznijMelodie(nr);
     else if (kod === 'ArrowUp') wybranaPiosenka = (wybranaPiosenka - 1 + n) % n;
     else if (kod === 'ArrowDown') wybranaPiosenka = (wybranaPiosenka + 1) % n;
+    else if (kod === 'ArrowLeft' || kod === 'ArrowRight') {
+      // skok do drugiej kolumny (o tyle, ile melodii jest w jednej kolumnie)
+      const skok = kod === 'ArrowRight' ? wierszeListy() : -wierszeListy();
+      const nowa = wybranaPiosenka + skok;
+      if (nowa >= 0 && nowa < n) wybranaPiosenka = nowa;
+    }
     else if (zatwierdz) zacznijMelodie(wybranaPiosenka);
     else if (wstecz) pokazStart();
     else return false;
@@ -896,7 +970,7 @@ function klawiszSterowania(e) {
 
 window.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  const sterowanie = ['Space', 'Enter', 'Escape', 'Backspace', 'ArrowUp', 'ArrowDown'].includes(e.code);
+  const sterowanie = ['Space', 'Enter', 'Escape', 'Backspace', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code);
   if (sterowanie) e.preventDefault();
   if (sterowanie && e.repeat) return;
   if (klawiszSterowania(e)) return;
@@ -1152,6 +1226,7 @@ function rysujProstokaty() {
     const { x, w, kolor, napis } = wygladProstokata(p);
     const y = yKafla(p) - tileH / 2;
     const r = Math.min(10, w * 0.2, tileH * 0.3);
+    ctx.globalAlpha = p.pudlo ? 0.3 : 1;   // przepuszczone kwadraciki są blade
 
     const g = ctx.createLinearGradient(0, y, 0, y + tileH);
     if (p.czarny) {
@@ -1429,12 +1504,29 @@ function rysujPasek() {
   }
 }
 
-// Okienko na środku (start, pauza, koniec gry)
-function rysujOkienko(elementy) {
+// Przycisk w kształcie pigułki – zapamiętujemy, gdzie jest, żeby dało się go kliknąć
+function rysujPrzycisk(w, bx, by, bw, bh) {
+  sciezkaZaokraglona(bx, by, bw, bh, bh / 2);
+  ctx.fillStyle = w.wybrany ? 'rgba(255,210,63,0.2)' : 'rgba(180,160,255,0.15)';
+  ctx.fill();
+  ctx.lineWidth = w.wybrany ? 2.5 : 1.5;
+  ctx.strokeStyle = w.wybrany ? '#ffd23f' : 'rgba(180,160,255,0.55)';
+  ctx.stroke();
+  przyciski.push({ x: bx, y: by, w: bw, h: bh, akcja: w.akcja, nr: w.nr });
+}
+
+// Wysokość wiersza z przyciskiem – nie może być za mała, żeby dało się trafić palcem
+function wysokoscPrzycisku(el) {
+  return Math.max(el.rozmiar * (el.ciasny ? 2.15 : 2.6), 38);
+}
+
+// Okienko na środku (start, pauza, koniec gry).
+// Element { siatka: [przyciski], kolumny } układa przyciski w kolumnach (np. lista melodii).
+function rysujOkienko(elementy, najwiekszaSzer = 520) {
   ctx.fillStyle = 'rgba(5, 6, 18, 0.72)';
   ctx.fillRect(0, 0, L.W, L.kbTop);   // klawiatura zostaje odsłonięta – można na niej grać!
 
-  const szer = Math.min(L.gameW - 32, 520);
+  const szer = Math.min(L.gameW - 32, najwiekszaSzer);
   const wewn = szer - 48;
   const wiersze = [];
   let wys = 0;
@@ -1444,10 +1536,16 @@ function rysujOkienko(elementy) {
       wys += el.odstep;
       continue;
     }
+    if (el.siatka) {
+      const ileWierszy = Math.ceil(el.siatka.length / el.kolumny);
+      const wysWiersza = wysokoscPrzycisku(el.siatka[0]);
+      wiersze.push({ ...el, ileWierszy, wysWiersza, h: ileWierszy * wysWiersza });
+      wys += ileWierszy * wysWiersza;
+      continue;
+    }
     ctx.font = czcionka(el.rozmiar, el.gruba);
     for (const linia of zawijajTekst(el.tekst, wewn)) {
-      // przyciski nie mogą być za małe – żeby dało się w nie trafić palcem
-      const h = el.przycisk ? Math.max(el.rozmiar * (el.ciasny ? 2.15 : 2.6), 38) : el.rozmiar * 1.35;
+      const h = el.przycisk ? wysokoscPrzycisku(el) : el.rozmiar * 1.35;
       wiersze.push({ ...el, tekst: linia, h });
       wys += h;
     }
@@ -1477,21 +1575,35 @@ function rysujOkienko(elementy) {
       yy += w.odstep;
       continue;
     }
+    if (w.siatka) {
+      // Przyciski w kolumnach: najpierw w dół pierwszej kolumny, potem następnej
+      const szerKolumny = wewn / w.kolumny;
+      w.siatka.forEach((b, i) => {
+        const kol = Math.floor(i / w.ileWierszy);
+        const wiersz = i % w.ileWierszy;
+        const bw = szerKolumny - (w.kolumny > 1 ? 10 : 0);
+        const bh = Math.max(b.rozmiar * 1.75, 32);
+        const bx = x + 24 + kol * szerKolumny + (szerKolumny - bw) / 2;
+        const by = yy + wiersz * w.wysWiersza + (w.wysWiersza - bh) / 2;
+        rysujPrzycisk(b, bx, by, bw, bh);
+        // Za długi napis robimy trochę mniejszy, żeby zmieścił się w przycisku
+        let rozmiar = b.rozmiar;
+        ctx.font = czcionka(rozmiar, b.gruba);
+        const szerTekstu = ctx.measureText(b.tekst).width;
+        if (szerTekstu > bw - 16) rozmiar = Math.max(9, (rozmiar * (bw - 16)) / szerTekstu);
+        ctx.font = czcionka(rozmiar, b.gruba);
+        ctx.fillStyle = b.kolor || '#e8e6ff';
+        ctx.fillText(b.tekst, bx + bw / 2, by + bh / 2);
+      });
+      yy += w.h;
+      continue;
+    }
     ctx.font = czcionka(w.rozmiar, w.gruba);
     ctx.globalAlpha = w.alfa ?? 1;
     if (w.przycisk) {
-      // Przycisk w kształcie pigułki – zapamiętujemy, gdzie jest, żeby dało się go kliknąć
       const bw = w.szeroki ? wewn : ctx.measureText(w.tekst).width + w.rozmiar * 2;
       const bh = Math.max(w.rozmiar * (w.ciasny ? 1.75 : 2), 32);
-      const bx = L.W / 2 - bw / 2;
-      const by = yy + (w.h - bh) / 2;
-      sciezkaZaokraglona(bx, by, bw, bh, bh / 2);
-      ctx.fillStyle = w.wybrany ? 'rgba(255,210,63,0.2)' : 'rgba(180,160,255,0.15)';
-      ctx.fill();
-      ctx.lineWidth = w.wybrany ? 2.5 : 1.5;
-      ctx.strokeStyle = w.wybrany ? '#ffd23f' : 'rgba(180,160,255,0.55)';
-      ctx.stroke();
-      przyciski.push({ x: bx, y: by, w: bw, h: bh, akcja: w.akcja, nr: w.nr });
+      rysujPrzycisk(w, L.W / 2 - bw / 2, yy + (w.h - bh) / 2, bw, bh);
     }
     ctx.fillStyle = w.kolor || '#e8e6ff';
     ctx.fillText(w.tekst, L.W / 2, yy + w.h / 2);
@@ -1526,11 +1638,12 @@ function rysujEkranStartowy() {
 // Lista melodii do swobodnego grania
 function rysujListe() {
   const fs = L.fs;
-  const wiersze = PIOSENKI.map((piosenka, nr) => {
+  const melodie = PIOSENKI.map((piosenka, nr) => {
     const najlepszy = najlepszeWyniki[piosenka.nazwa];
-    const gw = najlepszy !== undefined ? '  ' + tekstGwiazdek(gwiazdki(najlepszy)) : '';
+    // na liście tylko zdobyte gwiazdki (puste ☆ w małym napisie wyglądają prawie jak pełne)
+    const gw = najlepszy ? '  ' + '★'.repeat(gwiazdki(najlepszy)) : '';
     return {
-      przycisk: true, ciasny: true, szeroki: true, nr, wybrany: nr === wybranaPiosenka,
+      ciasny: true, nr, wybrany: nr === wybranaPiosenka,
       akcja: () => zacznijMelodie(nr),
       tekst: `${nr + 1}. ${piosenka.nazwa}${gw}`,
       rozmiar: fs * 0.92, gruba: true, kolor: nr === wybranaPiosenka ? '#ffd23f' : '#e4ddff',
@@ -1538,12 +1651,24 @@ function rysujListe() {
   });
   rysujOkienko([
     { tekst: 'Wybierz melodię', rozmiar: fs * 1.7, gruba: true, kolor: '#4cc9f0' },
-    { tekst: 'klawisz 1–7, strzałki + SPACJA albo kliknij', rozmiar: fs * 0.8, kolor: '#a9a3d9' },
+    { tekst: 'kliknij albo strzałki + SPACJA (pierwsze 9: klawisze 1–9)', rozmiar: fs * 0.8, kolor: '#a9a3d9' },
     { odstep: fs * 0.5 },
-    ...wiersze,
+    { siatka: melodie, kolumny: kolumnyListy() },
     { odstep: fs * 0.5 },
     { przycisk: true, akcja: pokazStart, tekst: '← Wróć (Esc)', rozmiar: fs * 0.85, gruba: true, kolor: '#e4ddff' },
-  ]);
+  ], SZEROKOSC_LISTY);
+}
+
+// Lista melodii jest szersza od innych okienek – na dużym ekranie mieści dwie kolumny
+const SZEROKOSC_LISTY = 700;
+
+function kolumnyListy() {
+  const wewn = Math.min(L.gameW - 32, SZEROKOSC_LISTY) - 48;
+  return wewn >= 440 ? 2 : 1;
+}
+
+function wierszeListy() {
+  return Math.ceil(PIOSENKI.length / kolumnyListy());
 }
 
 function rysujPauze() {
