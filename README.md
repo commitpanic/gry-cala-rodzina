@@ -216,6 +216,25 @@ Na starcie wybierasz grę i liczbę graczy (1 albo 2 na zmianę). **501** i **30
 - Na szerokim ekranie obok tarczy wisi tablica: jak w prawdziwym darcie kredą skreśla się stary wynik i pisze, ile zostało.
 - W `dart/gra.js` w USTAWIENIACH możesz wpisać imiona graczy i zmienić kolory lotek. Możesz też ustawić, jak duże jest kółko (`kolkoNaPoczatku`, `kolkoNajmniejsze`), jak szybko się zmniejsza (`czasSkupienia`) i kiedy ręka się męczy (`zmeczenieReki`). Da się też dopisać inną grę (np. 101 albo 701) albo wyłączyć kończenie na podwójnym (`koncowkaNaPodwojnym: false`).
 
+## 🛶 Spływ pontonem
+
+Gra w stylu pixel art. Płyniesz pontonem w dół rzeki i łapiesz kulki. Omijaj kamienie, kłody i wiry!
+
+| Sterowanie | Co robi |
+|---|---|
+| `←` `→` albo `A` `D` | skręt w lewo i w prawo |
+| `Spacja`, `↑` albo `W` (trzymaj) | turbo: mocne wiosłowanie, pasek turbo się zużywa |
+| palec / myszka (trzymaj) | ponton płynie tam, gdzie jest palec |
+| przycisk `TURBO` w rogu | turbo na telefonie |
+| `P` / `Esc` | pauza |
+| `M` | wycisz dźwięk |
+
+- Czerwona kulka = 1 pkt, żółta kulka = 3 pkt, dopłynięcie do mety = 10 pkt.
+- **Kombo**: kulki złapane jedna po drugiej. Od 5 kulek punkty ×2, od 10 ×3, od 20 ×4. Przepuszczona kulka albo zderzenie psuje kombo.
+- 3 serca: zderzenie z kamieniem, kłodą albo środkiem wiru zabiera jedno. Brzeg nie boli, ponton się od niego odbija.
+- Znajdźki: 🧲 **magnes** przez 10 sekund przyciąga kulki, 🫧 **bańka** chroni przed jednym zderzeniem, 💛 **złote serce** daje dodatkowe życie (najwięcej 5).
+- Za metą zaczyna się nowy poziom i nowa kraina: Las, Kanion, Dżungla, Kraina lodu (zamiast kłód pływają kry) i Cukierkowa kraina. Potem krainy wracają od początku. Poziomów jest bez końca: rzeka płynie coraz szybciej i robi się trochę węższa. Od poziomu 2 są wiry, a od poziomu 3 slalomy między kamieniami.
+
 Na telefonie we wszystkich grach steruje się palcem.
 
 ## Jak zmieniać gry
@@ -239,6 +258,8 @@ dentystka/gra.js       ← Dentystka Helenka (ustawienia i zasady)
 dentystka/dane.js      ← pacjenci, narzędzia, naklejki i co mówi gra
 dentystka/rysowanie.js ← zwierzaki, ząbki, narzędzia i gabinet
 dart/gra.js            ← Dart (ustawienia, tarcza, lotki i zasady)
+ponton/gra.js          ← Spływ pontonem (ustawienia, krainy i zasady)
+ponton/piksele.js      ← ponton, kulki i drzewa narysowane literkami
 ```
 
 W grze „Na ratunek!” możesz sam narysować etap: otwórz `ratunek/poziomy.js`, zmień literki na mapie (na górze pliku jest legenda: `#` ziemia, `o` moneta, `g` glutek…) i odśwież stronę.
