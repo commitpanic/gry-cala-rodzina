@@ -1,237 +1,163 @@
-/* Strona główna wygląda jak lodówka: gry to rysunki przypięte magnesami z imieniem autora. */
-:root {
-  --lodowka: #b9dfe0;
-  --lodowka-jasna: #d3eced;
-  --uszczelka: #4f7f86;
-  --kartka: #ffffff;
-  --tusz: #17303a;
-  --tusz-jasny: #456069;
-  --graj: #d1273a;
-  --graj-ciemny: #a3152a;
-  --pismo: "Mali", "Comic Sans MS", "Segoe UI", sans-serif;
-  --literki: "Lilita One", "Arial Black", "Segoe UI", sans-serif;
-}
-
+/* Strona główna to salon gier: każda gra to automat z szyldem w kolorze autora. */
 * {
   box-sizing: border-box;
-}
-
-html {
-  background: var(--lodowka);
 }
 
 body {
   margin: 0;
   min-height: 100vh;
   overflow-x: hidden;
-  color: var(--tusz);
-  font-family: var(--pismo);
-  font-weight: 500;
+  background: #131114;
+  color: #f3ecdf;
+  font: 400 16px/1.5 "Rubik", "Segoe UI", sans-serif;
 }
 
-/* ---------- drzwi zamrażarki: tytuł ---------- */
-.zamrazarka {
-  padding: 40px 20px 30px;
+/* ---------- tytuł ---------- */
+.szyld {
+  padding: 46px 20px 8px;
   text-align: center;
-  background: linear-gradient(var(--lodowka-jasna), var(--lodowka));
-  border-bottom: 7px solid var(--uszczelka);
 }
 
 h1 {
   margin: 0;
-  font-family: var(--literki);
-  font-weight: 400;
-  font-size: clamp(44px, 9vw, 92px);
-  line-height: 1.08;
+  font: 400 clamp(32px, 6.6vw, 68px)/1.1 "Bungee", "Arial Black", sans-serif;
+  text-transform: uppercase;
+  word-spacing: 0.05em;
+  color: #ffc933;
+  text-shadow: 0 4px 0 #a3480f;
 }
 
-h1 .slowo {
-  display: inline-block;
-  margin: 0 0.16em;
-}
-
-/* jedna literka-magnes: kolor, ciemniejszy bok i cień na lodówce */
-h1 .literka {
-  display: inline-block;
-  color: var(--kolor-literki);
-  transform: rotate(var(--obrot)) translateY(var(--w-dol));
-  text-shadow:
-    0 1px 0 var(--bok-literki),
-    0 2px 0 var(--bok-literki),
-    0 3px 0 var(--bok-literki),
-    0 4px 0 var(--bok-literki),
-    0 7px 5px rgba(23, 48, 58, 0.28);
-}
-
-.zamrazarka p {
+.szyld p {
+  margin: 16px auto 0;
   max-width: 34em;
-  margin: 18px auto 0;
-  font-size: 19px;
-  line-height: 1.45;
+  font-size: 18px;
+  color: #c9bfb2;
   text-wrap: balance;
 }
 
-/* ---------- duże drzwi: gry ---------- */
 main {
-  position: relative;
-  padding: 30px 20px 40px;
-  background: linear-gradient(var(--lodowka-jasna), var(--lodowka) 420px);
+  padding: 26px 20px 44px;
 }
 
-/* uchwyt lodówki – tylko gdy obok kartek jest na niego miejsce */
-main::before {
-  content: "";
-  display: none;
-  position: absolute;
-  left: 34px;
-  top: 34px;
-  width: 20px;
-  height: 250px;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #8ea3a8, #f4f8f9 40%, #9db0b5);
-  box-shadow: 7px 9px 9px rgba(23, 48, 58, 0.25);
-}
-
-@media (min-width: 1300px) {
-  main::before {
-    display: block;
-  }
-}
-
-/* filtr: magnesy z imionami */
+/* ---------- filtr: kto zrobił grę ---------- */
 .autorzy {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 12px;
-  margin-bottom: 50px;
-}
-
-.autorzy button,
-.plakietka {
-  border: 0;
-  border-radius: 8px;
-  background: var(--kolor-autora);
-  color: var(--tusz);
-  box-shadow: inset 0 -3px 0 rgba(23, 48, 58, 0.2), 0 3px 4px rgba(23, 48, 58, 0.3);
-  white-space: nowrap;
+  gap: 10px;
+  margin-bottom: 40px;
 }
 
 .autorzy button {
   min-height: 46px;
-  padding: 8px 18px 10px;
-  font: 400 20px/1.2 var(--literki);
+  padding: 8px 18px;
+  border: 2px solid var(--kolor-autora);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--kolor-autora);
+  font: 500 17px "Rubik", "Segoe UI", sans-serif;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-.autorzy button:hover {
-  filter: brightness(1.07);
-}
-
 .autorzy button[aria-pressed="true"] {
-  outline: 4px solid var(--tusz);
-  outline-offset: 2px;
+  background: var(--kolor-autora);
+  color: #131114;
 }
 
-.autorzy button:focus-visible {
-  outline: 4px dashed var(--graj);
-  outline-offset: 2px;
+.autorzy button:focus-visible,
+.gra:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
 }
 
-/* ---------- kartki ---------- */
+/* ---------- automaty ---------- */
 .gry {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr));
-  gap: 44px 26px;
-  max-width: 1080px;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 34px 24px;
+  max-width: 1100px;
   margin: 0 auto;
 }
 
-.gra,
-.pusta-kartka {
+.gra {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 24px 14px 14px;
-  border-radius: 3px;
-  background: var(--kartka);
+  border-radius: 10px 10px 4px 4px;
+  background: #2a2329;
   color: inherit;
   text-decoration: none;
-  box-shadow: 0 1px 2px rgba(23, 48, 58, 0.25), 0 7px 12px rgba(23, 48, 58, 0.16);
-  transform: rotate(var(--obrot, 0deg));
-  transform-origin: 50% 0;
-  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
-}
-
-/* każda kartka wisi troszkę inaczej */
-.gry > :nth-child(5n + 1) { --obrot: -0.9deg; }
-.gry > :nth-child(5n + 2) { --obrot: 0.6deg; }
-.gry > :nth-child(5n + 3) { --obrot: -0.4deg; }
-.gry > :nth-child(5n + 4) { --obrot: 1deg; }
-.gry > :nth-child(5n + 5) { --obrot: 0.3deg; }
-
-.gra:hover,
-.gra:focus-visible {
-  transform: translateY(-4px);
-  box-shadow: 0 2px 3px rgba(23, 48, 58, 0.2), 0 16px 22px rgba(23, 48, 58, 0.24);
-}
-
-.gra:focus-visible {
-  outline: 4px solid var(--tusz);
-  outline-offset: 3px;
+  transition: transform 0.18s ease-out;
 }
 
 .gra[hidden] {
   display: none;
 }
 
-/* magnes z imieniem trzyma kartkę */
+.gra:hover {
+  transform: translateY(-5px);
+}
+
+/* szyld automatu z nazwą gry */
+.gra h2 {
+  order: -2;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 8px 13px;
+  border-radius: 10px 10px 0 0;
+  background: var(--kolor-gry);
+  color: #1a1512;
+  font: 400 17px/1.25 "Bungee", "Arial Black", sans-serif;
+  text-align: center;
+}
+
+/* ekran */
+.obrazek {
+  order: -1;
+  display: block;
+  width: calc(100% - 28px);
+  height: auto;
+  margin: 14px 14px 0;
+  border: 7px solid #0a090a;
+  border-radius: 12px;
+  background: #0a090a;
+}
+
 .plakietki {
-  position: absolute;
-  top: -17px;
-  left: 0;
-  right: 0;
-  z-index: 1;
   display: flex;
-  justify-content: center;
-  gap: 6px;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 12px 16px 2px;
 }
 
 .plakietka {
-  padding: 5px 14px 8px;
-  font: 400 17px/1.2 var(--literki);
-}
-
-.obrazek {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.gra h2 {
-  margin: 14px 0 4px;
-  font-size: 23px;
-  font-weight: 700;
-  line-height: 1.2;
+  color: var(--kolor-autora);
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .gra p {
-  margin: 0 0 14px;
-  font-size: 16px;
-  line-height: 1.45;
-  color: var(--tusz-jasny);
+  margin: 0 16px 14px;
+  color: #d8cec3;
 }
 
-/* rekord na górze, przycisk pod nim na całą szerokość */
+/* pulpit: rekord i przycisk */
 .dol {
-  margin-top: auto;
   display: grid;
   gap: 10px;
+  margin-top: auto;
+  padding: 12px 16px 18px;
+  border-top: 4px solid #423740;
+  border-radius: 0 0 4px 4px;
+  background: #1d181d;
 }
 
 .rekord {
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  color: #c9bfb2;
 }
 
 /* kilka rekordów jednej gry – jeden pod drugim */
@@ -245,57 +171,48 @@ main::before {
   justify-content: center;
   gap: 10px;
   min-height: 48px;
-  border-radius: 8px;
-  background: var(--graj);
-  box-shadow: inset 0 -4px 0 var(--graj-ciemny);
-  padding-bottom: 4px;
+  border-radius: 24px;
+  background: #e0382b;
+  box-shadow: 0 4px 0 #8c1a12;
   color: #ffffff;
-  font: 400 22px/1 var(--literki);
+  font: 400 18px "Bungee", "Arial Black", sans-serif;
   white-space: nowrap;
 }
 
 /* trójkąt „play” – narysowany, więc zawsze równo obok napisu */
 .graj::before {
   content: "";
-  width: 14px;
-  height: 17px;
+  width: 13px;
+  height: 16px;
   background: currentColor;
   clip-path: polygon(0 0, 100% 50%, 0 100%);
 }
 
 .gra:hover .graj {
-  filter: brightness(1.1);
+  background: #f04a3c;
 }
 
-/* pusta kartka: miejsce na następną grę */
-.pusta-kartka {
+/* puste miejsce na następną grę */
+.puste-miejsce {
+  display: flex;
   align-items: center;
   justify-content: center;
   min-height: 230px;
-  padding: 34px 22px 24px;
+  padding: 20px;
+  border: 3px dashed #574a54;
+  border-radius: 10px;
+  color: #c9bfb2;
+  font-size: 18px;
   text-align: center;
-  font-size: 20px;
-  line-height: 1.45;
   text-wrap: balance;
-}
-
-.pusta-kartka::before {
-  content: "";
-  position: absolute;
-  top: -13px;
-  left: calc(50% - 15px);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--kolor-autora, #ffffff);
-  box-shadow: inset 0 -3px 0 rgba(23, 48, 58, 0.2), 0 3px 4px rgba(23, 48, 58, 0.3);
 }
 
 footer {
   max-width: 34em;
-  margin: 44px auto 0;
-  text-align: center;
+  margin: 48px auto 0;
+  color: #c9bfb2;
   line-height: 1.6;
+  text-align: center;
 }
 
 kbd {
@@ -303,39 +220,16 @@ kbd {
   min-width: 26px;
   padding: 0 7px;
   border-radius: 5px;
-  background: var(--kartka);
-  box-shadow: inset 0 -2px 0 rgba(23, 48, 58, 0.25);
-  font: 400 16px/1.6 var(--literki);
+  background: #2a2329;
+  color: #ffc933;
+  font: inherit;
+  font-weight: 700;
 }
 
 /* na telefonie i tablecie nie ma klawiszy z cyframi */
 @media (hover: none) and (pointer: coarse) {
   footer {
     display: none;
-  }
-}
-
-@media (max-width: 560px) {
-  .zamrazarka {
-    padding: 26px 16px 22px;
-  }
-
-  .zamrazarka p {
-    font-size: 17px;
-  }
-
-  main {
-    padding: 24px 18px 36px;
-  }
-
-  .autorzy {
-    gap: 10px;
-    margin-bottom: 42px;
-  }
-
-  .autorzy button {
-    padding: 8px 14px 10px;
-    font-size: 18px;
   }
 }
 
