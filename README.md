@@ -21,6 +21,7 @@ Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przegląd
 | 🛶 Spływ pontonem | `ponton/` | Seweryn |
 | 🚀 Gwiezdny Oddział | `gwiezdny-oddzial/` | Franek |
 | 🛰️ Kosmodrom | `rakiety/` | Franek |
+| 🏗️ Wieżowiec | `wiezowiec/` | Kuba |
 
 ### Jak dodać nową grę
 
@@ -326,6 +327,9 @@ dentystka/rysowanie.js ← zwierzaki, ząbki, narzędzia i gabinet
 dart/gra.js            ← Dart (ustawienia, tarcza, lotki i zasady)
 ponton/gra.js          ← Spływ pontonem (ustawienia, krainy i zasady)
 ponton/piksele.js      ← ponton, kulki i drzewa narysowane literkami
+wiezowiec/gra.js       ← Wieżowiec (ustawienia i zasady)
+wiezowiec/etapy.js     ← budynki: ile pięter, jak szybko buja się dźwig, kolory
+wiezowiec/rysowanie.js ← piętra, dachy, mieszkańcy i miasto
 ```
 
 W grze „Na ratunek!” możesz sam narysować etap: otwórz `ratunek/poziomy.js`, zmień literki na mapie (na górze pliku jest legenda: `#` ziemia, `o` moneta, `g` glutek…) i odśwież stronę.
@@ -349,3 +353,36 @@ Budowanie rakiet i lot w kosmos – dla małych pilotów (od 5 lat). Pomysł: Fr
 - Starsi piloci: strzałki sterują (autopilot się wyłącza), Spacja odrzuca stopień, Q włącza autopilota, T przyspiesza czas.
 
 Pliki: `czesci.js` (części i misje), `fizyka.js` (lot), `autopilot.js`, `rysowanie.js`, `dzwieki.js`, `gra.js`. Zapis: `localStorage` pod kluczem `kosmodrom-zapis`.
+
+## 🏗️ Wieżowiec
+
+Stawiasz budynki w swoim mieście. Na linie dźwigu buja się piętro. Puść je w dobrym momencie, żeby spadło prosto na wieżę. Pomysł: Kuba.
+
+| Sterowanie | Co robi |
+|---|---|
+| stuknięcie / kliknięcie, `Spacja` albo `↓` | puszcza piętro |
+| strzałki i `Spacja` | w mieście: wybór placu budowy |
+| `P` / `Esc` | pauza |
+| `R` | w pauzie i na końcu: budowa od nowa |
+| `Q` | powrót do miasta / do menu gier |
+| `M` | wycisz dźwięk |
+
+- Im równiej stoi piętro, tym więcej mieszkańców przylatuje na parasolkach i zapala światła w oknach:
+
+| Trafienie | Mieszkańcy w piętrze | Mieszkańcy za dach |
+|---|---|---|
+| **Idealnie!** | 6 | 10 |
+| **Dobrze!** | 4 | 6 |
+| **Może być** | 2 | 4 |
+| **Krzywo!** | 1 | 2 |
+
+- „Idealnie!” kilka razy z rzędu daje dodatkowych mieszkańców: +1, +2, a potem zawsze +3.
+- Na samym końcu dźwig przywozi dach.
+- Masz 3 serca. Zabiera je piętro, które spadnie obok, i zawalenie się wieży.
+- Trzy razy „Idealnie!” z rzędu oddaje jedno stracone serce.
+- Wieża zawala się, kiedy jest za bardzo przechylona w jedną stronę. Najpierw mocno się chwieje: wtedy ustaw następne piętro trochę w drugą stronę!
+- W mieście jest 8 placów budowy: od małego bloku (4 piętra) do Wieży do gwiazd (25 pięter). Następne place otwierają mieszkańcy całego miasta. Jak ich brakuje, postaw któryś budynek jeszcze raz, tylko równiej. Liczy się zawsze twój najlepszy.
+- W trzech pierwszych budynkach promień pokazuje, gdzie spadnie piętro. Zielony znaczy: puszczaj! W wyższych budynkach wieżę kołysze wiatr.
+- Budynki stoją w mieście dokładnie tak krzywo, jak je ułożysz.
+
+Własny budynek dopiszesz w `wiezowiec/etapy.js` (na górze pliku jest opis wszystkich pól). Zapis: `localStorage` pod kluczem `wiezowiec-zapis`.
