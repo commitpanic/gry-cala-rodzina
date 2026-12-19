@@ -1,8 +1,33 @@
-# Gry Seweryna
+# Gry całej rodziny
 
-Gry przeglądarkowe, które wymyślił Seweryn. Kod powstał razem z Claude (AI).
+Gry przeglądarkowe, które wymyślają Seweryn, Franek, Hela i Kuba. Kod powstaje razem z Claude (AI).
 
-Nic nie trzeba instalować: otwórz plik `index.html` w przeglądarce i wybierz grę.
+Zagraj online: **https://commitpanic.github.io/gry-cala-rodzina/**
+
+Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przeglądarce i wybrać grę. Na stronie głównej przyciski u góry pokazują gry jednej osoby.
+
+## Kto co zrobił
+
+| Gra | Folder | Zrobił(a) |
+|---|---|---|
+| 🎹 Spadające nuty | `pianino/` | Seweryn |
+| 🏎️ Wyścigi | `wyscigi/` | Seweryn |
+| 🏀 Koszykówka | `koszykowka/` | Seweryn |
+| 🐸 Żabi skok | `zaba/` | Seweryn |
+| 🦸 Na ratunek! | `ratunek/` | Seweryn |
+| 🍲 Kuchnia Helenki | `kuchnia/` | Seweryn |
+| 🦷 Dentystka Helenka | `dentystka/` | Seweryn |
+| 🎯 Dart | `dart/` | Seweryn |
+| 🛶 Spływ pontonem | `ponton/` | Seweryn |
+
+### Jak dodać nową grę
+
+1. Gra dostaje własny folder (np. `nazwa-gry/`) z `index.html`, `gra.js` i `style.css`.
+2. Na górze `gra.js` wpisz, kto ją wymyślił, np. `// Pomysł: Franek`.
+3. W głównym `index.html` dodaj kartę gry z autorem: `<a class="gra" data-autor="Franek" href="nazwa-gry/index.html" ...>`. Kilka osób: `data-autor="Franek, Hela"`.
+4. Dopisz grę do tabeli wyżej i dodaj jej opis niżej.
+
+Nowa osoba? Dopisz ją w `index.html` w `AUTORZY` (imię, kolor i „zrobił” albo „zrobiła”).
 
 ## 🎹 Spadające nuty
 

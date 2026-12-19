@@ -39,6 +39,58 @@ header p {
   color: #a9a3d9;
 }
 
+/* filtr: kto zrobił grę */
+.autorzy {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.autorzy button {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 2px solid var(--kolor-autora);
+  background: transparent;
+  color: var(--kolor-autora);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.autorzy button[aria-pressed="true"] {
+  background: var(--kolor-autora);
+  color: #16143a;
+}
+
+.plakietki {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.plakietka {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--kolor-autora);
+  color: #16143a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.pusto {
+  text-align: center;
+  font-size: 20px;
+  color: #a9a3d9;
+}
+
+.gra[hidden],
+.pusto[hidden] {
+  display: none;
+}
+
 .gry {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -73,7 +125,7 @@ header p {
 }
 
 .gra h2 {
-  margin: 14px 0 6px;
+  margin: 6px 0 6px;
   font-size: 24px;
   color: var(--kolor);
 }
