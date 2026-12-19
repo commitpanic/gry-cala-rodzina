@@ -345,7 +345,7 @@ function przelaczDzwiek() {
 let lot = null;
 let ap = null;                          // autopilot
 let zoomGracza = 1;
-let przyspieszenie = 0;                 // numer w PRZYSPIESZENIA_CZASU (ustawiany ręcznie, gdy steruje gracz)
+let przyspieszenieGracza = null;        // numer w PRZYSPIESZENIA_CZASU wybrany przyciskiem ⏩ (null = tylko autopilot)
 let tor = { punkty: [], najblizej: { odleglosc: Infinity } };
 let torZa = 0;
 let czastki = [];                       // dym i wybuchy
@@ -362,7 +362,7 @@ function startLotu() {
   const { dv } = policzStopnie(zapis.projekt, WYPOSAZENIE);
   lot = nowyLot(zapis.projekt, WYPOSAZENIE);
   ap = nowyAutopilot(lot, dv);
-  przyspieszenie = 0;
+  przyspieszenieGracza = null;
   zoomGracza = 1;
   czastki = [];
   szczatki = [];
@@ -412,7 +412,7 @@ function przejmijSterowanie() {
 function wlaczAutopilota() {
   if (!lot || lot.stan !== 'lot' || ap.etap !== 'reczny') return;
   wznowAutopilota(lot, ap);
-  przyspieszenie = 0;
+  przyspieszenieGracza = null;
   napis('🤖 Autopilot prowadzi!', 2);
   odswiezPrzyciski();
 }
@@ -431,6 +431,32 @@ function wybierz(cel) {
   odswiezPrzyciski();
 }
 
+// Przycisk ⏩: każde kliknięcie – szybciej, a po najszybszym znowu normalnie
+function przelaczCzas() {
+  if (!lot || lot.stan !== 'lot') return;
+  const najwiecej = najwiekszePrzyspieszenie(lot);
+  if (najwiecej === 0) {
+    napis('🐢 Teraz trzeba powoli!', 2);
+    return;
+  }
+  const teraz = PRZYSPIESZENIA_CZASU.indexOf(lot.przyspieszenieTeraz || 1);
+  przyspieszenieGracza = teraz >= najwiecej ? 0 : teraz + 1;
+  Dzwiek.klik();
+  const autopilotChce = ap.etap === 'reczny' ? 0 : ap.przyspieszenie;
+  const ile = PRZYSPIESZENIA_CZASU[Math.min(najwiecej, Math.max(przyspieszenieGracza, autopilotChce))];
+  napis(ile === 1 ? '▶️ Normalnie' : `⏩ ${ile} razy szybciej!`, 1.5, '#4cc9f0');
+}
+
+// Na przycisku widać, ile razy szybciej leci teraz czas
+let pokazanePrzyspieszenie = null;
+function pokazPrzyspieszenie(mnoznik) {
+  if (mnoznik === pokazanePrzyspieszenie) return;
+  pokazanePrzyspieszenie = mnoznik;
+  const b = document.querySelector('#sterowanie [data-akcja="czas"]');
+  b.textContent = mnoznik === 1 ? '⏩' : `⏩ ×${mnoznik}`;
+  b.classList.toggle('wlaczony', mnoznik > 1);
+}
+
 function pauza() {
   if (ekran !== 'lot') return;
   ekran = 'pauza';
@@ -446,6 +472,7 @@ function wznow() {
 function odswiezPrzyciski() {
   if (!lot) return;
   document.querySelector('#sterowanie [data-akcja="start"]').classList.toggle('ukryty', lot.stan !== 'start');
+  document.querySelector('#sterowanie [data-akcja="czas"]').classList.toggle('ukryty', lot.stan !== 'lot');
   const wybor = $('wybor-celu');
   const naOrbicie = ap.etap === 'na-orbicie' && lot.stan === 'lot';
   wybor.classList.toggle('ukryty', !naOrbicie);
@@ -538,10 +565,10 @@ function aktualizujLot(dt) {
   const lewo = klawisze.has('ArrowLeft') || klawisze.has('KeyA');
   const prawo = klawisze.has('ArrowRight') || klawisze.has('KeyD');
 
-  // ile przyspieszyć czas: autopilot sam wie, a przy ręcznym sterowaniu – gracz
-  const chce = reczny ? przyspieszenie : ap.przyspieszenie;
+  // ile przyspieszyć czas: autopilot sam przyspiesza, a przycisk ⏩ może dodać jeszcze więcej
+  const chce = Math.max(przyspieszenieGracza || 0, reczny ? 0 : ap.przyspieszenie);
   const poziom = Math.min(chce, najwiekszePrzyspieszenie(lot));
-  if (reczny && przyspieszenie > poziom) przyspieszenie = poziom;
+  if (reczny && przyspieszenieGracza > poziom) przyspieszenieGracza = poziom;
   const mnoznik = PRZYSPIESZENIA_CZASU[poziom];
   const obrot = reczny ? ((prawo ? 1 : 0) - (lewo ? 1 : 0)) / mnoznik : 0;
 
@@ -561,6 +588,7 @@ function aktualizujLot(dt) {
   obsluzZdarzenia();
   sprawdzMisje();
   lot.przyspieszenieTeraz = mnoznik;
+  pokazPrzyspieszenie(mnoznik);
 
   // odlecieliśmy bardzo daleko – koniec lotu
   if (lot.stan === 'lot' && lot.maxOdleglosc > 4200000 && koniecZa === null) koniecZa = 2;
@@ -889,13 +917,6 @@ function rysujWskazniki(W, H) {
   // ---------- mapa ----------
   const pm = Math.min(90, W * 0.15, H * 0.16);
   rysujMape(ctx, W - pm - 18, pm + 18, pm, lot, tor);
-  if ((lot.przyspieszenieTeraz || 1) > 1) {
-    ctx.font = 'bold 16px "Segoe UI", sans-serif';
-    ctx.fillStyle = '#4cc9f0';
-    ctx.textAlign = 'center';
-    ctx.fillText(`⏩ ×${lot.przyspieszenieTeraz}`, W - pm - 18, pm * 2 + 50);
-    ctx.textAlign = 'left';
-  }
 
   // ---------- co się dzieje (duży napis) ----------
   const tekst = coSieDzieje();
@@ -990,8 +1011,7 @@ window.addEventListener('keydown', (e) => {
       przejmijSterowanie();
       if (ap.etap === 'reczny') lot.trzymaj = lot.trzymaj === (e.code === 'KeyR' ? 'przod' : 'tyl') ? null : (e.code === 'KeyR' ? 'przod' : 'tyl');
     } else if (e.code === 'KeyT') {
-      przejmijSterowanie();
-      przyspieszenie = (przyspieszenie + 1) % (najwiekszePrzyspieszenie(lot) + 1);
+      przelaczCzas();
     } else if (e.code === 'KeyZ' || e.code === 'KeyX') {
       przejmijSterowanie();
       if (ap.etap === 'reczny') lot.gaz = e.code === 'KeyZ' ? 1 : 0;
@@ -1027,6 +1047,7 @@ function akcja(nazwa) {
   Dzwiek.przygotuj();
   if (nazwa === 'start') odpal();
   else if (nazwa === 'autopilot') wlaczAutopilota();
+  else if (nazwa === 'czas') przelaczCzas();
   else if (nazwa === 'dzwiek') przelaczDzwiek();
   else if (nazwa === 'pauza') pauza();
   else if (nazwa === 'wznow') wznow();

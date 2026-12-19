@@ -451,6 +451,16 @@ body {
   font-size: 24px;
 }
 
+#sterowanie .male .czas {
+  min-width: 96px;
+  font-size: 26px;
+  border-color: #4cc9f0;
+}
+
+#sterowanie .male .czas.wlaczony {
+  background: rgba(76, 201, 240, 0.4);
+}
+
 #sterowanie .male [data-akcja="autopilot"] {
   font-size: 18px;
   border-color: #3ddc97;
