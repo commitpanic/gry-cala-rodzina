@@ -23,6 +23,7 @@ Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przegląd
 | 🛰️ Kosmodrom | `rakiety/` | Franek |
 | 🏗️ Wieżowiec | `wiezowiec/` | Kuba |
 | 🔧 Serwis Helenki | `serwis/` | Hela |
+| 🎄 Choinka Helenki | `choinka/` | Hela |
 
 ### Jak dodać nową grę
 
@@ -335,6 +336,10 @@ serwis/gra.js          ← Serwis Helenki (ustawienia i zasady)
 serwis/auta.js         ← auta, kierowcy, usterki, narzędzia i co mówi gra
 serwis/rysowanie.js    ← auta, narzędzia i garaż
 serwis/dzwieki.js      ← dźwięki i mowa
+choinka/gra.js         ← Choinka Helenki (ustawienia i zasady)
+choinka/ozdoby.js      ← kształty, kolory, naklejki, łańcuchy i melodia
+choinka/rysowanie.js   ← bombki, ozdoby, choinka i pokój
+choinka/dzwieki.js     ← dźwięki i mowa
 ```
 
 W grze „Na ratunek!” możesz sam narysować etap: otwórz `ratunek/poziomy.js`, zmień literki na mapie (na górze pliku jest legenda: `#` ziemia, `o` moneta, `g` glutek…) i odśwież stronę.
@@ -424,3 +429,35 @@ Nad zepsutym miejscem jest kółko z obrazkiem narzędzia. Weź takie samo z ró
 | `M` | wycisz dźwięk i mowę |
 
 Auta, kolory i naklejki zmienisz w `serwis/auta.js`. Zapis: `localStorage` pod kluczem `serwis-helenki-zapis`.
+
+## 🎄 Choinka Helenki
+
+Robisz własne bombki, a potem ubierasz nimi choinkę. Nie ma pośpiechu i nie da się przegrać. Helenka mówi, co można zrobić, a jak długo nic się nie dzieje, pokazuje to rączka. Pomysł: Hela.
+
+**Pracownia bombek** (zielony plusik):
+
+1. Wybierasz kształt: kula, serce, gwiazda, łezka, dzwonek albo sopel.
+2. Dmuchasz szkło: trzymaj palec na bombce. Im dłużej, tym większa bombka.
+3. Ozdabiasz: wiaderko zalewa całą bombkę farbą, gruby i cienki pędzel malują, a do tego są brokat i naklejki. Strzałka u góry cofa ostatnią rzecz.
+
+**Choinka:**
+
+- Przeciągnij ozdobę z półki na choinkę albo tylko w nią stuknij, a zawiśnie sama. Tę samą bombkę można powiesić wiele razy.
+- Zakładki: bombki, światełka, łańcuchy, czubek (gwiazda, śnieżynka, aniołek, kokarda) i inne ozdoby (pierniczek, laska cukrowa, skarpeta...).
+- Każdą ozdobę można przesunąć. Przeciągnięta poza choinkę wraca na półkę.
+- **Pokaz!** gasi światło w pokoju. Choinka świeci, a pozytywka gra „Cichą noc”.
+- Choinka z czerwonym minusem zdejmuje wszystkie ozdoby (gra najpierw pyta).
+- Bombki, której już nie chcesz, pozbędziesz się, przeciągając ją z półki do kosza.
+- Gra pamięta bombki i ubraną choinkę.
+
+| Sterowanie | Co robi |
+|---|---|
+| palec / myszka | maluje, przeciąga i wiesza |
+| `1` – `9`, `0` | rzecz z półki |
+| `↑` `↓` | następna zakładka albo narzędzie |
+| `N` | nowa bombka |
+| `Spacja` | dmuchanie (trzymaj), Gotowe! albo Pokaz! |
+| `Esc` / `Q` | powrót / do menu gier |
+| `M` | wycisz dźwięk i mowę |
+
+Kształty, kolory, łańcuchy i melodię zmienisz w `choinka/ozdoby.js`. Zapis: `localStorage` pod kluczem `choinka-helenki-zapis`.
