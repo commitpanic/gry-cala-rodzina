@@ -276,9 +276,13 @@ function pokazDane() {
   if (zapis.projekt.length && !zapis.projekt.includes('statecznik')) uwagi.push('🪁 Bez skrzydełek rakieta się chwieje.');
   const wszystkieCele = [...CELE, ...planety.map((p) => ({ ikona: p.ikona, dv: p.dv }))].sort((a, b) => a.dv - b.dv);
   const nastepny = wszystkieCele.find((c) => dv < c.dv);
+  if (!ok && dolny.maSilnik && dolny.maPaliwo) {
+    if (stopnie[0].silniki.every((c) => c.prozniowy)) uwagi.push('🌟 Silnik Gwiazda działa tylko w kosmosie. Na dół daj Grom albo Tytan!');
+    else uwagi.push('💪 Na dół daj mocniejszy silnik albo zabierz trochę zbiorników.');
+  }
   if (ok && nastepny) uwagi.push(`💡 Żeby dolecieć do celu ${nastepny.ikona}, doklej więcej paliwa albo mocniejszy silnik.`);
   $('uwagi').replaceChildren(...uwagi.map((u) => el('div', 'uwaga', u)));
-  $('przycisk-start').disabled = !(zapis.projekt.length && dolny.maSilnik && dolny.maPaliwo);
+  $('przycisk-start').disabled = !ok;     // za ciężka rakieta nie oderwałaby się od ziemi
 }
 
 function pokazMisje() {
@@ -647,6 +651,12 @@ function aktualizujLot(dt) {
   }
   obsluzZdarzenia();
   sprawdzMisje();
+  // silnik nie podnosi rakiety – nie czekamy w nieskończoność
+  if (lot.stan === 'lot' && lot.t > 6 && lot.maxWys < 2 && koniecZa === null) {
+    lot.zaCiezka = true;
+    napis('😟 Za ciężka! Silnik jej nie podniesie.', 3, '#ffd23f');
+    koniecZa = 2.5;
+  }
   lot.przyspieszenieTeraz = mnoznik;
   pokazPrzyspieszenie(mnoznik);
 
@@ -746,6 +756,10 @@ function pokazKoniec() {
     opis = lot.cialo === 'wenus' ? 'Gorąco tu i żółto od chmur! Astronauta wbija flagę 🚩'
       : lot.cialo === 'mars' ? 'Wszędzie czerwony piasek! Astronauta wbija flagę 🚩'
       : 'Astronauta wychodzi z rakiety i wbija flagę! 🚩';
+  } else if (lot.zaCiezka) {
+    obrazek = '😟';
+    tytul = 'Rakieta nie wystartowała';
+    opis = 'Była za ciężka. Na dół daj mocniejszy silnik albo zabierz trochę zbiorników.';
   } else if (lot.stan === 'rozbita') {
     obrazek = '😅';
     tytul = lot.powod === 'chmury' ? 'Ups! Wpadłeś w chmury' : 'Ups! Twarde lądowanie';
