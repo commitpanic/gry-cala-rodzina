@@ -83,6 +83,7 @@ h2 {
 .btn.small { font-size: 13px; padding: 7px 14px; }
 .btn.danger { border-color: rgba(255, 90, 90, 0.5); color: #ffb0b0; }
 .btn.corner { position: absolute; right: 16px; bottom: 14px; }
+.btn.corner-left { position: absolute; left: 16px; bottom: 14px; text-decoration: none; }
 
 kbd {
   display: inline-block;

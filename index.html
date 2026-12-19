@@ -517,10 +517,50 @@
           <span class="graj">Graj ▶</span>
         </div>
       </a>
+      <!-- GRA 10: gwiezdny oddział (Franek) -->
+      <a class="gra" data-autor="Franek" href="gwiezdny-oddzial/index.html" style="--kolor: #ffe81f">
+        <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
+          <!-- niebo pustynnej planety -->
+          <rect width="140" height="100" fill="#e9884a" />
+          <rect width="140" height="40" fill="#d9703a" />
+          <!-- dwa słońca -->
+          <circle cx="104" cy="18" r="8" fill="#fff1c4" />
+          <circle cx="120" cy="26" r="5" fill="#ffd9a0" />
+          <!-- wydmy -->
+          <path d="M0 62 Q25 48 50 60 T100 58 T140 56 V100 H0 Z" fill="#c77a4c" />
+          <rect y="74" width="140" height="26" fill="#c98f55" />
+          <rect y="74" width="140" height="4" fill="#efc27f" />
+          <!-- żołnierz: nogi, tułów, hełm, karabin -->
+          <rect x="22" y="60" width="5" height="14" fill="#3a2a22" />
+          <rect x="29" y="60" width="5" height="14" fill="#3a2a22" />
+          <rect x="20" y="44" width="16" height="18" rx="3" fill="#d9483b" />
+          <rect x="21" y="32" width="14" height="13" rx="6" fill="#f2f2f2" />
+          <rect x="25" y="37" width="10" height="4" rx="2" fill="#1d1d2a" />
+          <rect x="30" y="49" width="20" height="4" rx="1" fill="#4a4a58" />
+          <!-- strzały z blastera -->
+          <rect x="56" y="49" width="14" height="3" rx="1.5" fill="#ff8a3d" />
+          <rect x="78" y="49" width="14" height="3" rx="1.5" fill="#ff8a3d" opacity="0.7" />
+          <!-- droid bojowy -->
+          <rect x="108" y="56" width="3" height="18" fill="#8a8f9e" />
+          <rect x="115" y="56" width="3" height="18" fill="#8a8f9e" />
+          <rect x="106" y="40" width="14" height="17" rx="2" fill="#b7bccb" />
+          <rect x="108" y="30" width="10" height="10" rx="2" fill="#b7bccb" />
+          <circle cx="111" cy="35" r="1.8" fill="#ff3b3b" />
+          <rect x="98" y="46" width="10" height="3" fill="#6d7282" />
+          <!-- kredyt -->
+          <circle cx="70" cy="66" r="4" fill="#ffd23f" stroke="#b88a00" stroke-width="1" />
+        </svg>
+        <h2>Gwiezdny Oddział</h2>
+        <p>Wybierz jednostkę, walcz z droidami i bossami na 5 planetach, a za kredyty ulepszaj swój oddział w zbrojowni!</p>
+        <div class="dol">
+          <span class="rekord" data-klucz="sciezka-mocy-zapis-v1" data-pole="best" data-tekst="🏆 Rekord: {n} m"></span>
+          <span class="graj">Graj ▶</span>
+        </div>
+      </a>
     </div>
     <p class="pusto" hidden></p>
 
-    <footer>Możesz też nacisnąć klawisz od <kbd>1</kbd> do <kbd>9</kbd>, żeby włączyć grę.</footer>
+    <footer>Możesz też nacisnąć klawisz od <kbd>1</kbd> do <kbd>9</kbd>, żeby włączyć jedną z pierwszych dziewięciu gier.</footer>
   </main>
 
   <script>
@@ -532,7 +572,9 @@
       for (const el of pola) {
         let rekord = 0;
         try {
-          rekord = parseInt(localStorage.getItem(el.dataset.klucz), 10) || 0;
+          const zapis = localStorage.getItem(el.dataset.klucz);
+          // gra może trzymać cały zapis w JSON-ie – wtedy data-pole mówi, gdzie jest rekord
+          rekord = Math.floor(el.dataset.pole ? JSON.parse(zapis || '{}')[el.dataset.pole] : parseInt(zapis, 10)) || 0;
         } catch (e) {
           // przeglądarka nie pozwala czytać – trudno, nie pokażemy rekordu
         }

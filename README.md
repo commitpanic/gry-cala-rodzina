@@ -19,6 +19,7 @@ Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przegląd
 | 🦷 Dentystka Helenka | `dentystka/` | Seweryn |
 | 🎯 Dart | `dart/` | Seweryn |
 | 🛶 Spływ pontonem | `ponton/` | Seweryn |
+| 🚀 Gwiezdny Oddział | `gwiezdny-oddzial/` | Franek |
 
 ### Jak dodać nową grę
 
@@ -280,6 +281,26 @@ Gra w stylu pixel art. Płyniesz pontonem w dół rzeki i łapiesz kulki. Omijaj
 - Za metą zaczyna się nowy poziom i nowa kraina: Las, Kanion, Dżungla, Kraina lodu (zamiast kłód pływają kry) i Cukierkowa kraina. Potem krainy wracają od początku. Poziomów jest bez końca: rzeka płynie coraz szybciej i robi się trochę węższa. Od poziomu 2 są wiry, a od poziomu 3 slalomy między kamieniami.
 
 Na telefonie we wszystkich grach steruje się palcem.
+
+## 🚀 Gwiezdny Oddział
+
+Gra Franka. Biegniesz przez planety, strzelasz do szturmowców i droidów, a co kawałek czeka boss. Po pokonaniu bossa lecisz na następną planetę: pustynną, leśny księżyc, lodową, wulkaniczną i stację bojową. Za zebrane kredyty kupujesz w zbrojowni ulepszenia i barwy pancerza.
+
+Na start wybierasz jedną z 4 jednostek: **Zwiadowca**, **Żołnierz**, **Ciężkozbrojny** albo **Technik**. Każda ma inną broń, umiejętność i trzy moce specjalne.
+
+| Sterowanie | Co robi |
+|---|---|
+| `A` `D` albo `←` `→` | chodzenie |
+| `Spacja`, `W` albo `↑` | skok |
+| `J` albo lewy przycisk myszy | strzał (myszką celujesz) |
+| `S` albo `↓` | kucnięcie / szybkie spadanie |
+| `K`, `E` albo prawy przycisk myszy | umiejętność jednostki |
+| `1` `2` `3` | moce specjalne |
+| `P` / `Esc` | pauza |
+| `M` | wycisz dźwięk |
+
+- Skacz wrogom na głowy, to też ich rani!
+- Balans (jednostki, broń, ceny, wrogowie, planety) zmienisz w `gwiezdny-oddzial/config.js`.
 
 ## Jak zmieniać gry
 

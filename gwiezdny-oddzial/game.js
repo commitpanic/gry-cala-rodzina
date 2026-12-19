@@ -1,6 +1,7 @@
 'use strict';
 // =====================================================================
 //  GWIEZDNY ODDZIAŁ – LOGIKA GRY
+//  Pomysł: Franek
 //  Pliki:  config.js (ustawienia i balans) · utils.js (pomocnicze)
 //          sound.js (dźwięki) · draw.js (grafika) · game.js (ten plik)
 // =====================================================================

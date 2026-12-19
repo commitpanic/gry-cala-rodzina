@@ -10,7 +10,7 @@ Autorzy: **Seweryn, Franek, Hela, Kuba**. Przy każdej nowej grze zapytaj, kto j
 2. `README.md`: wiersz w tabeli „Kto co zrobił”.
 3. Komentarz na górze `gra.js`: `// Pomysł: Imię`.
 
-Gry przeniesione z repo `commitpanic/seweryn` (9 pierwszych) zrobił Seweryn.
+Gry przeniesione z repo `commitpanic/seweryn` (9 pierwszych) zrobił Seweryn. „Gwiezdny Oddział” (`gwiezdny-oddzial/`, z folderu `D:\DEV\Franek`) zrobił Franek.
 
 ## Zasady
 
