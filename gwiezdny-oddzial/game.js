@@ -95,7 +95,7 @@ function computeStats(unitId = save.unit, L = lvl) {
     skillDmg: U.skill.dmg * (1 + per('skill')),
     skillCd: U.skill.cooldown * Math.pow(0.92, L('skill')),
     specialMult: 1 + per('special'),
-    specialCd: U.powers[0].cooldown * Math.pow(0.92, L('special')),
+    powerCd: U.powers.map(pw => pw.cooldown * Math.pow(0.92, L('special'))),
     magnet: CONFIG.magnetRadius + per('magnet') + (U.magnet || 0),
     creditMult: 1 + per('luck'),
   };
@@ -202,8 +202,10 @@ function startRun() {
     onGround: true, ducking: false, moving: false,
     jumpsLeft: stats.jumps, coyote: 0, jumpBuf: 0,
     hp: stats.maxHp, shield: stats.maxShield, shieldDelay: 0,
-    invuln: 0, shootCd: 0, skillCd: 0, specialCd: 2, spin: 0, spinPhase: 0, recoil: 0,
-    dashT: 0, dashId: 0, cloakT: 0, empFx: 0,
+    invuln: 0, shootCd: 0, skillCd: 0, powerCd: [2, 4, 6], spin: 0, spinPhase: 0, recoil: 0,
+    dashT: 0, dashId: 0, cloakT: 0, empFx: 0, stimT: 0,
+    fanT: 0, fanLeft: 0, fanShot: 0, fanMult: 1, slam: false, slamDmg: 0, overdriveT: 0,
+    droneT: 0, droneX: -26, droneY: GY - 94, droneFire: 0, droneAim: 0, droneDmg: 0,
     muzzle: 0, anim: 0, dead: false, hurtFlash: 0, safeX: 0, safeY: GY,
   };
   run = {
@@ -212,6 +214,7 @@ function startRun() {
     bossNext: CONFIG.bossFirst, bossIncoming: false, biome: 0,
     power: { invincible: 0, rapid: 0, magnet: 0, double: 0 },
     nextPowerAt: rand(180, 280), banner: null, dyingT: 0, hints: [],
+    airstrike: null, barrage: null, laser: null,
   };
   sky.from = 0; sky.to = 0; sky.t = 1;
   addPlatform(-500, GY, 1700, true);
@@ -223,7 +226,7 @@ function startRun() {
       { x: 560,  text: 'Spacja / W – skok (przytrzymaj = wyżej)' },
       { x: 980,  text: 'J / lewy przycisk – strzał (myszką celujesz)' },
       { x: 1420, text: `K / E / prawy przycisk – ${U.skill.name}` },
-      { x: 1860, text: `1 / L / Q – ${U.powers[0].name}` },
+      { x: 1860, text: `1 / 2 / 3 – moce: ${U.powers.map(pw => pw.name).join(', ')}` },
       { x: 2300, text: 'S / ↓ – kucnięcie. Skacz wrogom na głowy!' },
     ];
   }
@@ -358,7 +361,9 @@ function crateBoxes() {
 function updatePlayer(dt) {
   const p = player, U = stats.U, C = CONFIG;
   p.prevY = p.y;
-  p.invuln -= dt; p.shootCd -= dt; p.skillCd -= dt; p.specialCd -= dt;
+  p.invuln -= dt; p.shootCd -= dt; p.skillCd -= dt;
+  for (let i = 0; i < p.powerCd.length; i++) p.powerCd[i] -= dt;
+  if (p.stimT > 0) p.stimT -= dt;
   p.muzzle -= dt; p.hurtFlash -= dt; p.empFx -= dt;
   p.recoil = Math.max(0, p.recoil - dt * 9);
   if (p.cloakT > 0) p.cloakT -= dt;
@@ -384,7 +389,7 @@ function updatePlayer(dt) {
   } else {
     let maxSp = stats.speed;
     if (p.ducking) maxSp *= 0.3;
-    if (stats.unit === 'heavy' && input.down.shoot && p.onGround) maxSp *= 0.65;
+    if (stats.unit === 'heavy' && input.down.shoot && p.onGround && p.overdriveT <= 0) maxSp *= 0.65;
     const target = move * maxSp;
     const acc = (p.onGround ? C.accelGround : C.accelAir) * dt;
     if (p.vx < target) p.vx = Math.min(target, p.vx + acc);
@@ -437,6 +442,7 @@ function updatePlayer(dt) {
   if (p.dashT <= 0) {
     let g = C.gravity;
     if (!p.onGround && input.down.duck) g *= 2.2;
+    if (p.slam) g *= 2.4;
     p.vy = Math.min(p.vy + g * dt, 1500);
   }
   let newY = p.y + p.vy * dt;
@@ -455,6 +461,7 @@ function updatePlayer(dt) {
       p.vy = 0;
       p.onGround = true;
       if (land.solid && p.x > land.x + 30 && p.x < land.x + land.w - 30) { p.safeX = p.x; p.safeY = land.y; }
+      if (p.slam) { p.slam = false; slamImpact(land.y); }
     }
   }
   p.y = newY;
@@ -464,22 +471,25 @@ function updatePlayer(dt) {
   }
 
   // --- celowanie: myszką albo automatycznie w najbliższego wroga ---
-  let aimAng = 0;
-  if (mouse.active > 0) {
-    const sy = p.y - (p.ducking ? 27 : 46);
-    const wx = mouse.x + cam.x;
-    if (p.dashT <= 0 && Math.abs(wx - p.x) > 8) p.dir = wx > p.x ? 1 : -1;
-    aimAng = clamp(Math.atan2(mouse.y - sy, Math.abs(wx - p.x)), -1.1, 1.1);
-  } else {
-    const t = aimAssist();
-    if (t !== null) aimAng = t;
+  if (p.fanT <= 0) { // podczas serii z biodra celuje sama broń
+    let aimAng = 0;
+    if (mouse.active > 0) {
+      const sy = p.y - (p.ducking ? 27 : 46);
+      const wx = mouse.x + cam.x;
+      if (p.dashT <= 0 && Math.abs(wx - p.x) > 8) p.dir = wx > p.x ? 1 : -1;
+      aimAng = clamp(Math.atan2(mouse.y - sy, Math.abs(wx - p.x)), -1.1, 1.1);
+    } else {
+      const t = aimAssist();
+      if (t !== null) aimAng = t;
+    }
+    p.aim = lerp(p.aim, aimAng, Math.min(1, dt * 18));
   }
-  p.aim = lerp(p.aim, aimAng, Math.min(1, dt * 18));
 
   // --- broń główna ---
-  const shooting = input.down.shoot && p.dashT <= 0;
+  const shooting = input.down.shoot && p.dashT <= 0 && p.fanT <= 0;
   if (U.weapon.spinUp) {
     p.spin = shooting ? Math.min(1, p.spin + dt / U.weapon.spinUp) : Math.max(0, p.spin - dt * 1.5);
+    if (p.overdriveT > 0) p.spin = 1;
     p.spinPhase += dt * (4 + p.spin * 40);
   }
   if (shooting && p.shootCd <= 0) {
@@ -487,15 +497,17 @@ function updatePlayer(dt) {
     let cd = stats.weaponCd;
     if (U.weapon.spinUp) cd = lerp(cd * 3.5, cd, p.spin);
     if (run.power.rapid > 0) cd *= 0.5;
+    if (p.overdriveT > 0) cd *= 0.5;
     p.shootCd = cd;
   }
-  // --- umiejętność [K] i zdolność specjalna [L] ---
+  // --- umiejętność [K] i trzy moce specjalne [1] [2] [3] ---
   if (input.pressed.skill) {
     if (p.skillCd <= 0) useSkill();
     else Sound.play('nope');
   }
-  if (input.pressed.power1) {
-    if (p.specialCd <= 0) useSpecial();
+  for (let i = 0; i < 3; i++) {
+    if (!input.pressed['power' + (i + 1)]) continue;
+    if (p.powerCd[i] <= 0) usePower(i);
     else Sound.play('nope');
   }
 
@@ -529,6 +541,7 @@ function pitFall() {
   }
   p.x = x; p.y = y; p.vx = 0; p.vy = 0;
   p.onGround = true;
+  p.slam = false;
   p.invuln = 1.5;
   floatText(p.x, p.y - 95, 'Plecak odrzutowy cię ratuje!', '#9fd8ff', 16);
   ringFx(p.x, p.y - 30, '#9fd8ff', 60);
@@ -539,6 +552,7 @@ function hurt(dmg, opts = {}) {
   if (p.dead) return false;
   if (!opts.unblockable && (p.invuln > 0 || run.power.invincible > 0)) return false;
   if (!opts.unblockable) dmg *= 1 - stats.armor;
+  if (!opts.unblockable && p.overdriveT > 0) dmg *= 0.5; // szał ognia
   let rest = dmg;
   if (p.shield > 0) {
     const a = Math.min(p.shield, rest);
@@ -585,13 +599,17 @@ function addBolt(x, y, vx, vy, dmg, from, color, src = 'weapon') {
 }
 
 // gdzie jest wylot lufy (liczone tak samo jak w rysowaniu postaci)
-function muzzlePos() {
-  const p = player, L = UNIT_LOOK[stats.unit], s = L.scale;
-  const armY = p.ducking ? -27 : -46;
-  const sx = p.x + p.dir * 3 * s, sy = p.y + armY * s;
-  const ca = Math.cos(p.aim), sa = Math.sin(p.aim);
+function muzzleAt(id, x, y, dir, aim, ducking) {
+  const L = UNIT_LOOK[id], s = L.scale;
+  const armY = ducking ? -27 : -46;
+  const sx = x + dir * 3 * s, sy = y + armY * s;
+  const ca = Math.cos(aim), sa = Math.sin(aim);
   const mx = L.muzzle[0], my = L.muzzle[1];
-  return { x: sx + p.dir * (mx * ca - my * sa) * s, y: sy + (mx * sa + my * ca) * s };
+  return { x: sx + dir * (mx * ca - my * sa) * s, y: sy + (mx * sa + my * ca) * s };
+}
+function muzzlePos() {
+  const p = player;
+  return muzzleAt(stats.unit, p.x, p.y, p.dir, p.aim, p.ducking);
 }
 
 function fireWeapon() {
@@ -602,6 +620,7 @@ function fireWeapon() {
     const a = p.aim + (i - (n - 1) / 2) * 0.1 + rand(-w.spread, w.spread);
     let dmg = stats.weaponDmg;
     if (p.cloakT > 0) dmg *= 2;
+    if (p.overdriveT > 0) dmg *= 1.5;
     const b = addBolt(mz.x, mz.y, p.dir * Math.cos(a) * w.speed, Math.sin(a) * w.speed, dmg, 'player', w.color);
     if (w.pierce) { b.pierce = w.pierce; b.hits = []; b.len = 32; b.ion = true; }
     if (w.spinUp) b.len = 14;
@@ -645,9 +664,10 @@ function useSkill() {
       break;
     }
     case 'specialist': {
-      if (allies.length >= 2) allies.shift();
+      const turrets = allies.filter(a => a.kind === 'turret');
+      if (turrets.length >= 2) allies.splice(allies.indexOf(turrets[0]), 1);
       const dur = stats.U.skill.duration * (1 + 0.1 * lvl('skill'));
-      allies.push({ x: p.x + p.dir * 34, y: p.y, vy: 0, t: dur, max: dur, fireT: 0.4, aim: p.dir > 0 ? 0 : Math.PI, onGround: p.onGround });
+      allies.push({ kind: 'turret', x: p.x + p.dir * 34, y: p.y, vy: 0, t: dur, max: dur, fireT: 0.4, aim: p.dir > 0 ? 0 : Math.PI, onGround: p.onGround });
       ringFx(p.x + p.dir * 34, p.y - 15, '#5ad8ff', 30);
       Sound.play('turret');
       break;
@@ -655,32 +675,90 @@ function useSkill() {
   }
 }
 
-function useSpecial() {
-  const p = player, dur = stats.U.powers[0].duration * stats.specialMult;
-  p.specialCd = stats.specialCd;
-  switch (stats.unit) {
-    case 'light':
+// ---------------------------------------------------------------------
+//  Moce specjalne [1] [2] [3]
+// ---------------------------------------------------------------------
+function usePower(i) {
+  const p = player, pw = stats.U.powers[i], m = stats.specialMult;
+  const dur = (pw.duration || 0) * m;
+  p.powerCd[i] = stats.powerCd[i];
+  const say = (text, color) => floatText(p.x, p.y - 95, text, color, 18);
+  switch (pw.id) {
+    // --- ZWIADOWCA ---
+    case 'cloak':
       p.cloakT = dur;
       burst(p.x, p.y - 30, 20, '#bfe6ff', 200, 0.4, 3);
-      floatText(p.x, p.y - 95, 'Maskowanie!', '#bfe6ff', 18);
+      say('Maskowanie!', '#bfe6ff');
       Sound.play('cloak');
       break;
-    case 'medium': {
+    case 'fan':
+      p.fanT = 1;
+      p.fanLeft = pw.shots;
+      p.fanShot = 0;
+      p.fanMult = pw.dmgMult * m;
+      say('Seria z biodra!', '#c8ff9e');
+      break;
+    case 'airstrike': {
+      const targets = [];
+      for (let k = 0; k < pw.bombs; k++) {
+        const tx = cam.x + 90 + k * ((W - 150) / (pw.bombs - 1));
+        if (Math.abs(tx - p.x) > 80) targets.push(tx);
+      }
+      run.airstrike = { x: cam.x - 70, y: 70, targets, dmg: pw.dmg * m };
+      say('Nalot!', '#ffe81f');
+      Sound.play('jet');
+      break;
+    }
+    // --- ŻOŁNIERZ ---
+    case 'stim': {
       const v = Math.round(stats.maxHp * 0.35);
       p.hp = Math.min(stats.maxHp, p.hp + v);
+      p.stimT = dur;
       run.power.rapid = Math.max(run.power.rapid, dur);
-      floatText(p.x, p.y - 95, `+${v} HP · szybki ogień!`, '#7dff8a', 18);
+      say(`+${v} HP · szybki ogień!`, '#7dff8a');
       ringFx(p.x, p.y - 30, '#7dff8a', 50);
       Sound.play('stim');
       break;
     }
-    case 'heavy':
+    case 'reinforce':
+      allies = allies.filter(a => a.kind !== 'soldier');
+      for (let k = 0; k < 2; k++) {
+        allies.push({
+          kind: 'soldier', idx: k, x: clamp(p.x - p.dir * (50 + k * 45), cam.x + 30, cam.x + W - 30), y: -60 - k * 50,
+          vy: 320, t: dur, max: dur, fireT: 0.6 + k * 0.2, aim: 0, dir: p.dir, landed: false, anim: 0,
+          moving: false, muzzle: 0, recoil: 0, overGap: false, dmg: pw.dmg * m,
+        });
+      }
+      say('Posiłki!', '#7dff8a');
+      Sound.play('radio');
+      break;
+    case 'artillery':
+      run.barrage = { left: pw.shells, next: 0.35, dmg: pw.dmg * m };
+      say('Ostrzał artyleryjski!', '#ffb347');
+      Sound.play('radio');
+      break;
+    // --- CIĘŻKOZBROJNY ---
+    case 'barrier':
       barriers.push({ x: p.x + p.dir * 55, y: p.y, h: 120, t: dur, max: dur });
       Sound.play('barrier');
       break;
-    case 'specialist': {
+    case 'slam':
+      p.slam = true;
+      p.slamDmg = pw.dmg * m;
+      if (p.onGround) { p.vy = -560; p.onGround = false; }
+      else p.vy = Math.max(p.vy, 600);
+      Sound.play('jump');
+      break;
+    case 'overdrive':
+      p.overdriveT = dur;
+      say('Szał ognia!', '#ff9a3d');
+      ringFx(p.x, p.y - 34, '#ff9a3d', 60);
+      Sound.play('overdrive');
+      break;
+    // --- TECHNIK ---
+    case 'emp': {
       p.empFx = 0.6;
-      const dmg = stats.U.powers[0].dmg * stats.specialMult;
+      const dmg = pw.dmg * m;
       for (const e of enemies) {
         if (e.dead || e.falling || e.x < cam.x - 20 || e.x > cam.x + W + 20) continue;
         e.stun = dur;
@@ -697,6 +775,154 @@ function useSpecial() {
       Sound.play('emp');
       break;
     }
+    case 'drone':
+      p.droneT = dur;
+      p.droneDmg = pw.dmg * m;
+      p.droneFire = 0.2;
+      say('Dron bojowy!', '#5ad8ff');
+      Sound.play('drone');
+      break;
+    case 'orbital': {
+      const t = nearestEnemy(p.x + p.dir * 220, p.y - 40, 700);
+      const x0 = t ? t.x - p.dir * 70 : p.x + p.dir * 170;
+      run.laser = { x: x0, dir: p.dir, t: 0, dur, dps: pw.dmg * m, tick: 0 };
+      say('Działo orbitalne!', '#9fe6ff');
+      Sound.play('laser');
+      break;
+    }
+  }
+}
+
+// czy moc jest właśnie aktywna (do podświetlenia ikonki na pasku)
+function powerActive(id) {
+  const p = player;
+  switch (id) {
+    case 'cloak': return p.cloakT > 0;
+    case 'fan': return p.fanT > 0;
+    case 'airstrike': return !!run.airstrike;
+    case 'stim': return p.stimT > 0;
+    case 'reinforce': return allies.some(a => a.kind === 'soldier');
+    case 'artillery': return !!run.barrage || bullets.some(b => b.kind === 'shell');
+    case 'barrier': return barriers.length > 0;
+    case 'slam': return p.slam;
+    case 'overdrive': return p.overdriveT > 0;
+    case 'emp': return p.empFx > 0;
+    case 'drone': return p.droneT > 0;
+    case 'orbital': return !!run.laser;
+  }
+  return false;
+}
+
+// jeden strzał serii z biodra – sam celuje w najbliższego wroga
+function fanShoot() {
+  const p = player;
+  const t = nearestEnemy(p.x, p.y - 40, 750);
+  if (t) {
+    p.dir = t.x >= p.x ? 1 : -1;
+    const sy = p.y - 46 * UNIT_LOOK[stats.unit].scale;
+    p.aim = clamp(Math.atan2(t.y - sy, Math.abs(t.x - p.x)), -1.1, 1.1);
+  } else p.aim = rand(-0.08, 0.08);
+  const mz = muzzlePos();
+  const ang = t ? Math.atan2(t.y - mz.y, t.x - mz.x) : (p.dir > 0 ? 0 : Math.PI) + p.aim * p.dir;
+  addBolt(mz.x, mz.y, Math.cos(ang) * 1250, Math.sin(ang) * 1250, stats.weaponDmg * p.fanMult * (p.cloakT > 0 ? 2 : 1), 'player', '#c8ff9e');
+  p.muzzle = 0.04;
+  p.recoil = 1;
+  Sound.play('pistol');
+}
+
+// lądowanie po fali uderzeniowej
+function slamImpact(y) {
+  const p = player, dmg = p.slamDmg;
+  cam.shake = Math.max(cam.shake, 12);
+  Sound.play('slam');
+  dust(p.x - 20, y, 10);
+  dust(p.x + 20, y, 10);
+  ringFx(p.x, y - 5, '#ffd27a', 90);
+  for (const dir of [-1, 1]) {
+    bullets.push({ kind: 'pwave', x: p.x + dir * 24, y, px: p.x, py: y, vx: dir * 650, vy: 0, h: 30, dmg, from: 'player', life: 0.65, hits: [], hitBoss: false, dead: false });
+  }
+  for (const e of enemies) {
+    if (e.dead || e.falling || Math.abs(e.x - p.x) > 70 || Math.abs(e.y - y) > 10) continue;
+    damageEnemy(e, dmg * 1.3, 'slam');
+    e.kb += (e.x >= p.x ? 1 : -1) * 700;
+  }
+}
+
+// moce, które działają przez dłuższą chwilę
+function updatePowers(dt) {
+  const p = player;
+  // seria z biodra
+  if (p.fanT > 0 && !p.dead) {
+    p.fanShot -= dt;
+    while (p.fanShot <= 0 && p.fanLeft > 0) { p.fanShot += 0.05; p.fanLeft--; fanShoot(); }
+    if (p.fanLeft <= 0) p.fanT = 0;
+  }
+  // nalot – myśliwiec leci przez ekran i zrzuca bomby
+  const a = run.airstrike;
+  if (a) {
+    a.x += 1000 * dt;
+    const off = 300 * Math.sqrt((2 * (GY - a.y)) / 1400);
+    while (a.targets.length && a.x >= a.targets[0] - off) {
+      a.targets.shift();
+      bullets.push({ kind: 'bomb', x: a.x, y: a.y + 8, px: a.x, py: a.y + 8, vx: 300, vy: 0, dmg: a.dmg, radius: 80, from: 'player', life: 3, dead: false });
+    }
+    if (a.x > cam.x + W + 220) run.airstrike = null;
+  }
+  // ostrzał artyleryjski – pociski spadają na wrogów
+  const br = run.barrage;
+  if (br) {
+    br.next -= dt;
+    if (br.next <= 0 && br.left > 0) {
+      br.next = 0.2;
+      br.left--;
+      const targets = enemies.filter(e => !e.dead && !e.falling && e.type !== 'crate' && e.x > cam.x + 20 && e.x < cam.x + W - 20 && Math.abs(e.x - p.x) > 70);
+      let tx;
+      if (boss && boss.phase !== 'dying' && Math.random() < 0.5) tx = boss.x + rand(-50, 50);
+      else tx = targets.length ? pick(targets).x + rand(-30, 30) : cam.x + rand(100, W - 60);
+      if (Math.abs(tx - p.x) < 70) tx = p.x + (tx < p.x ? -1 : 1) * 90;
+      bullets.push({ kind: 'shell', x: tx, y: -40, px: tx, py: -40, vx: 0, vy: 1000, tx, dmg: br.dmg, radius: 85, from: 'player', life: 2, dead: false });
+      Sound.play('whistle');
+    }
+    if (br.left <= 0) run.barrage = null;
+  }
+  // szał ognia
+  if (p.overdriveT > 0) {
+    p.overdriveT -= dt;
+    if (Math.random() < 0.5) particles.push({ kind: 'spark', x: p.x + rand(-14, 14), y: p.y - rand(10, 60), vx: rand(-20, 20), vy: rand(-90, -40), life: 0.5, max: 0.5, size: 2.5, color: '#ff9a3d', g: -50 });
+  }
+  // dron technika (zawsze lata obok, w trybie bojowym strzela)
+  if (stats.unit === 'specialist') {
+    let target = null;
+    if (p.droneT > 0) { p.droneT -= dt; target = nearestEnemy(p.droneX, p.droneY, 650); }
+    const gx = target ? lerp(p.x - p.dir * 26, target.x, 0.25) : p.x - p.dir * 26;
+    const gy = (target ? p.y - 110 : p.y - 94) + Math.sin(time * 3) * 4;
+    p.droneX += (gx - p.droneX) * Math.min(1, dt * 6);
+    p.droneY += (gy - p.droneY) * Math.min(1, dt * 6);
+    if (target) {
+      p.droneAim = Math.atan2(target.y - p.droneY, target.x - p.droneX);
+      p.droneFire -= dt;
+      if (p.droneFire <= 0) {
+        p.droneFire = 0.2;
+        const c = Math.cos(p.droneAim), s = Math.sin(p.droneAim);
+        addBolt(p.droneX + c * 12, p.droneY + s * 12, c * 1150, s * 1150, p.droneDmg, 'player', '#5ad8ff', 'drone');
+        Sound.play('tshot');
+      }
+    }
+  }
+  // działo orbitalne – promień sunie po ziemi
+  const L = run.laser;
+  if (L) {
+    L.t += dt;
+    L.x += L.dir * 230 * dt;
+    L.tick -= dt;
+    if (L.tick <= 0) {
+      L.tick = 0.1;
+      for (const e of enemies) if (!e.dead && !e.falling && Math.abs(e.x - L.x) < 30 + e.w / 2) damageEnemy(e, L.dps * 0.1, 'laser');
+      if (boss && boss.phase !== 'dying' && Math.abs(boss.x - L.x) < 90) damageBoss(L.dps * 0.1);
+    }
+    if (Math.random() < 0.8) burst(L.x + rand(-15, 15), GY - 4, 2, Math.random() < 0.5 ? '#ffffff' : '#9fe6ff', 260, 0.35, 2.5, 600);
+    cam.shake = Math.max(cam.shake, 2.5);
+    if (L.t >= L.dur) run.laser = null;
   }
 }
 
@@ -748,9 +974,46 @@ function nearestEnemy(x, y, range) {
   return best;
 }
 
+// żołnierze z posiłków: idą za graczem i strzelają do najbliższych wrogów
+function updateSoldier(a, dt) {
+  const p = player;
+  a.muzzle -= dt;
+  a.recoil = Math.max(0, a.recoil - dt * 9);
+  if (!a.landed) {
+    a.y += a.vy * dt;
+    if (a.y >= GY) { a.y = GY; a.landed = true; dust(a.x, GY, 6); }
+    return;
+  }
+  const goal = p.x - p.dir * (50 + a.idx * 45);
+  const dx = goal - a.x;
+  a.x += Math.sign(dx) * Math.min(Math.abs(dx), stats.speed * dt);
+  a.x = clamp(a.x, cam.x + 20, cam.x + W - 20);
+  a.moving = Math.abs(dx) > 6;
+  if (a.moving) a.anim += (dt * stats.speed) / 38;
+  a.overGap = !platforms.some(pl => pl.solid && a.x >= pl.x && a.x <= pl.x + pl.w);
+  const t = nearestEnemy(a.x, a.y - 46, 650);
+  if (t) {
+    a.dir = t.x >= a.x ? 1 : -1;
+    a.aim = clamp(Math.atan2(t.y - (a.y - 46), Math.abs(t.x - a.x)), -1.1, 1.1);
+    a.fireT -= dt;
+    if (a.fireT <= 0) {
+      a.fireT = 0.4;
+      const mz = muzzleAt('medium', a.x, a.y, a.dir, a.aim, false);
+      addBolt(mz.x, mz.y, a.dir * Math.cos(a.aim) * 1250, Math.sin(a.aim) * 1250, a.dmg, 'player', '#ff8a3d', 'ally');
+      a.muzzle = 0.05;
+      a.recoil = 1;
+      Sound.play('rifle');
+    }
+  } else {
+    a.dir = a.moving ? Math.sign(dx) : p.dir;
+    a.aim *= 0.9;
+  }
+}
+
 function updateAllies(dt) {
   for (const a of allies) {
     a.t -= dt;
+    if (a.kind === 'soldier') { updateSoldier(a, dt); continue; }
     if (!a.onGround) {
       a.vy += CONFIG.gravity * dt;
       const ny = a.y + a.vy * dt;
@@ -772,7 +1035,7 @@ function updateAllies(dt) {
       }
     }
   }
-  for (const a of allies) if (a.t <= 0 && a.y < H) burst(a.x, a.y - 15, 10, '#b9c5d0', 160, 0.4, 3);
+  for (const a of allies) if (a.t <= 0 && a.y < H) burst(a.x, a.y - (a.kind === 'soldier' ? 35 : 15), 10, '#b9c5d0', 160, 0.4, 3);
   allies = allies.filter(a => a.t > 0);
   for (const b of barriers) b.t -= dt;
   barriers = barriers.filter(b => b.t > 0);
@@ -1202,6 +1465,8 @@ function bossDefeated() {
 // ---------------------------------------------------------------------
 //  Pociski
 // ---------------------------------------------------------------------
+const EXPLOSIVE = { grenade: true, rocket: true, bomb: true, shell: true };
+
 function updateBullets(dt) {
   const p = player;
   const pb = p.dead ? null : playerBox();
@@ -1219,13 +1484,17 @@ function updateBullets(dt) {
       b.vx *= k;
       b.vy *= k;
       if (Math.random() < 0.8) particles.push({ kind: 'smoke', x: b.x, y: b.y, vx: rand(-20, 20), vy: rand(-20, 10), life: 0.45, max: 0.45, size: rand(4, 7), color: '#9a9a9a' });
+    } else if (b.kind === 'bomb') {
+      b.vy += 1400 * dt;
+    } else if (b.kind === 'shell') {
+      if (Math.random() < 0.6) particles.push({ kind: 'smoke', x: b.x, y: b.y - 10, vx: rand(-10, 10), vy: rand(-30, -10), life: 0.35, max: 0.35, size: rand(2, 4), color: '#bbbbbb' });
     }
     b.x += b.vx * dt;
     b.y += b.vy * dt;
     b.life -= dt;
 
-    if (b.kind === 'grenade' || b.kind === 'rocket') {
-      if (b.life <= 0) { b.dead = true; explodeArea(b.x, b.y, b.radius, b.dmg); continue; }
+    if (EXPLOSIVE[b.kind]) {
+      if (b.life <= 0 || (b.kind !== 'grenade' && b.y >= H - 12)) { b.dead = true; explodeArea(b.x, Math.min(b.y, H - 20), b.radius, b.dmg); continue; }
       // granat odbija się od ziemi, rakieta wybucha
       let hitGround = false;
       for (const pl of platforms) {
@@ -1258,12 +1527,27 @@ function updateBullets(dt) {
       if (pb && overlap(pb, { x: b.x - 18, y: GY - b.h, w: 36, h: b.h })) hurt(b.dmg);
       continue;
     }
+    // fala uderzeniowa ciężkozbrojnego – biegnie po ziemi i ogłusza wrogów
+    if (b.kind === 'pwave') {
+      if (!platforms.some(pl => pl.solid && b.x >= pl.x && b.x <= pl.x + pl.w && Math.abs(pl.y - b.y) < 4)) { b.dead = true; continue; }
+      if (Math.random() < 0.6) dust(b.x, b.y, 1);
+      const box = { x: b.x - 20, y: b.y - b.h, w: 40, h: b.h };
+      for (const e of enemies) {
+        if (e.dead || e.falling || e.type === 'probe' || b.hits.includes(e) || !overlap(box, enemyBox(e))) continue;
+        b.hits.push(e);
+        damageEnemy(e, b.dmg, 'slam');
+        e.kb += Math.sign(b.vx) * 600;
+        e.stun = Math.max(e.stun, 0.8);
+      }
+      if (boss && boss.phase !== 'dying' && !b.hitBoss && Math.abs(boss.x - b.x) < 66) { b.hitBoss = true; damageBoss(b.dmg); }
+      continue;
+    }
     const sb = { x: Math.min(b.px, b.x) - 2, y: Math.min(b.py, b.y) - 3, w: Math.abs(b.x - b.px) + 4, h: Math.abs(b.y - b.py) + 6 };
     if (b.from === 'player') {
       for (const e of enemies) {
         if (e.dead || e.falling || (b.hits && b.hits.includes(e))) continue;
         if (!overlap(sb, enemyBox(e))) continue;
-        if (b.kind === 'grenade' || b.kind === 'rocket') { b.dead = true; explodeArea(b.x, b.y, b.radius, b.dmg); break; }
+        if (EXPLOSIVE[b.kind]) { b.dead = true; explodeArea(b.x, b.y, b.radius, b.dmg); break; }
         damageEnemy(e, b.dmg * (b.ion && e.def.machine ? stats.U.weapon.machineBonus : 1), b.src);
         e.kb += Math.sign(b.vx || 1) * 60;
         if (b.pierce) {
@@ -1274,7 +1558,7 @@ function updateBullets(dt) {
       }
       if (!b.dead && boss && boss.phase !== 'dying' && overlap(sb, bossBox())) {
         b.dead = true;
-        if (b.kind === 'grenade' || b.kind === 'rocket') explodeArea(b.x, b.y, b.radius, b.dmg);
+        if (EXPLOSIVE[b.kind]) explodeArea(b.x, b.y, b.radius, b.dmg);
         else {
           damageBoss(b.dmg * (b.ion ? stats.U.weapon.machineBonus : 1));
           burst(b.x, b.y, 5, '#ffd27a', 160, 0.25, 2.5);
@@ -1469,6 +1753,7 @@ function update(dt, real) {
   if (state === 'playing') updatePlayer(dt);
   if (state === 'playing') checkBoss();
   updateCamera(dt);
+  updatePowers(dt);
   while (gen.x < cam.x + W + 700) genChunk();
   updateEnemies(dt);
   updateBoss(dt);
@@ -1596,10 +1881,10 @@ function renderSelect() {
       <canvas class="unit-cv" width="220" height="240" data-unit="${id}"></canvas>
       <div class="unit-role">${U.role} jednostka</div>
       <div class="unit-name">${U.name}</div>
-      ${bar('Życie', U.bars.hp)}${bar('Szybkość', U.bars.speed)}${bar('Siła ognia', U.bars.power)}${bar('Pancerz', U.bars.armor)}
+      <div class="ubars">${bar('Życie', U.bars.hp)}${bar('Szybkość', U.bars.speed)}${bar('Ogień', U.bars.power)}${bar('Pancerz', U.bars.armor)}</div>
       <div class="unit-line">🔫 <b>${U.weapon.name}</b></div>
-      <div class="unit-line"><kbd>K</kbd> <b>${U.skill.name}</b> – ${U.skill.desc}</div>
-      <div class="unit-line"><kbd>1</kbd> <b>${U.powers[0].name}</b> – ${U.powers[0].desc}</div>
+      <div class="unit-line"><kbd>K</kbd> ${U.skill.icon} <b>${U.skill.name}</b> – ${U.skill.desc}</div>
+      ${U.powers.map((pw, k) => `<div class="unit-line"><kbd>${k + 1}</kbd> ${pw.icon} <b>${pw.name}</b> – ${pw.desc}</div>`).join('')}
       <div class="unit-pass">⭐ ${U.desc}</div>
     </div>`;
   });

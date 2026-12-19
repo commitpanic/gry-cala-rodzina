@@ -16,7 +16,7 @@ const AMBIENT = Array.from({ length: 70 }, (_, i) => ({
 
 // wygląd jednostek: kolory munduru i pancerza, skala, wylot lufy
 const UNIT_LOOK = {
-  light:      { scale: 0.95, suit: '#1c1e23', armor: '#eef1f4', dark: '#121317', legW: 6,   muzzle: [26.5, -1.95], trigger: [11.5, 2.5], grip: null,      plates: true },
+  light:      { scale: 0.95, suit: '#1c1e23', armor: '#eef1f4', dark: '#121317', legW: 6,   muzzle: [22, -2],      trigger: [11.2, 2.2], grip: null,      plates: true },
   medium:     { scale: 1.0,  suit: '#1c1e23', armor: '#eef1f4', dark: '#121317', legW: 6.5, muzzle: [48, -0.8],   trigger: [8, 4],     grip: [29.5, 4], plates: true },
   heavy:      { scale: 1.1,  suit: '#1c1e23', armor: '#e2e6eb', dark: '#121317', legW: 8.5, muzzle: [52, 0],      trigger: [10, 5],    grip: [21, 8.5], plates: true },
   specialist: { scale: 1.0,  suit: '#1c1e23', armor: '#e9eef4', dark: '#121317', legW: 6.5, muzzle: [50, -0.7],   trigger: [9, 4],     grip: [25, 4],   plates: true },
@@ -685,25 +685,25 @@ function muzzleFlash(x, y, size, color) {
   fillCircle(x, y, size * 0.42);
 }
 
-// krótki, smukły pistolet blasterowy zwiadowcy
+// mały, smukły pistolet blasterowy zwiadowcy
 function drawPistol(o, paint) {
-  polyPart([[10, -0.6], [13.4, -0.6], [12.7, 8], [9.9, 8.3]], '#1f2227'); // wąska rękojeść
+  polyPart([[10, -0.8], [12.6, -0.8], [12.1, 6.3], [9.8, 6.6]], '#1f2227'); // wąska rękojeść
   ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-  ctx.lineWidth = 0.5;
-  for (let i = 0; i < 3; i++) seg(10.5, 2 + i * 2, 12.9 - i * 0.2, 2 + i * 2);
+  ctx.lineWidth = 0.4;
+  for (let i = 0; i < 3; i++) seg(10.4, 1.4 + i * 1.7, 12.2 - i * 0.15, 1.4 + i * 1.7);
   ctx.strokeStyle = DARKMETAL;
-  ctx.lineWidth = 0.9;
-  ctx.beginPath(); ctx.arc(15.2, 0.4, 1.9, 0, Math.PI); ctx.stroke();     // cienka osłona spustu
-  metalPart(8.5, -3.6, 12, 3.4, '#5b636e', 1.2);                          // krótki zamek
+  ctx.lineWidth = 0.8;
+  ctx.beginPath(); ctx.arc(14, -0.2, 1.5, 0, Math.PI); ctx.stroke();      // osłona spustu
+  metalPart(8.8, -3.4, 8.8, 2.8, '#5b636e', 1);                           // zamek
   ctx.fillStyle = paint;
-  ctx.fillRect(10, -1.3, 4, 0.7);
-  metalPart(20.2, -2.9, 4.6, 1.9, '#3a3f47', 0.6);                        // krótka lufa
-  metalPart(24.6, -3.2, 1.6, 2.5, '#1e2227', 0.4);                        // pierścień wylotu
-  metalPart(10.5, -5, 7.5, 1.4, POLYMER, 0.5);                            // szyna celownika
+  ctx.fillRect(10, -1.5, 3, 0.6);
+  metalPart(17.4, -2.8, 3.2, 1.6, '#3a3f47', 0.5);                        // lufa
+  metalPart(20.4, -3, 1.2, 2, '#1e2227', 0.3);                            // pierścień wylotu
+  metalPart(10.4, -4.5, 5.6, 1.1, POLYMER, 0.4);                          // szyna celownika
   ctx.fillStyle = '#1e2227';
-  ctx.fillRect(22.5, -4.1, 0.9, 1.3);                                     // muszka
+  ctx.fillRect(18.6, -3.7, 0.7, 1);                                       // muszka
   ctx.fillStyle = rgba(o.color, 0.95);
-  fillCircle(16.5, -1.9, 0.6);                                            // dioda zasilania
+  fillCircle(14.6, -2, 0.5);                                              // dioda zasilania
 }
 
 // karabin blasterowy żołnierza
@@ -908,24 +908,53 @@ function drawUnit(id, x, y, o) {
     ctx.fillStyle = paint;
     ctx.fillRect(-rx, -2.2, rx * 2, heavy ? 2.2 : 1.6);
   }
-  if (o.muzzle) muzzleFlash(L.muzzle[0] + 1, L.muzzle[1], heavy ? 5.5 : id === 'light' ? 3 : 4.6, wo.color);
+  if (o.muzzle) muzzleFlash(L.muzzle[0] + 1, L.muzzle[1], heavy ? 5.5 : id === 'light' ? 2.4 : 4.6, wo.color);
   ctx.restore();
   ctx.restore();
 }
 
-function drawDrone(x, y, alpha) {
+function drawDrone(x, y, alpha, armed, aim) {
   ctx.save();
   ctx.globalAlpha *= alpha;
+  if (armed) {
+    const g = ctx.createRadialGradient(x, y, 2, x, y, 22);
+    g.addColorStop(0, 'rgba(90,216,255,0.45)');
+    g.addColorStop(1, 'rgba(90,216,255,0)');
+    ctx.fillStyle = g;
+    fillCircle(x, y, 22);
+    // działko drona
+    ctx.save();
+    ctx.translate(x, y + 2);
+    ctx.rotate(aim);
+    metalPart(2, -1.6, 13, 3.2, '#3a4550', 1);
+    ctx.restore();
+  }
   ctx.fillStyle = 'rgba(200,220,240,0.35)';
   fillEllipse(x, y - 8, 13 * Math.abs(Math.sin(time * 40)) + 3, 1.6);
   ctx.strokeStyle = '#7a8591';
   ctx.lineWidth = 1.5;
   seg(x, y - 8, x, y - 4);
   ctx.fillStyle = '#c9d3dd';
-  fillEllipse(x, y, 9, 6);
-  ctx.fillStyle = '#5ad8ff';
-  fillCircle(x + 4 * player.dir, y, 2.2);
+  fillEllipse(x, y, armed ? 10 : 9, armed ? 7 : 6);
+  ctx.fillStyle = armed ? '#ff5a4a' : '#5ad8ff';
+  fillCircle(x + 4 * (armed ? Math.sign(Math.cos(aim)) || 1 : player.dir), y, 2.2);
   ctx.restore();
+}
+
+// żołnierz z posiłków (wygląda jak twój oddział, z plecakiem odrzutowym)
+function drawSoldierAlly(a) {
+  const alpha = Math.min(1, a.t / 0.6);
+  if (!a.landed || a.overGap) {
+    ctx.fillStyle = `rgba(255,170,60,${0.8 * alpha})`;
+    fillEllipse(a.x - a.dir * 12, a.y - 22 + Math.random() * 3, 3, 9 + Math.random() * 5);
+    ctx.fillStyle = `rgba(255,240,200,${0.9 * alpha})`;
+    fillEllipse(a.x - a.dir * 12, a.y - 26, 1.6, 4);
+  }
+  drawUnit('medium', a.x, a.y, {
+    dir: a.dir, aim: a.aim, anim: a.anim, onGround: a.landed && !a.overGap, moving: a.moving,
+    muzzle: a.muzzle > 0, recoil: a.recoil, paint: paintColor(), alpha,
+  });
+  drawBar(a.x - 16, a.y - 86, 32, 4, a.t / a.max, '#7dff8a', 'rgba(0,0,0,0.5)');
 }
 
 function drawPlayer() {
@@ -945,19 +974,29 @@ function drawPlayer() {
     ctx.fillStyle = g;
     fillCircle(p.x, p.y - 32, 54);
   }
-  if (p.invuln > 0 && p.dashT <= 0 && run.power.invincible <= 0 && Math.floor(time * 18) % 2 === 0) return;
+  // szał ognia – pomarańczowa poświata
+  if (p.overdriveT > 0) {
+    const g = ctx.createRadialGradient(p.x, p.y - 36, 10, p.x, p.y - 36, 60);
+    g.addColorStop(0, 'rgba(255,140,40,0)');
+    g.addColorStop(0.7, `rgba(255,140,40,${0.25 + 0.12 * Math.sin(time * 14)})`);
+    g.addColorStop(1, 'rgba(255,140,40,0)');
+    ctx.fillStyle = g;
+    fillCircle(p.x, p.y - 36, 60);
+  }
   const alpha = p.cloakT > 0 ? 0.22 + 0.08 * Math.sin(time * 12) : 1;
+  if (stats.unit === 'specialist') drawDrone(p.droneX, p.droneY, alpha, p.droneT > 0, p.droneAim);
+  if (p.invuln > 0 && p.dashT <= 0 && run.power.invincible <= 0 && Math.floor(time * 18) % 2 === 0) return;
   drawUnit(stats.unit, p.x, p.y, {
     dir: p.dir, aim: p.aim, anim: p.anim, onGround: p.onGround, ducking: p.ducking, moving: p.moving,
     muzzle: p.muzzle > 0, paint: paintColor(), spinPhase: p.spinPhase, alpha,
     recoil: p.recoil, spin: p.spin, charge: 1 - Math.max(0, p.shootCd) / stats.weaponCd,
   });
-  if (stats.unit === 'specialist') drawDrone(p.x - p.dir * 26, p.y - 94 + Math.sin(time * 3) * 4, alpha);
 }
 
-// sojusznicze wieżyczki technika
+// sojusznicy: wieżyczki technika i żołnierze z posiłków
 function drawAllies() {
   for (const a of allies) {
+    if (a.kind === 'soldier') { drawSoldierAlly(a); continue; }
     ctx.save();
     ctx.translate(a.x, a.y);
     ctx.strokeStyle = '#5b636e';
@@ -980,6 +1019,57 @@ function drawAllies() {
     drawBar(-14, -38, 28, 4, a.t / a.max, '#5ad8ff', 'rgba(0,0,0,0.5)');
     ctx.restore();
   }
+}
+
+// myśliwiec z nalotu zwiadowcy
+function drawAirstrike() {
+  const a = run.airstrike;
+  if (!a) return;
+  ctx.save();
+  ctx.translate(a.x, a.y);
+  const g = ctx.createLinearGradient(-160, 0, -24, 0);
+  g.addColorStop(0, 'rgba(255,255,255,0)');
+  g.addColorStop(1, 'rgba(255,255,255,0.55)');
+  ctx.fillStyle = g;
+  ctx.fillRect(-160, -2, 136, 4);
+  ctx.fillStyle = '#7fd4ff';
+  fillEllipse(-27, 0, 8 + Math.random() * 5, 3);
+  ctx.fillStyle = '#5b636e';
+  ctx.beginPath(); ctx.moveTo(-14, -2); ctx.lineTo(-30, -15); ctx.lineTo(-21, -15); ctx.lineTo(4, -2); ctx.closePath(); ctx.fill();
+  metalPart(-25, -5, 47, 10, '#c9d0d8', 5);
+  ctx.fillStyle = '#c9d0d8';
+  ctx.beginPath(); ctx.moveTo(21, -5); ctx.lineTo(38, 0); ctx.lineTo(21, 5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#22303e';
+  fillEllipse(8, -5, 8, 3.6);
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  fillEllipse(6, -6.5, 3, 1);
+  ctx.fillStyle = '#8a929c';
+  ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(-26, 15); ctx.lineTo(-15, 15); ctx.lineTo(7, 2); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = paintColor();
+  ctx.fillRect(-19, -1.5, 13, 3);
+  ctx.restore();
+}
+
+// promień działa orbitalnego technika
+function drawLaser() {
+  const L = run.laser;
+  if (!L) return;
+  const k = Math.min(1, L.t / 0.2) * Math.min(1, (L.dur - L.t) / 0.25);
+  const w = 24 + Math.sin(time * 40) * 3;
+  const g = ctx.createLinearGradient(L.x - w * 1.6, 0, L.x + w * 1.6, 0);
+  g.addColorStop(0, 'rgba(90,216,255,0)');
+  g.addColorStop(0.3, `rgba(90,216,255,${0.4 * k})`);
+  g.addColorStop(0.5, `rgba(255,255,255,${0.95 * k})`);
+  g.addColorStop(0.7, `rgba(90,216,255,${0.4 * k})`);
+  g.addColorStop(1, 'rgba(90,216,255,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(L.x - w * 1.6, 0, w * 3.2, GY);
+  const rg = ctx.createRadialGradient(L.x, GY, 0, L.x, GY, 80);
+  rg.addColorStop(0, `rgba(255,255,255,${0.9 * k})`);
+  rg.addColorStop(0.4, `rgba(90,216,255,${0.5 * k})`);
+  rg.addColorStop(1, 'rgba(90,216,255,0)');
+  ctx.fillStyle = rg;
+  fillEllipse(L.x, GY, 80, 24);
 }
 
 // bariery ciężkozbrojnego
@@ -1323,6 +1413,39 @@ function drawBullets() {
       fillCircle(b.x, b.y, 5.5);
       ctx.fillStyle = Math.sin(time * 25) > 0 ? '#ff3b30' : '#ffd23f';
       fillCircle(b.x + 1.5, b.y - 1.5, 2);
+    } else if (b.kind === 'bomb') {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(Math.atan2(b.vy, b.vx));
+      metalPart(-7, -3, 12, 6, '#4a5059', 3);
+      ctx.fillStyle = '#2b2f36';
+      ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-11, -4); ctx.lineTo(-11, 4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = paintColor();
+      ctx.fillRect(-2, -3, 1.5, 6);
+      ctx.restore();
+    } else if (b.kind === 'shell') {
+      const pulse = 0.5 + 0.5 * Math.sin(time * 16);
+      ctx.strokeStyle = `rgba(255,160,40,${0.5 + pulse * 0.5})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(b.tx, GY - 2, 28, 7, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(b.tx - 8, GY - 2); ctx.lineTo(b.tx + 8, GY - 2); ctx.stroke();
+      const g = ctx.createLinearGradient(0, b.y - 50, 0, b.y);
+      g.addColorStop(0, 'rgba(255,200,120,0)');
+      g.addColorStop(1, 'rgba(255,200,120,0.7)');
+      ctx.fillStyle = g;
+      ctx.fillRect(b.x - 2, b.y - 50, 4, 50);
+      metalPart(b.x - 3, b.y - 12, 6, 14, '#5b636e', 3);
+      ctx.fillStyle = '#ff7a3d';
+      fillCircle(b.x, b.y + 1, 2.5);
+    } else if (b.kind === 'pwave') {
+      const g = ctx.createLinearGradient(0, b.y - b.h * 1.6, 0, b.y);
+      g.addColorStop(0, 'rgba(160,215,255,0)');
+      g.addColorStop(1, 'rgba(200,235,255,0.95)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(b.x - 28, b.y); ctx.quadraticCurveTo(b.x, b.y - b.h * 2, b.x + 28, b.y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = rgba(paintColor(), 0.9);
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(b.x - 24, b.y); ctx.quadraticCurveTo(b.x, b.y - b.h * 1.8, b.x + 24, b.y); ctx.stroke();
     } else if (b.kind === 'wave') {
       const g = ctx.createLinearGradient(0, GY - b.h * 1.6, 0, GY);
       g.addColorStop(0, 'rgba(255,190,80,0)');
@@ -1380,16 +1503,53 @@ function drawTexts() {
 // ---------------------------------------------------------------------
 //  HUD – życie, umiejętności, dystans, kredyty
 // ---------------------------------------------------------------------
-function abilityRow(y, key, label, frac, color) {
-  const ready = frac >= 1;
-  ctx.textAlign = 'left';
-  ctx.font = `800 11px ${FONT}`;
-  outlined(`[${key}] ${label}`, 24, y + 6.5, ready ? '#ffffff' : '#8a97a8', 3);
-  drawBar(112, y + 1, 150, 11, frac, ready ? color : rgba(color, 0.45), 'rgba(20,30,50,0.85)');
-  if (ready) {
+// pasek umiejętności na dole ekranu: [K] + trzy moce [1] [2] [3]
+function drawAbilityBar() {
+  const p = player, U = stats.U;
+  const slots = [{ key: 'K', icon: U.skill.icon, short: U.skill.short, cd: p.skillCd, max: stats.skillCd, active: p.dashT > 0 }];
+  U.powers.forEach((pw, i) => slots.push({ key: String(i + 1), icon: pw.icon, short: pw.short, cd: p.powerCd[i], max: stats.powerCd[i], active: powerActive(pw.id) }));
+  const size = 48, gap = 12;
+  let x = (W - (slots.length * size + (slots.length - 1) * gap)) / 2;
+  const y = H - size - 20;
+  ctx.textBaseline = 'middle';
+  for (const s of slots) {
+    const ready = s.cd <= 0, cx = x + size / 2, cy = y + size / 2;
+    ctx.fillStyle = 'rgba(5,8,18,0.72)';
+    roundRect(x, y, size, size, 10); ctx.fill();
     ctx.textAlign = 'center';
+    ctx.font = `24px ${FONT}`;
+    ctx.fillStyle = '#ffffff';
+    ctx.globalAlpha = ready || s.active ? 1 : 0.55;
+    ctx.fillText(s.icon, cx, cy + 1);
+    ctx.globalAlpha = 1;
+    // odliczanie: ciemny "zegar" na ikonce
+    if (!ready) {
+      ctx.save();
+      roundRect(x, y, size, size, 10);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(0,0,0,0.6)';
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, size, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * clamp(s.cd / s.max, 0, 1));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.font = `800 16px ${FONT}`;
+      outlined(String(Math.ceil(s.cd)), cx, cy + 1, '#ffffff', 3.5);
+    }
+    // ramka: żółta = gotowe, niebieska pulsująca = działa teraz
+    ctx.lineWidth = s.active ? 3 : 2;
+    ctx.strokeStyle = s.active ? `rgba(127,212,255,${0.6 + 0.4 * Math.sin(time * 10)})` : ready ? '#ffe81f' : 'rgba(255,255,255,0.22)';
+    roundRect(x, y, size, size, 10); ctx.stroke();
+    // klawisz i nazwa
+    ctx.fillStyle = ready ? '#ffe81f' : '#3a4254';
+    roundRect(x - 5, y - 6, 17, 15, 4); ctx.fill();
+    ctx.font = `800 10px ${FONT}`;
+    ctx.fillStyle = ready ? '#1d1600' : '#ffffff';
+    ctx.fillText(s.key, x + 3.5, y + 1.5);
     ctx.font = `800 9px ${FONT}`;
-    outlined('GOTOWE', 187, y + 7, '#ffffff', 2.5);
+    outlined(s.short, cx, y + size + 9, ready ? '#ffffff' : '#9aa6b8', 2.5);
+    x += size + gap;
   }
 }
 
@@ -1411,7 +1571,7 @@ function drawHUD() {
 
   // --- lewy panel ---
   const hasShield = stats.maxShield > 0;
-  const ph = hasShield ? 98 : 86;
+  const ph = hasShield ? 62 : 50;
   ctx.fillStyle = 'rgba(5,8,18,0.55)';
   roundRect(12, 12, 262, ph, 12); ctx.fill();
   ctx.textAlign = 'left';
@@ -1421,13 +1581,8 @@ function drawHUD() {
   ctx.font = `700 12px ${FONT}`;
   ctx.textAlign = 'center';
   outlined(`${Math.ceil(p.hp)} / ${Math.round(stats.maxHp)}`, 143, 40.5, '#ffffff', 3);
-  let y = 54;
-  if (hasShield) {
-    drawBar(24, y, 238, 7, p.shield / stats.maxShield, '#5ec8ff', 'rgba(20,50,80,0.85)');
-    y += 12;
-  }
-  abilityRow(y, 'K', U.skill.short, 1 - Math.max(0, p.skillCd) / stats.skillCd, '#ffb347');
-  abilityRow(y + 18, '1', U.powers[0].short, 1 - Math.max(0, p.specialCd) / stats.specialCd, '#9fd8ff');
+  if (hasShield) drawBar(24, 54, 238, 7, p.shield / stats.maxShield, '#5ec8ff', 'rgba(20,50,80,0.85)');
+  if (!p.dead) drawAbilityBar();
 
   // --- aktywne bonusy ---
   let px = 30;
@@ -1558,7 +1713,9 @@ function render() {
   if (boss) drawBoss(boss);
   if (!player.dead) drawPlayer();
   drawBarriers();
+  drawLaser();
   drawBullets();
+  drawAirstrike();
   drawParticles();
   drawTexts();
   ctx.restore();

@@ -23,7 +23,7 @@ const Sound = {
       this.out = this.ctx.createGain();
       this.out.gain.value = 0.35;
       this.out.connect(this.ctx.destination);
-      const len = this.ctx.sampleRate * 2;
+      const len = this.ctx.sampleRate * 3;
       this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
@@ -69,7 +69,7 @@ const Sound = {
   play(name) {
     if (!this.ctx || save.muted) return;
     const now = performance.now();
-    const gap = { coin: 35, hit: 40, eshoot: 60, pistol: 40, minigun: 45, tshot: 60 }[name] || 25;
+    const gap = { coin: 35, hit: 40, eshoot: 60, pistol: 40, minigun: 45, tshot: 60, rifle: 60, whistle: 120 }[name] || 25;
     if (now - (this.last[name] || 0) < gap) return;
     this.last[name] = now;
     try {
@@ -91,6 +91,14 @@ const Sound = {
         case 'turret':  this.tone('square', 300, 600, 0.1, 0.08); this.tone('square', 600, 900, 0.1, 0.08, 0.1); break;
         case 'emp':     this.tone('sine', 1500, 60, 0.8, 0.25); this.noise(0.6, 0.3, 4000, 200, 'bandpass'); break;
         case 'block':   this.tone('triangle', 2000, 900, 0.08, 0.08); break;
+        // moce specjalne
+        case 'jet':       this.noise(1.3, 0.3, 300, 3000, 'bandpass'); this.tone('sawtooth', 160, 90, 1.2, 0.06); break;
+        case 'whistle':   this.tone('sine', 1800, 600, 0.45, 0.05); break;
+        case 'radio':     this.tone('square', 880, 880, 0.06, 0.06); this.tone('square', 1320, 1320, 0.08, 0.06, 0.1); this.noise(0.15, 0.08, 2000, 3000, 'bandpass', 0.2); break;
+        case 'slam':      this.tone('sine', 110, 30, 0.5, 0.4); this.noise(0.5, 0.45, 900, 60); break;
+        case 'overdrive': this.tone('sawtooth', 120, 600, 0.6, 0.1); this.tone('square', 240, 1200, 0.6, 0.05); break;
+        case 'drone':     this.tone('triangle', 600, 1400, 0.25, 0.1); this.tone('triangle', 900, 1800, 0.2, 0.08, 0.12); break;
+        case 'laser':     this.tone('sawtooth', 80, 60, 2.6, 0.12); this.tone('sine', 1600, 1200, 2.6, 0.06); this.noise(2.2, 0.15, 3000, 800, 'bandpass'); break;
         case 'hit':     this.noise(0.07, 0.22, 3500, 900); break;
         case 'boom':    this.noise(0.45, 0.45, 1400, 60); this.tone('sine', 130, 35, 0.35, 0.3); break;
         case 'bigboom': this.noise(1.2, 0.6, 1800, 40); this.tone('sine', 100, 25, 1.0, 0.45); break;
