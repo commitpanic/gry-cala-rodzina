@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kosmodrom</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Lot jest rysowany na tym płótnie (w warsztacie widać za nim wyrzutnię) -->
+  <canvas id="lot"></canvas>
+
+  <!-- WARSZTAT: tu budujesz rakietę -->
+  <div id="warsztat" class="ekran">
+    <header class="pasek">
+      <a class="przycisk maly" href="../index.html">🏠 Gry</a>
+      <h1>🚀 Kosmodrom</h1>
+      <div class="pasek-prawo">
+        <span class="monety" title="Monety">🪙 <b id="monety">0</b></span>
+        <button class="przycisk maly" id="przycisk-dzwiek" type="button">🔊</button>
+      </div>
+    </header>
+
+    <div class="uklad">
+      <section class="panel">
+        <h2>Części <small>– kliknij, żeby dokleić</small></h2>
+        <div id="lista-czesci" class="kafelki"></div>
+      </section>
+
+      <section class="panel budowa">
+        <h2>Twoja rakieta <small>– kliknij część, żeby ją zdjąć</small></h2>
+        <canvas id="podglad"></canvas>
+        <div class="rzad">
+          <button class="przycisk duzy" id="przycisk-cofnij" type="button" title="Cofnij">↩️</button>
+          <button class="przycisk duzy" id="przycisk-wyczysc" type="button" title="Od nowa">🗑️</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div id="sila" class="sila"></div>
+        <h2>Dokąd doleci?</h2>
+        <div id="drabinka" class="drabinka"></div>
+        <div id="uwagi"></div>
+        <button class="przycisk start" id="przycisk-start" type="button">🚀 START!</button>
+        <h2>Misje</h2>
+        <div id="lista-misji" class="misje"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- PRZYCISKI W LOCIE -->
+  <div id="sterowanie" class="ukryty">
+    <button type="button" class="start-lotu" data-akcja="start">🚀 START!</button>
+    <div id="wybor-celu" class="wybor-celu ukryty">
+      <button type="button" data-cel="ksiezyc"><span>🌙</span>Na Księżyc</button>
+      <button type="button" data-cel="dom"><span>🏠</span>Do domu</button>
+      <button type="button" data-cel="daleko"><span>🌌</span>Daleko w kosmos</button>
+    </div>
+    <div class="male">
+      <button type="button" data-akcja="autopilot" class="ukryty" title="Niech rakieta leci sama">🤖 Autopilot</button>
+      <button type="button" data-akcja="dzwiek" title="Dźwięk (M)">🔊</button>
+      <button type="button" data-akcja="pauza" title="Pauza (P albo Esc)">⏸️</button>
+    </div>
+  </div>
+
+  <!-- PAUZA -->
+  <div id="pauza" class="nakladka ukryty">
+    <div class="okno">
+      <h2>Pauza</h2>
+      <div class="kolumna">
+        <button class="przycisk zolty duzy" type="button" data-akcja="wznow">▶️ Lecę dalej</button>
+        <button class="przycisk duzy" type="button" data-akcja="jeszcze-raz">🔁 Jeszcze raz</button>
+        <button class="przycisk duzy" type="button" data-akcja="zakoncz">🔧 Do warsztatu</button>
+      </div>
+      <details class="dla-starszych">
+        <summary>Sterowanie dla starszych pilotów</summary>
+        <div class="klawisze">
+          <div>Rakieta leci sama. Możesz też sterować klawiszami – wtedy autopilot się wyłącza.</div>
+          <div><kbd>←</kbd><kbd>→</kbd> obracanie, <kbd>↑</kbd><kbd>↓</kbd> gaz, <kbd>Z</kbd> pełny, <kbd>X</kbd> zero</div>
+          <div><kbd>Spacja</kbd> odrzucenie stopnia, <kbd>R</kbd> / <kbd>F</kbd> przodem / tyłem do ruchu</div>
+          <div><kbd>T</kbd> szybszy czas, <kbd>Q</kbd> autopilot, <kbd>+</kbd><kbd>−</kbd> przybliżanie</div>
+          <div><kbd>M</kbd> dźwięk, <kbd>P</kbd> / <kbd>Esc</kbd> pauza</div>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- KONIEC LOTU -->
+  <div id="koniec" class="nakladka ukryty">
+    <div class="okno">
+      <div id="koniec-obrazek" class="koniec-obrazek">🎉</div>
+      <h2 id="koniec-tytul">Koniec lotu</h2>
+      <p id="koniec-opis"></p>
+      <div id="koniec-dane" class="koniec-dane"></div>
+      <div id="koniec-misje"></div>
+      <div class="rzad">
+        <button class="przycisk duzy" type="button" data-akcja="jeszcze-raz">🔁 Jeszcze raz</button>
+        <button class="przycisk zolty duzy" type="button" data-akcja="do-warsztatu">🔧 Warsztat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="czesci.js"></script>
+  <script src="fizyka.js"></script>
+  <script src="autopilot.js"></script>
+  <script src="rysowanie.js"></script>
+  <script src="dzwieki.js"></script>
+  <script src="gra.js"></script>
+</body>
+</html>

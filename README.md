@@ -20,6 +20,7 @@ Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przegląd
 | 🎯 Dart | `dart/` | Seweryn |
 | 🛶 Spływ pontonem | `ponton/` | Seweryn |
 | 🚀 Gwiezdny Oddział | `gwiezdny-oddzial/` | Franek |
+| 🛰️ Kosmodrom | `rakiety/` | Franek |
 
 ### Jak dodać nową grę
 
@@ -332,3 +333,16 @@ W grze „Na ratunek!” możesz sam narysować etap: otwórz `ratunek/poziomy.j
 W „Kuchni Helenki” możesz też zmienić, co pasuje do czego: w `kuchnia/przepisy.js` lista `SMAKI` mówi, co jest słodkie, a co słone, a `ZAKLADKI_SPIZARNI` – co stoi w spiżarni.
 
 W „Kuchni Helenki” możesz dopisać własny przepis: otwórz `kuchnia/przepisy.js`, skopiuj jeden przepis z listy `PRZEPISY` i zmień kroki (na górze pliku jest opis każdego rodzaju kroku).
+
+## 🛰️ Kosmodrom
+
+Budowanie rakiet i lot w kosmos – dla małych pilotów (od 5 lat). Pomysł: Franek.
+
+- W warsztacie klikasz części (zbiorniki, silniki, skrzydełka, rozdzielacze), a one doklejają się do rakiety.
+- Buźka mówi, czy rakieta się uniesie, a drabinka ☁️ ✨ 🛰️ 🌙 pokazuje, dokąd doleci.
+- **START** – rakieta leci sama (autopilot). Puste kawałki odpadają same, spadochron otwiera się sam.
+- Na orbicie wybierasz: 🌙 Księżyc, 🏠 do domu albo 🌌 daleko w kosmos.
+- Za misje i wysokość są monety 🪙, a za monety lepsze części.
+- Starsi piloci: strzałki sterują (autopilot się wyłącza), Spacja odrzuca stopień, Q włącza autopilota, T przyspiesza czas.
+
+Pliki: `czesci.js` (części i misje), `fizyka.js` (lot), `autopilot.js`, `rysowanie.js`, `dzwieki.js`, `gra.js`. Zapis: `localStorage` pod kluczem `kosmodrom-zapis`.

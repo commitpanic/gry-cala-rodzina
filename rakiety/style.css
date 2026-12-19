@@ -1,0 +1,580 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #05061a;
+  color: #e8e6ff;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+#lot {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;          /* na telefonie przesuwanie palcem nie przewija strony */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ukryty {
+  display: none !important;
+}
+
+/* ---------- WARSZTAT ---------- */
+.ekran {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(8, 12, 40, 0.92), rgba(20, 14, 60, 0.9));
+  overflow-y: auto;
+}
+
+.pasek {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-bottom: 2px solid rgba(180, 160, 255, 0.2);
+}
+
+.pasek h1 {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: 800;
+  background: linear-gradient(90deg, #ffe81f, #ff8c42, #4cc9f0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.pasek-prawo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.monety {
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffd23f;
+}
+
+.uklad {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(220px, 1fr) minmax(260px, 1.1fr);
+  gap: 14px;
+  padding: 14px;
+  min-height: 0;
+}
+
+.panel {
+  background: rgba(24, 21, 56, 0.9);
+  border: 2px solid rgba(180, 160, 255, 0.22);
+  border-radius: 16px;
+  padding: 12px 14px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.panel h2 {
+  margin: 4px 0 10px;
+  font-size: 18px;
+  color: #ffe81f;
+}
+
+.panel h2:not(:first-child) {
+  margin-top: 18px;
+}
+
+.kafelki {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+
+.kafelek {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 10px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 3px solid transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.kafelek:hover {
+  border-color: rgba(255, 232, 31, 0.7);
+  transform: scale(1.04);
+}
+
+.kafelek:active {
+  transform: scale(0.96);
+}
+
+.kafelek canvas {
+  width: 72px;
+  height: 78px;
+}
+
+.kafelek b {
+  font-size: 15px;
+}
+
+.kafelek.zablokowany canvas {
+  opacity: 0.45;
+  filter: grayscale(0.7);
+}
+
+.kafelek.mozna-kupic {
+  border-color: #ffd23f;
+  animation: mrugaj 1.4s ease-in-out infinite;
+}
+
+.kafelek .cena {
+  margin-top: 2px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  font-weight: 800;
+  font-size: 14px;
+  color: #ffd23f;
+}
+
+@keyframes mrugaj {
+  50% { box-shadow: 0 0 16px rgba(255, 210, 63, 0.6); }
+}
+
+.budowa {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+#podglad {
+  flex: 1;
+  width: 100%;
+  min-height: 260px;
+  cursor: pointer;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 100%, rgba(76, 201, 240, 0.15), transparent 70%);
+}
+
+.podpowiedz {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #b9b2ee;
+  text-align: center;
+}
+
+.rzad {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.kolumna {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.przycisk {
+  font: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  padding: 9px 18px;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.1s, background 0.15s;
+}
+
+.przycisk:hover {
+  transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.przycisk.maly {
+  font-size: 14px;
+  padding: 6px 12px;
+}
+
+.przycisk.zolty,
+.przycisk.start {
+  background: linear-gradient(#ffe81f, #e0b400);
+  color: #1d1600;
+  border-color: #fff4a8;
+}
+
+.przycisk.start {
+  width: 100%;
+  margin: 12px 0 4px;
+  font-size: 22px;
+  padding: 14px;
+  box-shadow: 0 0 22px rgba(255, 232, 31, 0.35);
+}
+
+.przycisk.start:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* czy rakieta poleci */
+.sila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(61, 220, 151, 0.15);
+  border: 2px solid rgba(61, 220, 151, 0.5);
+  font-size: 18px;
+}
+
+.sila.zla {
+  background: rgba(255, 90, 95, 0.15);
+  border-color: rgba(255, 90, 95, 0.55);
+}
+
+.sila .buzia {
+  font-size: 40px;
+  line-height: 1;
+}
+
+/* dokąd doleci */
+.drabinka {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.szczebel {
+  display: grid;
+  grid-template-columns: 40px 78px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  opacity: 0.65;
+}
+
+.szczebel.doleci {
+  opacity: 1;
+  background: rgba(61, 220, 151, 0.15);
+}
+
+.szczebel .ikona {
+  font-size: 30px;
+  text-align: center;
+}
+
+.szczebel .nazwa {
+  font-weight: 700;
+}
+
+.szczebel .znak {
+  font-size: 20px;
+}
+
+.szczebel .pasek {
+  height: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.szczebel .pasek i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #4cc9f0, #3ddc97);
+}
+
+.uwaga {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  font-size: 15px;
+  background: rgba(76, 201, 240, 0.12);
+  border: 1px solid rgba(76, 201, 240, 0.45);
+}
+
+/* misje */
+.misje {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.misja {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+  font-size: 13px;
+}
+
+.misja .ikona {
+  font-size: 28px;
+}
+
+.misja.zrobiona {
+  background: rgba(61, 220, 151, 0.16);
+}
+
+.misja.nastepna {
+  outline: 3px solid rgba(255, 232, 31, 0.7);
+}
+
+.misja .nagroda {
+  font-weight: 800;
+  color: #ffd23f;
+}
+
+/* ---------- PRZYCISKI W LOCIE ---------- */
+#sterowanie {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+#sterowanie button {
+  pointer-events: auto;
+  font: inherit;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: 18px;
+  border: 3px solid rgba(255, 255, 255, 0.35);
+  background: rgba(10, 12, 35, 0.65);
+}
+
+#sterowanie .start-lotu {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  padding: 18px 44px;
+  font-size: clamp(28px, 6vw, 44px);
+  background: linear-gradient(#ffe81f, #e0b400);
+  color: #1d1600;
+  border-color: #fff4a8;
+  box-shadow: 0 0 40px rgba(255, 232, 31, 0.5);
+  animation: puls 1.1s ease-in-out infinite;
+}
+
+@keyframes puls {
+  50% { transform: translateX(-50%) scale(1.07); }
+}
+
+.wybor-celu {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+}
+
+.wybor-celu button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: clamp(104px, 22vw, 160px);
+  padding: 12px 6px;
+  font-size: clamp(14px, 2.6vw, 18px);
+  background: rgba(40, 30, 100, 0.85) !important;
+  border-color: #ffe81f !important;
+}
+
+.wybor-celu button span {
+  font-size: clamp(44px, 9vw, 64px);
+  line-height: 1.1;
+}
+
+.wybor-celu button:hover {
+  transform: scale(1.06);
+}
+
+.wybor-celu button.brak-paliwa {
+  opacity: 0.45;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.wybor-celu button.brak-paliwa::after {
+  content: '⛽ za mało';
+  font-size: 13px;
+  color: #ffd23f;
+}
+
+#sterowanie .male {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+#sterowanie .male button {
+  min-width: 56px;
+  height: 56px;
+  padding: 0 12px;
+  font-size: 24px;
+}
+
+#sterowanie .male [data-akcja="autopilot"] {
+  font-size: 18px;
+  border-color: #3ddc97;
+}
+
+.koniec-obrazek {
+  font-size: 80px;
+  line-height: 1.1;
+}
+
+.dla-starszych {
+  margin-top: 18px;
+  color: #b9b2ee;
+  font-size: 14px;
+}
+
+.dla-starszych summary {
+  cursor: pointer;
+}
+
+.przycisk.duzy {
+  font-size: 22px;
+  padding: 12px 22px;
+}
+
+/* ---------- PAUZA I KONIEC ---------- */
+.nakladka {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 4, 15, 0.6);
+  padding: 16px;
+}
+
+.okno {
+  width: min(560px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: rgba(24, 21, 56, 0.97);
+  border: 2px solid rgba(180, 160, 255, 0.3);
+  text-align: center;
+}
+
+.okno h2 {
+  margin: 0 0 10px;
+  font-size: 30px;
+  color: #ffe81f;
+}
+
+.okno h3 {
+  margin: 20px 0 8px;
+  color: #b9b2ee;
+}
+
+.klawisze {
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 1px 6px;
+  margin-right: 3px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.1);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.koniec-dane {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.koniec-dane div {
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.koniec-dane span {
+  display: block;
+  font-size: 13px;
+  color: #b9b2ee;
+}
+
+.koniec-dane b {
+  font-size: 20px;
+}
+
+.misja-zdobyta {
+  margin: 6px 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(61, 220, 151, 0.18);
+  font-weight: 700;
+}
+
+#koniec .rzad {
+  margin-top: 16px;
+}
+
+/* ---------- TELEFON ---------- */
+@media (max-width: 860px) {
+  .uklad {
+    grid-template-columns: 1fr;
+  }
+
+  #podglad {
+    min-height: 320px;
+  }
+
+  .wybor-celu {
+    gap: 8px;
+  }
+}
