@@ -2,7 +2,7 @@
 
 Gry przeglądarkowe, które wymyślają Seweryn, Franek, Hela i Kuba. Kod powstaje razem z Claude (AI).
 
-Zagraj online: **https://commitpanic.github.io/gry-cala-rodzina/**
+Zagraj online: **https://gry.kubabuba.pl/**
 
 Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przeglądarce i wybrać grę. Na stronie głównej przyciski u góry pokazują gry jednej osoby.
 

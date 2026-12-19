@@ -1,6 +1,6 @@
 # Gry całej rodziny
 
-Rodzinna kolekcja gier przeglądarkowych (czysty HTML/CSS/JS, bez budowania). Publikowana na GitHub Pages z gałęzi `main`: https://commitpanic.github.io/gry-cala-rodzina/
+Rodzinna kolekcja gier przeglądarkowych (czysty HTML/CSS/JS, bez budowania). Publikowana na GitHub Pages z gałęzi `main`: https://gry.kubabuba.pl/
 
 ## Autorzy gier – zawsze zaznaczaj, kto zrobił grę
 
@@ -16,4 +16,5 @@ Gry przeniesione z repo `commitpanic/seweryn` (9 pierwszych) zrobił Seweryn. �
 
 - Każda gra w osobnym folderze, wszystko po polsku (także nazwy w kodzie i komentarze), prosto, żeby dzieci mogły czytać kod.
 - Klucze rekordów w `localStorage` nie mogą się zmieniać, bo gracze straciliby rekordy.
+- Adres strony jest w pliku `CNAME` (nie usuwać). Same gry Seweryna są też w osobnym repo `commitpanic/seweryn` na https://seweryn.kubabuba.pl/ – to kopie, więc poprawki w jego grach wgrywaj do obu.
 - Podgląd lokalny: `python -m http.server 8131` w tym folderze.
