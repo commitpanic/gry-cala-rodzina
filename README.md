@@ -22,6 +22,7 @@ Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przegląd
 | 🚀 Gwiezdny Oddział | `gwiezdny-oddzial/` | Franek |
 | 🛰️ Kosmodrom | `rakiety/` | Franek |
 | 🏗️ Wieżowiec | `wiezowiec/` | Kuba |
+| 🔧 Serwis Helenki | `serwis/` | Hela |
 
 ### Jak dodać nową grę
 
@@ -330,6 +331,10 @@ ponton/piksele.js      ← ponton, kulki i drzewa narysowane literkami
 wiezowiec/gra.js       ← Wieżowiec (ustawienia i zasady)
 wiezowiec/etapy.js     ← budynki: ile pięter, jak szybko buja się dźwig, kolory
 wiezowiec/rysowanie.js ← piętra, dachy, mieszkańcy i miasto
+serwis/gra.js          ← Serwis Helenki (ustawienia i zasady)
+serwis/auta.js         ← auta, kierowcy, usterki, narzędzia i co mówi gra
+serwis/rysowanie.js    ← auta, narzędzia i garaż
+serwis/dzwieki.js      ← dźwięki i mowa
 ```
 
 W grze „Na ratunek!” możesz sam narysować etap: otwórz `ratunek/poziomy.js`, zmień literki na mapie (na górze pliku jest legenda: `#` ziemia, `o` moneta, `g` glutek…) i odśwież stronę.
@@ -386,3 +391,36 @@ Stawiasz budynki w swoim mieście. Na linie dźwigu buja się piętro. Puść je
 - Budynki stoją w mieście dokładnie tak krzywo, jak je ułożysz.
 
 Własny budynek dopiszesz w `wiezowiec/etapy.js` (na górze pliku jest opis wszystkich pól). Zapis: `localStorage` pod kluczem `wiezowiec-zapis`.
+
+## 🔧 Serwis Helenki
+
+Pierwsza gra Heli. Przed serwisem czekają trzy zepsute auta. Stuknij w jedno, a wjedzie na podnośnik. Nie ma pośpiechu i nie da się przegrać. Helenka mówi, co trzeba zrobić, a jak długo nic się nie dzieje, rączka pokazuje, gdzie przeciągnąć narzędzie. Pomysł: Hela.
+
+Nad zepsutym miejscem jest kółko z obrazkiem narzędzia. Weź takie samo z różowej szafki. Usterki można naprawiać w dowolnej kolejności:
+
+| Co się zepsuło | Co robisz |
+|---|---|
+| przebite koło | odkręcasz śruby kluczem, zdejmujesz stare koło, zakładasz nowe i przykręcasz |
+| wgniecenie | stukasz młotkiem, aż blacha będzie równa |
+| stary akumulator | otwierasz maskę, wyjmujesz stary akumulator i wkładasz nowy |
+| brak oleju | otwierasz maskę i lejesz olej |
+| lampa | wkładasz nową żarówkę |
+| pęknięta szyba | wstawiasz nową szybę |
+| brak paliwa | tankujesz do pełna |
+| błoto | szorujesz gąbką i spłukujesz wodą |
+| zardzewiały lakier | wybierasz kolor i malujesz całe auto |
+
+- Na koniec przyklejasz naklejki. Naklejkę można przesunąć albo zdjąć z auta.
+- Serwis pamięta kolor i naklejki każdego auta, więc kiedy wróci, będzie wyglądać tak, jak je ozdobisz.
+- Przyjeżdżają: Biedronka, taksówka, auto z lodami, karetka, straż pożarna i wyścigówka.
+
+| Sterowanie | Co robi |
+|---|---|
+| palec / myszka | bierze narzędzie i pracuje nim |
+| `1` – `3` | na placu: wybór auta |
+| `1` – `7` | w garażu: narzędzie, kolor albo naklejka z szafki |
+| `Spacja` | przy naklejkach: Gotowe! |
+| `Esc` / `Q` | powrót na plac / do menu gier |
+| `M` | wycisz dźwięk i mowę |
+
+Auta, kolory i naklejki zmienisz w `serwis/auta.js`. Zapis: `localStorage` pod kluczem `serwis-helenki-zapis`.

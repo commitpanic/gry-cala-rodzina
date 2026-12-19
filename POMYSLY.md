@@ -5,7 +5,7 @@ Gry, które dopiero chcemy zrobić. Kiedy gra jest gotowa, zmień `[ ]` na `[x]`
 ## Hela
 
 - [ ] 🧩 Puzzle: bohaterowie bajek
-- [ ] 🔧 Serwis samochodowy: naprawianie aut
+- [x] 🔧 Serwis samochodowy: naprawianie aut (`serwis/`)
 - [ ] 🔮 Robienie bombek choinkowych
 - [ ] 🎄 Ubieranie choinki
 - [ ] 🛷 Jazda na sankach i omijanie mebli
