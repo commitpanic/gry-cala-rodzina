@@ -397,7 +397,7 @@ function prowadz(lot, ap) {
       const zapasHamowania = 0.55 * Math.max(0.2, aMax - g);
       const dobraPredkosc = Math.max(1.5, Math.sqrt(2 * zapasHamowania * Math.max(0, nad - 4)));
       lot.gaz = aMax > 0 ? Math.min(1, Math.max(0, (g + (v - dobraPredkosc) * 1.5) / aMax)) : 0;
-      ap.przyspieszenie = lot.gaz > 0 ? 1 : nad > 25000 ? 3 : nad > 1500 ? 2 : 1;
+      ap.przyspieszenie = lot.gaz > 0 ? 1 : Math.max(przyspieszenieSpadochronu(lot), nad > 25000 ? 3 : nad > 1500 ? 2 : 1);
       break;
     }
 
@@ -421,7 +421,7 @@ function prowadz(lot, ap) {
       lot.celKat = null;
       if (c.atmosfera && vr < 0 && lot.wys < c.atmosfera * 1.2) zostawKapsule(lot, ap);
       if (lot.wys > c.atmosfera) ap.przyspieszenie = naj;
-      else if (lot.spadochron === 'otwarty') ap.przyspieszenie = lot.wys > 300 ? 3 : 1;
+      else if (lot.spadochron === 'otwarty') ap.przyspieszenie = przyspieszenieSpadochronu(lot);
       else ap.przyspieszenie = 2;
       break;
 

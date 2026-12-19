@@ -314,11 +314,12 @@ function najwiekszePrzyspieszenie(lot) {
   if (lot.stan !== 'lot' || !lot.startowal) return 0;
   const lista = bliskiePowierzchnie(lot);
   const najnizej = Math.min(...lista.map((p) => p.wys));
-  if (najnizej < 150) return 0;
+  const naSpadochronie = przyspieszenieSpadochronu(lot);
+  if (naSpadochronie > 0) return naSpadochronie;
+  if (najnizej < 100) return 0;
   const wPowietrzu = gestoscPowietrza(lot.wys, lot.cialo) > 0;
-  if (lot.ciagTeraz > 0) return najnizej > 20000 && !wPowietrzu ? 2 : najnizej > 1000 ? 1 : 0;
+  if (lot.ciagTeraz > 0) return najnizej > 20000 && !wPowietrzu ? 2 : 1;
   if (wPowietrzu) {
-    if (lot.spadochron === 'otwarty') return 3;
     return lot.wys > 3000 ? 2 : 0;
   }
   if (najnizej < 3000) return 0;
@@ -337,6 +338,18 @@ function najwiekszePrzyspieszenie(lot) {
     poziom = Math.min(poziom, l);
   }
   return poziom;
+}
+
+// Na spadochronie spada się powoli, więc czas sam przyspiesza – całe opadanie trwa kilka sekund.
+// Dopiero tuż nad ziemią zwalnia, żeby było widać lądowanie.
+function przyspieszenieSpadochronu(lot) {
+  if (lot.stan !== 'lot' || lot.spadochron !== 'otwarty' || lot.ciagTeraz > 0) return 0;
+  if (gestoscPowietrza(lot.wys, lot.cialo) <= 0) return 0;
+  if (lot.otwarcie < 1) return 1;        // widać, jak spadochron się otwiera
+  if (lot.wys > 1500) return 4;
+  if (lot.wys > 300) return 3;
+  if (lot.wys > 40) return 2;
+  return lot.wys > 6 ? 1 : 0;
 }
 
 function moznaPrzyspieszyc(lot) {

@@ -477,7 +477,7 @@ function przelaczCzas() {
   const teraz = PRZYSPIESZENIA_CZASU.indexOf(lot.przyspieszenieTeraz || 1);
   przyspieszenieGracza = teraz >= najwiecej ? 0 : teraz + 1;
   Dzwiek.klik();
-  const autopilotChce = ap.etap === 'reczny' ? 0 : ap.przyspieszenie;
+  const autopilotChce = ap.etap === 'reczny' ? przyspieszenieSpadochronu(lot) : ap.przyspieszenie;
   const ile = PRZYSPIESZENIA_CZASU[Math.min(najwiecej, Math.max(przyspieszenieGracza, autopilotChce))];
   napis(ile === 1 ? '▶️ Normalnie' : `⏩ ${liczba(ile)} razy szybciej!`, 1.5, '#4cc9f0');
 }
@@ -630,7 +630,7 @@ function aktualizujLot(dt) {
   const prawo = klawisze.has('ArrowRight') || klawisze.has('KeyD');
 
   // ile przyspieszyć czas: autopilot sam przyspiesza, a przycisk ⏩ może dodać jeszcze więcej
-  const chce = Math.max(przyspieszenieGracza || 0, reczny ? 0 : ap.przyspieszenie);
+  const chce = Math.max(przyspieszenieGracza || 0, reczny ? przyspieszenieSpadochronu(lot) : ap.przyspieszenie);
   const poziom = Math.min(chce, najwiekszePrzyspieszenie(lot));
   if (reczny && przyspieszenieGracza > poziom) przyspieszenieGracza = poziom;
   const mnoznik = PRZYSPIESZENIA_CZASU[poziom];
