@@ -4,21 +4,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gry całej rodziny</title>
-  <link rel="stylesheet" href="start.css">
+  <meta name="description" content="Gry, które wymyślili Seweryn, Franek, Hela i Kuba. Wybierz grę i graj w przeglądarce!">
+  <meta name="theme-color" content="#d3eced">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d1273a'/%3E%3Cpath d='M11 7 L25 16 L11 25 Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Mali:wght@500;700&display=swap">
+  <link rel="stylesheet" href="start.css?v=2">
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Gry całej rodziny</h1>
-      <p>Gry, które wymyślili Seweryn, Franek, Hela i Kuba. Wybierz grę i graj!</p>
-    </header>
+  <!-- Strona wygląda jak lodówka: na górze zamrażarka z tytułem, niżej rysunki na magnesach -->
+  <header class="zamrazarka">
+    <h1>Gry całej rodziny</h1>
+    <p>Gry, które wymyślili Seweryn, Franek, Hela i Kuba. Wybierz grę i graj!</p>
+  </header>
 
+  <main>
     <!-- Filtr: kto zrobił grę. Przyciski i liczby gier dopisuje skrypt na dole. -->
     <nav class="autorzy" aria-label="Kto zrobił grę"></nav>
 
     <div class="gry">
       <!-- GRA 1: pianino -->
-      <a class="gra" data-autor="Seweryn" href="pianino/index.html" style="--kolor: #ffd23f">
+      <a class="gra" data-autor="Seweryn" href="pianino/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <rect width="140" height="100" fill="#1d1245" />
           <rect x="24" y="6" width="12" height="18" rx="3" fill="#ffd23f" />
@@ -47,12 +54,12 @@
         <p>Naciskaj klawisze pianina, kiedy spadający kwadracik jest na linii. Graj na punkty albo swobodnie wybraną melodię!</p>
         <div class="dol">
           <span class="rekord" data-klucz="spadajace-nuty-rekord"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
 
       <!-- GRA 2: wyścigi -->
-      <a class="gra" data-autor="Seweryn" href="wyscigi/index.html" style="--kolor: #ff5a5f">
+      <a class="gra" data-autor="Seweryn" href="wyscigi/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <rect width="140" height="100" fill="#2f8f46" />
           <circle cx="12" cy="20" r="8" fill="#1f6b35" />
@@ -81,12 +88,12 @@
         <p>Pędź po drodze i omijaj inne auta. Każde wyprzedzone auto to punkt!</p>
         <div class="dol">
           <span class="rekord" data-klucz="wyscigi-rekord"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
 
       <!-- GRA 3: koszykówka -->
-      <a class="gra" data-autor="Seweryn" href="koszykowka/index.html" style="--kolor: #ff9f1c">
+      <a class="gra" data-autor="Seweryn" href="koszykowka/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <rect width="140" height="100" fill="#1d1245" />
           <!-- kibice na trybunach -->
@@ -143,12 +150,12 @@
             <span class="rekord" data-klucz="koszykowka-rekord" data-nazwa="Na czas"></span>
             <span class="rekord" data-klucz="koszykowka-rekord-bez-czasu" data-nazwa="Bez czasu"></span>
           </span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
 
       <!-- GRA 4: żabi skok -->
-      <a class="gra" data-autor="Seweryn" href="zaba/index.html" style="--kolor: #3ddc97">
+      <a class="gra" data-autor="Seweryn" href="zaba/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <!-- staw na górze -->
           <rect width="140" height="22" fill="#2a8fd0" />
@@ -206,12 +213,12 @@
         <p>Pomóż żabce przeskoczyć przez ulice do stawu. Uważaj na auta i łap muchy!</p>
         <div class="dol">
           <span class="rekord" data-klucz="zabi-skok-rekord"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
 
       <!-- GRA 5: na ratunek! -->
-      <a class="gra" data-autor="Seweryn" href="ratunek/index.html" style="--kolor: #c77dff">
+      <a class="gra" data-autor="Seweryn" href="ratunek/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true" shape-rendering="crispEdges">
           <rect width="140" height="100" fill="#4fa8f0" />
           <rect y="36" width="140" height="40" fill="#7cc2f4" />
@@ -299,11 +306,11 @@
         <p>Biegaj i skacz przez 6 krain, pokonaj czarodzieja Gburka i uwolnij przyjaciół z klatek. Znajdź plecak rakietowy!</p>
         <div class="dol">
           <span class="rekord" data-klucz="na-ratunek-rekord"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
       <!-- GRA 6: kuchnia helenki -->
-      <a class="gra" data-autor="Seweryn" href="kuchnia/index.html" style="--kolor: #ff7eb6">
+      <a class="gra" data-autor="Seweryn" href="kuchnia/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <rect width="140" height="100" fill="#fff4dc" />
           <g stroke="#f1dfba" stroke-width="1">
@@ -344,11 +351,11 @@
         <p>Kroisz, mieszasz, gotujesz, a potem częstujesz pandę, jeżyka, małpkę, kotka i pieska. Bez pośpiechu!</p>
         <div class="dol">
           <span class="rekord" data-klucz="kuchnia-helenki-rekord" data-tekst="🍲 Ugotowane potrawy: {n}" data-pusty="Jeszcze nic nie ugotowane"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
       <!-- GRA 7: dentystka helenka -->
-      <a class="gra" data-autor="Seweryn" href="dentystka/index.html" style="--kolor: #4cc9f0">
+      <a class="gra" data-autor="Seweryn" href="dentystka/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <rect width="140" height="100" fill="#e3f6f3" />
           <g fill="#ffffff" opacity="0.5">
@@ -392,11 +399,11 @@
         <p>Myjesz i leczysz ząbki pandzie, kotkowi, króliczkowi i innym zwierzątkom. Narzędzia bierzesz po kolei!</p>
         <div class="dol">
           <span class="rekord" data-klucz="dentystka-helenka-rekord" data-tekst="🦷 Wyleczeni pacjenci: {n}" data-pusty="Jeszcze nikt nie wyleczony"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
       <!-- GRA 8: dart -->
-      <a class="gra" data-autor="Seweryn" href="dart/index.html" style="--kolor: #a3e635">
+      <a class="gra" data-autor="Seweryn" href="dart/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <defs>
             <radialGradient id="dart-swiatlo" cx="0.5" cy="0.45" r="0.6">
@@ -456,11 +463,11 @@
             <span class="rekord" data-klucz="dart-rekord-301" data-tekst="🎯 301 – najmniej lotek: {n}"></span>
             <span class="rekord" data-klucz="dart-rekord-dookola" data-tekst="🎯 Dookoła tarczy – najmniej lotek: {n}"></span>
           </span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
       <!-- GRA 9: spływ pontonem -->
-      <a class="gra" data-autor="Seweryn" href="ponton/index.html" style="--kolor: #2ec4b6">
+      <a class="gra" data-autor="Seweryn" href="ponton/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true" shape-rendering="crispEdges">
           <!-- trawa i rzeka -->
           <rect width="140" height="100" fill="#4fbf55" />
@@ -514,11 +521,11 @@
         <p>Płyń rzeką przez las, kanion, dżunglę i krainę lodu. Łap kulki, rób kombo i omijaj kamienie i wiry!</p>
         <div class="dol">
           <span class="rekord" data-klucz="splyw-pontonem-rekord"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
       <!-- GRA 10: gwiezdny oddział (Franek) -->
-      <a class="gra" data-autor="Franek" href="gwiezdny-oddzial/index.html" style="--kolor: #ffe81f">
+      <a class="gra" data-autor="Franek" href="gwiezdny-oddzial/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <!-- niebo pustynnej planety -->
           <rect width="140" height="100" fill="#e9884a" />
@@ -554,11 +561,11 @@
         <p>Wybierz jednostkę, walcz z droidami i bossami na 5 planetach, a za kredyty ulepszaj swój oddział w zbrojowni!</p>
         <div class="dol">
           <span class="rekord" data-klucz="sciezka-mocy-zapis-v1" data-pole="best" data-tekst="🏆 Rekord: {n} m"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
       <!-- GRA 11: kosmodrom (Franek) -->
-      <a class="gra" data-autor="Franek" href="rakiety/index.html" style="--kolor: #4cc9f0">
+      <a class="gra" data-autor="Franek" href="rakiety/index.html">
         <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
           <!-- kosmos z gwiazdami -->
           <rect width="140" height="100" fill="#0b0f33" />
@@ -585,14 +592,16 @@
           <path d="M80 62 L90 78 H80 Z" fill="#ff5a5f" />
         </svg>
         <h2>Kosmodrom</h2>
-        <p>Zbuduj rakietę z kolorowych części i poleć w kosmos! Rakieta leci sama, a Ty wybierasz: Księżyc, dom czy daleko w gwiazdy.</p>
+        <p>Zbuduj rakietę z kolorowych części i poleć w kosmos! Rakieta leci sama, a Ty wybierasz: Księżyc, planety czy powrót do domu.</p>
         <div class="dol">
           <span class="rekord" data-klucz="kosmodrom-zapis" data-pole="ukonczone" data-tekst="🏅 Misje: {n} z 15"></span>
-          <span class="graj">Graj ▶</span>
+          <span class="graj">Graj</span>
         </div>
       </a>
+
+      <!-- zawsze na końcu: pusta kartka na następną grę (napis ustawia skrypt) -->
+      <div class="pusta-kartka"></div>
     </div>
-    <p class="pusto" hidden></p>
 
     <footer>Możesz też nacisnąć klawisz od <kbd>1</kbd> do <kbd>9</kbd>, żeby włączyć jedną z pierwszych dziewięciu gier.</footer>
   </main>
@@ -624,22 +633,47 @@
     // Kto zrobił grę: każda karta ma data-autor="Seweryn" (kilka osób: "Seweryn, Hela").
     // Nowa osoba? Dopisz ją tutaj, wybierz jej kolor i dodaj data-autor do jej gier.
     const AUTORZY = {
-      Seweryn: { kolor: '#ffd23f', zrobil: 'zrobił' },
-      Franek: { kolor: '#4cc9f0', zrobil: 'zrobił' },
-      Hela: { kolor: '#ff7eb6', zrobil: 'zrobiła' },
-      Kuba: { kolor: '#3ddc97', zrobil: 'zrobił' },
+      Seweryn: { kolor: '#ffc933', zrobil: 'zrobił' },
+      Franek: { kolor: '#5cc0f5', zrobil: 'zrobił' },
+      Hela: { kolor: '#ff8fbf', zrobil: 'zrobiła' },
+      Kuba: { kolor: '#5dd694', zrobil: 'zrobił' },
     };
     const wszystkieGry = [...document.querySelectorAll('.gra')];
     const autorzyGry = (gra) => (gra.dataset.autor || '').split(',').map((a) => a.trim()).filter(Boolean);
 
-    // plakietka „zrobił: …” nad tytułem gry
+    // tytuł z literek-magnesów – każda w kolorze kogoś z rodziny i trochę krzywo
+    const tytul = document.querySelector('h1');
+    const kolory = Object.values(AUTORZY).map((a) => a.kolor);
+    const boki = ['#c48d00', '#1f7fb5', '#c94a82', '#249a5a'];
+    const obroty = [-6, 4, -3, 7, -5, 3, -7, 5];
+    let nrLiterki = 0;
+    const slowa = tytul.textContent.split(' ').map((slowo) => {
+      const s = document.createElement('span');
+      s.className = 'slowo';
+      for (const znak of slowo.toUpperCase()) {
+        const l = document.createElement('span');
+        l.className = 'literka';
+        l.textContent = znak;
+        l.style.setProperty('--kolor-literki', kolory[nrLiterki % kolory.length]);
+        l.style.setProperty('--bok-literki', boki[nrLiterki % boki.length]);
+        l.style.setProperty('--obrot', `${obroty[nrLiterki % obroty.length]}deg`);
+        l.style.setProperty('--w-dol', `${((nrLiterki * 3) % 5) - 2}px`);
+        s.append(l);
+        nrLiterki++;
+      }
+      return s;
+    });
+    tytul.setAttribute('aria-label', tytul.textContent);
+    tytul.replaceChildren(...slowa);
+
+    // magnes „zrobił: …”, który trzyma kartkę z grą
     for (const gra of wszystkieGry) {
       const plakietki = document.createElement('div');
       plakietki.className = 'plakietki';
       for (const autor of autorzyGry(gra)) {
         const el = document.createElement('span');
         el.className = 'plakietka';
-        const dane = AUTORZY[autor] || { kolor: '#a9a3d9', zrobil: 'zrobił(a)' };
+        const dane = AUTORZY[autor] || { kolor: '#ffffff', zrobil: 'zrobił(a)' };
         el.style.setProperty('--kolor-autora', dane.kolor);
         el.textContent = `${dane.zrobil}: ${autor}`;
         plakietki.append(el);
@@ -661,9 +695,10 @@
         localStorage.setItem('gry-autor', autor);
       } catch (e) {}
       for (const gra of wszystkieGry) gra.hidden = autor !== '' && !autorzyGry(gra).includes(autor);
-      const pusto = document.querySelector('.pusto');
-      pusto.hidden = wszystkieGry.some((gra) => !gra.hidden);
-      pusto.textContent = `${autor} nie ma tu jeszcze żadnej gry. Czas coś wymyślić! 💡`;
+      const kartka = document.querySelector('.pusta-kartka');
+      const saGry = wszystkieGry.some((gra) => !gra.hidden);
+      kartka.textContent = saGry ? 'Tu powiesimy następną grę. Co wymyślimy?' : `${autor} nie ma tu jeszcze żadnej gry. Czas coś wymyślić!`;
+      kartka.style.setProperty('--kolor-autora', autor ? AUTORZY[autor].kolor : '#ffffff');
       for (const przycisk of nav.querySelectorAll('button')) {
         przycisk.setAttribute('aria-pressed', przycisk.dataset.autor === autor ? 'true' : 'false');
       }
@@ -674,7 +709,7 @@
       const przycisk = document.createElement('button');
       przycisk.type = 'button';
       przycisk.dataset.autor = autor;
-      przycisk.style.setProperty('--kolor-autora', autor ? AUTORZY[autor].kolor : '#e8e6ff');
+      przycisk.style.setProperty('--kolor-autora', autor ? AUTORZY[autor].kolor : '#ffffff');
       przycisk.textContent = `${autor || 'Wszyscy'} (${ile})`;
       przycisk.addEventListener('click', () => pokaz(autor));
       nav.append(przycisk);

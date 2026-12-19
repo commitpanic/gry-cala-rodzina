@@ -1,183 +1,346 @@
+/* Strona główna wygląda jak lodówka: gry to rysunki przypięte magnesami z imieniem autora. */
+:root {
+  --lodowka: #b9dfe0;
+  --lodowka-jasna: #d3eced;
+  --uszczelka: #4f7f86;
+  --kartka: #ffffff;
+  --tusz: #17303a;
+  --tusz-jasny: #456069;
+  --graj: #d1273a;
+  --graj-ciemny: #a3152a;
+  --pismo: "Mali", "Comic Sans MS", "Segoe UI", sans-serif;
+  --literki: "Lilita One", "Arial Black", "Segoe UI", sans-serif;
+}
+
 * {
   box-sizing: border-box;
 }
 
-html,
+html {
+  background: var(--lodowka);
+}
+
 body {
   margin: 0;
-  min-height: 100%;
-  background: linear-gradient(180deg, #0b1026 0%, #1d1245 100%);
-  background-attachment: fixed;
-  color: #e8e6ff;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--tusz);
+  font-family: var(--pismo);
+  font-weight: 500;
 }
 
-main {
-  max-width: 980px;
-  margin: 0 auto;
-  padding: 40px 16px 32px;
-}
-
-header {
+/* ---------- drzwi zamrażarki: tytuł ---------- */
+.zamrazarka {
+  padding: 40px 20px 30px;
   text-align: center;
-  margin-bottom: 32px;
+  background: linear-gradient(var(--lodowka-jasna), var(--lodowka));
+  border-bottom: 7px solid var(--uszczelka);
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(34px, 8vw, 56px);
-  font-weight: 800;
-  background: linear-gradient(90deg, #ffd23f, #ff5a5f, #c77dff, #4cc9f0);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-family: var(--literki);
+  font-weight: 400;
+  font-size: clamp(44px, 9vw, 92px);
+  line-height: 1.08;
 }
 
-header p {
-  margin: 8px 0 0;
-  font-size: 18px;
-  color: #a9a3d9;
+h1 .slowo {
+  display: inline-block;
+  margin: 0 0.16em;
 }
 
-/* filtr: kto zrobił grę */
+/* jedna literka-magnes: kolor, ciemniejszy bok i cień na lodówce */
+h1 .literka {
+  display: inline-block;
+  color: var(--kolor-literki);
+  transform: rotate(var(--obrot)) translateY(var(--w-dol));
+  text-shadow:
+    0 1px 0 var(--bok-literki),
+    0 2px 0 var(--bok-literki),
+    0 3px 0 var(--bok-literki),
+    0 4px 0 var(--bok-literki),
+    0 7px 5px rgba(23, 48, 58, 0.28);
+}
+
+.zamrazarka p {
+  max-width: 34em;
+  margin: 18px auto 0;
+  font-size: 19px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+/* ---------- duże drzwi: gry ---------- */
+main {
+  position: relative;
+  padding: 30px 20px 40px;
+  background: linear-gradient(var(--lodowka-jasna), var(--lodowka) 420px);
+}
+
+/* uchwyt lodówki – tylko gdy obok kartek jest na niego miejsce */
+main::before {
+  content: "";
+  display: none;
+  position: absolute;
+  left: 34px;
+  top: 34px;
+  width: 20px;
+  height: 250px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #8ea3a8, #f4f8f9 40%, #9db0b5);
+  box-shadow: 7px 9px 9px rgba(23, 48, 58, 0.25);
+}
+
+@media (min-width: 1300px) {
+  main::before {
+    display: block;
+  }
+}
+
+/* filtr: magnesy z imionami */
 .autorzy {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 24px;
+  gap: 12px;
+  margin-bottom: 50px;
+}
+
+.autorzy button,
+.plakietka {
+  border: 0;
+  border-radius: 8px;
+  background: var(--kolor-autora);
+  color: var(--tusz);
+  box-shadow: inset 0 -3px 0 rgba(23, 48, 58, 0.2), 0 3px 4px rgba(23, 48, 58, 0.3);
+  white-space: nowrap;
 }
 
 .autorzy button {
-  padding: 8px 16px;
-  border-radius: 999px;
-  border: 2px solid var(--kolor-autora);
-  background: transparent;
-  color: var(--kolor-autora);
-  font: inherit;
-  font-weight: 700;
+  min-height: 46px;
+  padding: 8px 18px 10px;
+  font: 400 20px/1.2 var(--literki);
   cursor: pointer;
 }
 
+.autorzy button:hover {
+  filter: brightness(1.07);
+}
+
 .autorzy button[aria-pressed="true"] {
-  background: var(--kolor-autora);
-  color: #16143a;
+  outline: 4px solid var(--tusz);
+  outline-offset: 2px;
 }
 
-.plakietki {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
+.autorzy button:focus-visible {
+  outline: 4px dashed var(--graj);
+  outline-offset: 2px;
 }
 
-.plakietka {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--kolor-autora);
-  color: #16143a;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.pusto {
-  text-align: center;
-  font-size: 20px;
-  color: #a9a3d9;
-}
-
-.gra[hidden],
-.pusto[hidden] {
-  display: none;
-}
-
+/* ---------- kartki ---------- */
 .gry {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(236px, 100%), 1fr));
+  gap: 44px 26px;
+  max-width: 1080px;
+  margin: 0 auto;
 }
 
-.gra {
+.gra,
+.pusta-kartka {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 16px;
-  border-radius: 18px;
-  background: rgba(24, 21, 56, 0.95);
-  border: 2px solid rgba(180, 160, 255, 0.25);
+  padding: 24px 14px 14px;
+  border-radius: 3px;
+  background: var(--kartka);
   color: inherit;
   text-decoration: none;
-  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  box-shadow: 0 1px 2px rgba(23, 48, 58, 0.25), 0 7px 12px rgba(23, 48, 58, 0.16);
+  transform: rotate(var(--obrot, 0deg));
+  transform-origin: 50% 0;
+  transition: transform 0.18s ease-out, box-shadow 0.18s ease-out;
 }
+
+/* każda kartka wisi troszkę inaczej */
+.gry > :nth-child(5n + 1) { --obrot: -0.9deg; }
+.gry > :nth-child(5n + 2) { --obrot: 0.6deg; }
+.gry > :nth-child(5n + 3) { --obrot: -0.4deg; }
+.gry > :nth-child(5n + 4) { --obrot: 1deg; }
+.gry > :nth-child(5n + 5) { --obrot: 0.3deg; }
 
 .gra:hover,
 .gra:focus-visible {
   transform: translateY(-4px);
-  border-color: var(--kolor);
-  box-shadow: 0 10px 30px -10px var(--kolor);
-  outline: none;
+  box-shadow: 0 2px 3px rgba(23, 48, 58, 0.2), 0 16px 22px rgba(23, 48, 58, 0.24);
+}
+
+.gra:focus-visible {
+  outline: 4px solid var(--tusz);
+  outline-offset: 3px;
+}
+
+.gra[hidden] {
+  display: none;
+}
+
+/* magnes z imieniem trzyma kartkę */
+.plakietki {
+  position: absolute;
+  top: -17px;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.plakietka {
+  padding: 5px 14px 8px;
+  font: 400 17px/1.2 var(--literki);
 }
 
 .obrazek {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 12px;
 }
 
 .gra h2 {
-  margin: 6px 0 6px;
-  font-size: 24px;
-  color: var(--kolor);
+  margin: 14px 0 4px;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .gra p {
-  margin: 0 0 16px;
+  margin: 0 0 14px;
+  font-size: 16px;
   line-height: 1.45;
-  color: #cfc8ff;
+  color: var(--tusz-jasny);
 }
 
+/* rekord na górze, przycisk pod nim na całą szerokość */
 .dol {
   margin-top: auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  gap: 10px;
 }
 
 .rekord {
-  font-size: 14px;
-  color: #3ddc97;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 /* kilka rekordów jednej gry – jeden pod drugim */
 .rekordy {
-  display: flex;
-  flex-direction: column;
+  display: grid;
 }
 
 .graj {
-  padding: 8px 18px;
-  border-radius: 999px;
-  background: var(--kolor);
-  color: #16143a;
-  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  border-radius: 8px;
+  background: var(--graj);
+  box-shadow: inset 0 -4px 0 var(--graj-ciemny);
+  padding-bottom: 4px;
+  color: #ffffff;
+  font: 400 22px/1 var(--literki);
+  white-space: nowrap;
+}
+
+/* trójkąt „play” – narysowany, więc zawsze równo obok napisu */
+.graj::before {
+  content: "";
+  width: 14px;
+  height: 17px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.gra:hover .graj {
+  filter: brightness(1.1);
+}
+
+/* pusta kartka: miejsce na następną grę */
+.pusta-kartka {
+  align-items: center;
+  justify-content: center;
+  min-height: 230px;
+  padding: 34px 22px 24px;
+  text-align: center;
+  font-size: 20px;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.pusta-kartka::before {
+  content: "";
+  position: absolute;
+  top: -13px;
+  left: calc(50% - 15px);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--kolor-autora, #ffffff);
+  box-shadow: inset 0 -3px 0 rgba(23, 48, 58, 0.2), 0 3px 4px rgba(23, 48, 58, 0.3);
 }
 
 footer {
-  margin-top: 28px;
+  max-width: 34em;
+  margin: 44px auto 0;
   text-align: center;
-  font-size: 14px;
-  color: #9b93cf;
+  line-height: 1.6;
 }
 
 kbd {
   display: inline-block;
-  padding: 1px 7px;
+  min-width: 26px;
+  padding: 0 7px;
   border-radius: 5px;
-  border: 1px solid rgba(180, 160, 255, 0.5);
-  background: rgba(180, 160, 255, 0.12);
-  font-family: inherit;
-  font-weight: 700;
-  color: #e4ddff;
+  background: var(--kartka);
+  box-shadow: inset 0 -2px 0 rgba(23, 48, 58, 0.25);
+  font: 400 16px/1.6 var(--literki);
+}
+
+/* na telefonie i tablecie nie ma klawiszy z cyframi */
+@media (hover: none) and (pointer: coarse) {
+  footer {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .zamrazarka {
+    padding: 26px 16px 22px;
+  }
+
+  .zamrazarka p {
+    font-size: 17px;
+  }
+
+  main {
+    padding: 24px 18px 36px;
+  }
+
+  .autorzy {
+    gap: 10px;
+    margin-bottom: 42px;
+  }
+
+  .autorzy button {
+    padding: 8px 14px 10px;
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gra {
+    transition: none;
+  }
 }
