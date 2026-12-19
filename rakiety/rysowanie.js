@@ -364,14 +364,22 @@ function mieszaj(a, b, t) {
   return `rgb(${r}, ${g}, ${bl})`;
 }
 
-function rysujNiebo(ctx, W, H, wys) {
-  const t = Math.min(1, Math.max(0, wys / 45000));
+// Niebo: kolory = [u góry, przy ziemi]; grubosc – wysokość powietrza (m). Wyżej robi się czarno.
+function rysujNiebo(ctx, W, H, wys, kolory = ['#3a8ee6', '#a8ddff'], grubosc = 50000) {
+  const t = Math.min(1, Math.max(0, wys / (0.9 * grubosc)));
   const t2 = Math.min(1, t * 1.6);
   const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, mieszaj('#3a8ee6', '#02030a', t2));
-  g.addColorStop(1, mieszaj('#a8ddff', '#05061a', t));
+  g.addColorStop(0, mieszaj(kolory[0], '#02030a', t2));
+  g.addColorStop(1, mieszaj(kolory[1], '#05061a', t));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
+}
+
+// Czy koło (planeta) w ogóle jest na ekranie
+function koloNaEkranie(kam, cx, cy, R) {
+  const [sx, sy] = naEkran(kam, cx, cy);
+  const r = R * kam.s;
+  return sx > -r && sx < kam.W + r && sy > -r && sy < kam.H + r;
 }
 
 // Gwiazdy na stałe (los jest zawsze ten sam)
@@ -429,6 +437,7 @@ const LADY = [[-0.35, 0.55], [1.2, 1.9], [2.4, 2.75], [3.4, 4.3], [4.9, 5.4]];
 
 function rysujZiemie(ctx, kam) {
   const R = SWIAT.promien;
+  if (!koloNaEkranie(kam, 0, 0, R + SWIAT.atmosfera)) return;
   const Rs = R * kam.s;
   const luk = widocznyLuk(kam, 0, 0, R);
   // poświata atmosfery widoczna z daleka
@@ -479,19 +488,35 @@ function rysujZiemie(ctx, kam) {
 
 function rysujKsiezyc(ctx, kam, t) {
   const k = pozycjaKsiezyca(t);
-  const R = SWIAT.ksiezyc.promien;
+  rysujSkalista(ctx, kam, k.x, k.y, SWIAT.ksiezyc.promien, { kolor: '#b9bac4', plamy: '#9a9ba8', krater: '#9fa0ac', brzeg: '#cfd0d8' });
+}
+
+// Kulka ze skały: Księżyc, Merkury, Mars, Wenus.
+// wyglad = { kolor, plamy, krater, brzeg, kratery (true/false), poswiata: kolor powietrza, atmosfera: m }
+function rysujSkalista(ctx, kam, cx, cy, R, wyglad) {
   const Rs = R * kam.s;
-  const [sx, sy] = naEkran(kam, k.x, k.y);
+  const [sx, sy] = naEkran(kam, cx, cy);
   const zapas = Rs + Math.hypot(kam.W, kam.H);
   if (sx < -zapas || sx > kam.W + zapas || sy < -zapas || sy > kam.H + zapas) return;
-  ctx.fillStyle = '#b9bac4';
+  // poświata powietrza widziana z daleka
+  if (wyglad.poswiata && Rs < 40000) {
+    const Ra = (R + wyglad.atmosfera) * kam.s;
+    const g = ctx.createRadialGradient(sx, sy, Rs * 0.98, sx, sy, Math.max(Ra, Rs + 2));
+    g.addColorStop(0, wyglad.poswiata);
+    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(sx, sy, Math.max(Ra, Rs + 2), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = wyglad.kolor;
   if (Rs < 4000) {
     ctx.beginPath();
     ctx.arc(sx, sy, Math.max(1.5, Rs), 0, Math.PI * 2);
     ctx.fill();
     if (Rs > 6) {
-      // kratery (obracają się razem z widokiem)
-      ctx.fillStyle = '#9a9ba8';
+      // plamy (obracają się razem z widokiem)
+      ctx.fillStyle = wyglad.plamy;
       for (const [kx, ky, kr] of [[-0.3, -0.2, 0.22], [0.35, 0.1, 0.15], [0.05, 0.45, 0.18], [-0.15, 0.3, 0.08], [0.4, -0.4, 0.1]]) {
         const c = Math.cos(-kam.kat), s = Math.sin(-kam.kat);
         ctx.beginPath();
@@ -499,37 +524,139 @@ function rysujKsiezyc(ctx, kam, t) {
         ctx.fill();
       }
     }
-  } else {
-    const luk = widocznyLuk(kam, k.x, k.y, R);
-    sciezkaPasa(ctx, kam, k.x, k.y, R, luk.srodek - luk.polowa, luk.srodek + luk.polowa, luk.glebokosc);
-    ctx.fill();
-    // z bliska widać kratery – w dwóch wielkościach, zawsze w tych samych miejscach
-    const szerokoscWidoku = kam.W / kam.s;
-    for (const mnoznik of [1, 4]) {
-      const krokM = 2 ** Math.round(Math.log2(Math.max(1, (szerokoscWidoku / 7) * mnoznik)));
-      const krokKata = krokM / R;
-      const pol = Math.min(luk.polowa, (szerokoscWidoku * 1.5) / R);
-      const od = Math.floor((luk.srodek - pol) / krokKata);
-      const doo = Math.ceil((luk.srodek + pol) / krokKata);
-      for (let n = od; n <= doo && n - od < 200; n++) {
-        const los = Math.abs(Math.sin(n * 12.9898 + krokM * 0.0137) * 43758.5453) % 1;
-        if (los < 0.45) continue;
-        const a = n * krokKata;
-        const r = krokM * (0.15 + los * 0.35) * kam.s;
-        ctx.save();
-        ustawLokalnie(ctx, kam, k.x + R * Math.sin(a), k.y + R * Math.cos(a), a);
-        ctx.fillStyle = '#9fa0ac';
-        ctx.beginPath();
-        ctx.ellipse(0, r * 0.12, r, r * 0.28, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#cfd0d8';
-        ctx.beginPath();
-        ctx.ellipse(0, r * 0.02, r, r * 0.1, 0, Math.PI, 0);
-        ctx.fill();
-        ctx.restore();
-      }
+    return;
+  }
+  const luk = widocznyLuk(kam, cx, cy, R);
+  sciezkaPasa(ctx, kam, cx, cy, R, luk.srodek - luk.polowa, luk.srodek + luk.polowa, luk.glebokosc);
+  ctx.fill();
+  if (wyglad.kratery === false) return;
+  // z bliska widać kratery – w dwóch wielkościach, zawsze w tych samych miejscach
+  const szerokoscWidoku = kam.W / kam.s;
+  for (const mnoznik of [1, 4]) {
+    const krokM = 2 ** Math.round(Math.log2(Math.max(1, (szerokoscWidoku / 7) * mnoznik)));
+    const krokKata = krokM / R;
+    const pol = Math.min(luk.polowa, (szerokoscWidoku * 1.5) / R);
+    const od = Math.floor((luk.srodek - pol) / krokKata);
+    const doo = Math.ceil((luk.srodek + pol) / krokKata);
+    for (let n = od; n <= doo && n - od < 200; n++) {
+      const los = Math.abs(Math.sin(n * 12.9898 + krokM * 0.0137) * 43758.5453) % 1;
+      if (los < 0.45) continue;
+      const a = n * krokKata;
+      const r = krokM * (0.15 + los * 0.35) * kam.s;
+      ctx.save();
+      ustawLokalnie(ctx, kam, cx + R * Math.sin(a), cy + R * Math.cos(a), a);
+      ctx.fillStyle = wyglad.krater;
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.12, r, r * 0.28, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = wyglad.brzeg;
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.02, r, r * 0.1, 0, Math.PI, 0);
+      ctx.fill();
+      ctx.restore();
     }
   }
+}
+
+const WYGLAD_PLANET = {
+  merkury: { kolor: '#9c8f86', plamy: '#7d716a', krater: '#857a72', brzeg: '#b8ada4' },
+  wenus: { kolor: '#e8c27a', plamy: '#d6ad63', kratery: false, poswiata: 'rgba(255, 220, 140, 0.7)', atmosfera: 60000 },
+  mars: { kolor: '#c1502e', plamy: '#a3401f', krater: '#a8452a', brzeg: '#dc7650', poswiata: 'rgba(240, 170, 120, 0.45)', atmosfera: 30000 },
+};
+
+// Słońce: świecąca kula
+function rysujSlonce(ctx, kam, cx, cy) {
+  const R = SLONCE.promien;
+  const Rs = R * kam.s;
+  const [sx, sy] = naEkran(kam, cx, cy);
+  const blask = Math.max(Rs * 3, 40);
+  if (sx < -blask || sx > kam.W + blask || sy < -blask || sy > kam.H + blask) return;
+  const g = ctx.createRadialGradient(sx, sy, Math.max(1, Rs * 0.6), sx, sy, blask);
+  g.addColorStop(0, 'rgba(255, 240, 160, 0.9)');
+  g.addColorStop(0.3, 'rgba(255, 190, 60, 0.35)');
+  g.addColorStop(1, 'rgba(255, 150, 30, 0)');
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(sx, sy, blask, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff3b0';
+  ctx.beginPath();
+  ctx.arc(sx, sy, Math.max(4, Rs), 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Wielka planeta z gazu: paski chmur, a Saturn ma pierścienie
+function rysujGazowa(ctx, kam, id, cx, cy) {
+  const p = PLANETY[id];
+  const R = p.promien;
+  const Rs = R * kam.s;
+  const [sx, sy] = naEkran(kam, cx, cy);
+  const zasieg = Rs * (p.pierscienie ? 2.3 : 1.05) + 10;
+  if (sx < -zasieg || sx > kam.W + zasieg || sy < -zasieg || sy > kam.H + zasieg) return;
+  if (Rs > 20000) {
+    // jesteśmy tuż przy chmurach – widać tylko kawałek
+    const luk = widocznyLuk(kam, cx, cy, R);
+    ctx.fillStyle = p.kolor;
+    sciezkaPasa(ctx, kam, cx, cy, R, luk.srodek - luk.polowa, luk.srodek + luk.polowa, luk.glebokosc);
+    ctx.fill();
+    return;
+  }
+  const r = Math.max(2, Rs);
+  if (p.pierscienie && r > 3) {
+    ctx.save();
+    ctx.translate(sx, sy);
+    for (const [od, doo, a] of [[1.3, 1.7, 0.55], [1.75, 2.0, 0.4], [2.05, 2.25, 0.25]]) {
+      ctx.strokeStyle = `rgba(230, 210, 160, ${a})`;
+      ctx.lineWidth = (doo - od) * r;
+      ctx.beginPath();
+      ctx.arc(0, 0, ((od + doo) / 2) * r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(sx, sy, r, 0, Math.PI * 2);
+  ctx.fillStyle = p.kolor;
+  ctx.fill();
+  if (r > 5) {
+    ctx.clip();
+    ctx.translate(sx, sy);
+    ctx.rotate(-kam.kat);
+    ctx.fillStyle = p.kolor2;
+    for (const [y, h] of [[-0.62, 0.1], [-0.3, 0.14], [0.05, 0.08], [0.28, 0.16], [0.6, 0.09]]) {
+      ctx.fillRect(-r, y * r, 2 * r, h * r);
+    }
+    if (id === 'jowisz') {
+      ctx.fillStyle = '#c4553a';
+      ctx.beginPath();
+      ctx.ellipse(0.35 * r, 0.36 * r, 0.16 * r, 0.09 * r, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function rysujPlanete(ctx, kam, id, cx, cy) {
+  if (PLANETY[id].gazowa) rysujGazowa(ctx, kam, id, cx, cy);
+  else rysujSkalista(ctx, kam, cx, cy, PLANETY[id].promien, WYGLAD_PLANET[id]);
+}
+
+// Podpis przy małej, dalekiej planecie (żeby wiedzieć, co to za kropka)
+function podpiszCialo(ctx, kam, tekst, cx, cy, R) {
+  const Rs = R * kam.s;
+  if (Rs > 30) return;
+  const [sx, sy] = naEkran(kam, cx, cy);
+  if (sx < -50 || sx > kam.W + 50 || sy < -20 || sy > kam.H + 20) return;
+  ctx.font = 'bold 14px "Segoe UI", sans-serif';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.7)';
+  ctx.strokeText(tekst, sx + Math.max(4, Rs) + 6, sy);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(tekst, sx + Math.max(4, Rs) + 6, sy);
+  ctx.textBaseline = 'alphabetic';
 }
 
 // Chmury wokół wyrzutni (zawsze te same)
@@ -606,7 +733,106 @@ function rysujWyrzutnie(ctx, kam) {
 // =====================================================
 //   MAPA (mały widok w rogu)
 // =====================================================
-function rysujMape(ctx, x, y, promien, lot, tor) {
+// Mapa zależy od tego, gdzie jesteśmy: przy Ziemi, w drodze wokół Słońca albo przy planecie
+function rysujMape(ctx, x, y, promien, lot, tor, cel) {
+  if (lot.cialo === 'ziemia') rysujMapeZiemi(ctx, x, y, promien, lot, tor);
+  else rysujMapeDaleka(ctx, x, y, promien, lot, tor, cel);
+}
+
+function tloMapy(ctx, x, y, promien) {
+  ctx.fillStyle = 'rgba(5, 8, 25, 0.82)';
+  ctx.strokeStyle = 'rgba(180, 200, 255, 0.4)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(x, y, promien + 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.clip();
+}
+
+function kropkaRakiety(ctx, rx, ry, kat) {
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(rx, ry, 3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd23f';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(rx, ry);
+  ctx.lineTo(rx + Math.sin(kat) * 10, ry - Math.cos(kat) * 10);
+  ctx.stroke();
+}
+
+function liniaToru(ctx, tor, naMape) {
+  if (tor.punkty.length < 2) return;
+  ctx.strokeStyle = '#7dff6a';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  tor.punkty.forEach(([px, py], i) => {
+    const [mx, my] = naMape(px, py);
+    if (i === 0) ctx.moveTo(mx, my);
+    else ctx.lineTo(mx, my);
+  });
+  ctx.stroke();
+}
+
+// Wokół Słońca: orbity planet, planety i nasz tor. Przy planecie: planeta i tor.
+function rysujMapeDaleka(ctx, x, y, promien, lot, tor, cel) {
+  ctx.save();
+  tloMapy(ctx, x, y, promien);
+  if (lot.cialo === 'slonce') {
+    let zasieg = Math.max(PLANETY.ziemia.a, Math.hypot(lot.x, lot.y), cel && PLANETY[cel] ? PLANETY[cel].a : 0) * 1.12;
+    const s = promien / zasieg;
+    const naMape = (wx, wy) => [x + wx * s, y - wy * s];
+    ctx.fillStyle = '#ffd23f';
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    for (const id of KOLEJNOSC_PLANET) {
+      const p = PLANETY[id];
+      if (p.a > zasieg * 1.3) continue;
+      ctx.strokeStyle = id === cel ? 'rgba(255, 210, 63, 0.5)' : 'rgba(200, 200, 220, 0.18)';
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.arc(x, y, p.a * s, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const w = pozycjaWUkladzie(id, lot.t);
+      const [px, py] = naMape(w.x, w.y);
+      ctx.fillStyle = p.kolor;
+      ctx.beginPath();
+      ctx.arc(px, py, id === cel ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      if (id === cel) {
+        ctx.strokeStyle = '#ffd23f';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 8, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+    liniaToru(ctx, tor, naMape);
+    const [rx, ry] = naMape(lot.x, lot.y);
+    kropkaRakiety(ctx, rx, ry, lot.kat);
+  } else {
+    const c = cialo(lot.cialo);
+    let zasieg = Math.max(3 * c.promien, Math.hypot(lot.x, lot.y) * 1.15);
+    for (const [px, py] of tor.punkty) zasieg = Math.max(zasieg, Math.hypot(px, py) * 1.05);
+    zasieg = Math.min(zasieg, c.soi);
+    const s = promien / zasieg;
+    const naMape = (wx, wy) => [x + wx * s, y - wy * s];
+    ctx.fillStyle = c.kolor;
+    ctx.beginPath();
+    ctx.arc(x, y, Math.max(3, c.promien * s), 0, Math.PI * 2);
+    ctx.fill();
+    liniaToru(ctx, tor, naMape);
+    const [rx, ry] = naMape(lot.x, lot.y);
+    kropkaRakiety(ctx, rx, ry, lot.kat);
+  }
+  ctx.restore();
+}
+
+function rysujMapeZiemi(ctx, x, y, promien, lot, tor) {
   const R = SWIAT.promien;
   let zasieg = 1.7 * R;
   for (const [px, py] of tor.punkty) zasieg = Math.max(zasieg, Math.hypot(px, py) * 1.05);

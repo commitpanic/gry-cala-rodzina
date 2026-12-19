@@ -40,6 +40,7 @@
         <div id="sila" class="sila"></div>
         <h2>Dokąd doleci?</h2>
         <div id="drabinka" class="drabinka"></div>
+        <div class="planety-warsztatu"><b>🪐 Planety:</b> <span id="planety-warsztat"></span></div>
         <div id="uwagi"></div>
         <button class="przycisk start" id="przycisk-start" type="button">🚀 START!</button>
         <h2>Misje</h2>
@@ -54,7 +55,11 @@
     <div id="wybor-celu" class="wybor-celu ukryty">
       <button type="button" data-cel="ksiezyc"><span>🌙</span>Na Księżyc</button>
       <button type="button" data-cel="dom"><span>🏠</span>Do domu</button>
-      <button type="button" data-cel="daleko"><span>🌌</span>Daleko w kosmos</button>
+      <button type="button" data-cel="planety"><span>🪐</span>Planety</button>
+    </div>
+    <div id="wybor-planety" class="wybor-planety ukryty">
+      <div id="lista-planet" class="lista-planet"></div>
+      <button type="button" class="wstecz" data-cel="wstecz">↩️</button>
     </div>
     <div class="male">
       <button type="button" data-akcja="autopilot" class="ukryty" title="Niech rakieta leci sama">🤖 Autopilot</button>

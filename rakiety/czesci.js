@@ -116,6 +116,13 @@ const MISJE = [
   { id: 'ksiezyc',   ikona: '🌙', nazwa: 'Przelot obok Księżyca', opis: 'Zbliż się do Księżyca na 200 km.',                        nagroda: 250 },
   { id: 'ladowanie', ikona: '👨‍🚀', nazwa: 'Lądowanie na Księżycu', opis: 'Wyląduj delikatnie na Księżycu.',                       nagroda: 400 },
   { id: 'daleko',    ikona: '🌌', nazwa: 'Głęboki kosmos',        opis: 'Odleć 4000 km od Ziemi.',                                 nagroda: 300 },
+  { id: 'wenus',     ikona: '🟡', nazwa: 'Na Wenus',              opis: 'Wyląduj na Wenus – w gęstych, żółtych chmurach.',          nagroda: 300 },
+  { id: 'jowisz',    ikona: '🟠', nazwa: 'Wokół Jowisza',         opis: 'Okrąż Jowisza – największą planetę.',                     nagroda: 350 },
+  { id: 'saturn',    ikona: '🪐', nazwa: 'Wokół Saturna',         opis: 'Okrąż Saturna z pierścieniami.',                          nagroda: 400 },
+  { id: 'mars',      ikona: '🔴', nazwa: 'Na Marsie',             opis: 'Wyląduj na czerwonym Marsie.',                            nagroda: 450 },
+  { id: 'uran',      ikona: '🟢', nazwa: 'Wokół Urana',           opis: 'Okrąż zielononiebieskiego Urana.',                        nagroda: 450 },
+  { id: 'neptun',    ikona: '🔵', nazwa: 'Wokół Neptuna',         opis: 'Okrąż Neptuna – najdalszą planetę.',                      nagroda: 500 },
+  { id: 'merkury',   ikona: '🟤', nazwa: 'Na Merkurym',           opis: 'Wyląduj na Merkurym, najbliżej Słońca. Najtrudniejsze!',  nagroda: 700 },
 ];
 
 // Za każdy kilometr najwyższej wysokości w locie dostajesz monetę (ale nie więcej niż tyle)

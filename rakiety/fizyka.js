@@ -32,6 +32,86 @@ SWIAT.ksiezyc.gm = SWIAT.ksiezyc.grawitacja * SWIAT.ksiezyc.promien ** 2;
 SWIAT.ksiezyc.omega = Math.sqrt(SWIAT.gm / SWIAT.ksiezyc.odleglosc ** 3);   // jak szybko krąży (rad/s)
 
 
+// ---------- UKŁAD SŁONECZNY ----------
+// Też dużo mniejszy niż prawdziwy, a planety są bliżej siebie – lot na Marsa trwa chwilę.
+// Każde ciało ma „strefę wpływu” (soi): w środku liczy się tylko jego grawitacja.
+// Wszystkie planety krążą po okręgach, w tę samą stronę co Księżyc i rakieta.
+const JEDNOSTKA = 7e8;                 // odległość Ziemi od Słońca (m)
+const SLONCE = {
+  nazwa: 'Słońce', ikona: '☀️',
+  promien: 1.2e7,
+  gm: 6000 * 6000 * JEDNOSTKA,         // tak, żeby Ziemia leciała wokół Słońca 6 km/s
+  atmosfera: 0, soi: Infinity,
+};
+
+// odleglosc – od Słońca (w odległościach Ziemi), faza – gdzie planeta jest na starcie gry
+const PLANETY = {
+  merkury: { nazwa: 'Merkury', ikona: '🟤', dopelniacz: 'Merkurego', miejscownik: 'Merkurym', doCelu: 'na Merkurego',
+    odleglosc: 0.5, faza: 2.0, promien: 90000, grawitacja: 3.0, atmosfera: 0,
+    kolor: '#9c8f86', kolor2: '#7d716a' },
+  wenus: { nazwa: 'Wenus', ikona: '🟡', dopelniacz: 'Wenus', miejscownik: 'Wenus', doCelu: 'na Wenus',
+    odleglosc: 0.75, faza: 4.0, promien: 230000, grawitacja: 8.5, atmosfera: 60000, gestosc: 4, skalaWysokosci: 7000,
+    kolor: '#e8c27a', kolor2: '#c9a35d', niebo: ['#e9b45a', '#fff0b8'] },
+  ziemia: { nazwa: 'Ziemia', ikona: '🌍', dopelniacz: 'Ziemi', miejscownik: 'Ziemi', doCelu: 'na Ziemię',
+    odleglosc: 1, faza: 0, promien: SWIAT.promien, grawitacja: SWIAT.g0, atmosfera: SWIAT.atmosfera,
+    gestosc: SWIAT.gestosc, skalaWysokosci: SWIAT.skalaWysokosci,
+    kolor: '#2a6fc9', kolor2: '#4caf50', niebo: ['#3a8ee6', '#a8ddff'] },
+  mars: { nazwa: 'Mars', ikona: '🔴', dopelniacz: 'Marsa', miejscownik: 'Marsie', doCelu: 'na Marsa',
+    odleglosc: 1.4, faza: 1.0, promien: 130000, grawitacja: 3.7, atmosfera: 30000, gestosc: 0.15, skalaWysokosci: 7000,
+    kolor: '#c1502e', kolor2: '#a3401f', niebo: ['#c98a5a', '#f0c9a0'] },
+  jowisz: { nazwa: 'Jowisz', ikona: '🟠', dopelniacz: 'Jowisza', miejscownik: 'Jowiszu', doCelu: 'do Jowisza',
+    odleglosc: 2.4, faza: 3.0, promien: 1200000, grawitacja: 20, gazowa: true,
+    kolor: '#d9a066', kolor2: '#a8683e' },
+  saturn: { nazwa: 'Saturn', ikona: '🪐', dopelniacz: 'Saturna', miejscownik: 'Saturnie', doCelu: 'do Saturna',
+    odleglosc: 3.4, faza: 5.0, promien: 1000000, grawitacja: 9, gazowa: true, pierscienie: true,
+    kolor: '#e6cf8f', kolor2: '#c7ab66' },
+  uran: { nazwa: 'Uran', ikona: '🟢', dopelniacz: 'Urana', miejscownik: 'Uranie', doCelu: 'do Urana',
+    odleglosc: 4.6, faza: 0.5, promien: 600000, grawitacja: 8.7, gazowa: true,
+    kolor: '#8fdbe0', kolor2: '#73c3c9' },
+  neptun: { nazwa: 'Neptun', ikona: '🔵', dopelniacz: 'Neptuna', miejscownik: 'Neptunie', doCelu: 'do Neptuna',
+    odleglosc: 6.0, faza: 2.6, promien: 580000, grawitacja: 11, gazowa: true,
+    kolor: '#4a6fe0', kolor2: '#3553b8' },
+};
+const KOLEJNOSC_PLANET = ['merkury', 'wenus', 'ziemia', 'mars', 'jowisz', 'saturn', 'uran', 'neptun'];
+for (const id of KOLEJNOSC_PLANET) {
+  const p = PLANETY[id];
+  p.id = id;
+  p.a = p.odleglosc * JEDNOSTKA;
+  p.gm = p.grawitacja * p.promien ** 2;
+  p.n = Math.sqrt(SLONCE.gm / p.a ** 3);              // jak szybko krąży wokół Słońca (rad/s)
+  p.v = Math.sqrt(SLONCE.gm / p.a);                   // z jaką prędkością (m/s)
+  p.soi = p.a * (p.gm / SLONCE.gm) ** 0.4;            // strefa wpływu (m)
+  p.atmosfera = p.atmosfera || 0;
+}
+
+// Ciało, wokół którego leci rakieta: 'ziemia', 'slonce', 'mars' ...
+function cialo(id) {
+  return id === 'slonce' ? SLONCE : PLANETY[id];
+}
+
+// Gdzie jest ciało względem Słońca w chwili t (pozycja i prędkość)
+function pozycjaWUkladzie(id, t) {
+  if (id === 'slonce') return { x: 0, y: 0, vx: 0, vy: 0 };
+  if (id === 'ksiezyc') {
+    const z = pozycjaWUkladzie('ziemia', t), k = pozycjaKsiezyca(t);
+    return { x: z.x + k.x, y: z.y + k.y, vx: z.vx + k.vx, vy: z.vy + k.vy };
+  }
+  const p = PLANETY[id];
+  const fi = p.faza + p.n * t;
+  return { x: p.a * Math.sin(fi), y: p.a * Math.cos(fi), vx: p.v * Math.cos(fi), vy: -p.v * Math.sin(fi) };
+}
+
+// Gdzie jest ciało „id” widziane z ciała „ramka” (np. Mars widziany z Ziemi)
+function pozycjaWRamce(id, ramka, t) {
+  if (ramka === 'ziemia' && id === 'ksiezyc') return pozycjaKsiezyca(t);
+  const a = pozycjaWUkladzie(id, t), b = pozycjaWUkladzie(ramka, t);
+  return { x: a.x - b.x, y: a.y - b.y, vx: a.vx - b.vx, vy: a.vy - b.vy };
+}
+
+// Jak bardzo można przyspieszyć czas – gra i autopilot podają numer z tej listy
+const PRZYSPIESZENIA_CZASU = [1, 5, 25, 100, 500, 2500, 10000, 50000, 200000];
+
+
 // ---------- Pomocnicze ----------
 function normalizujKat(a) {
   while (a > Math.PI) a -= 2 * Math.PI;
@@ -51,23 +131,28 @@ function pozycjaKsiezyca(t) {
   };
 }
 
-function gestoscPowietrza(wys) {
-  if (wys >= SWIAT.atmosfera) return 0;
-  return SWIAT.gestosc * Math.exp(-Math.max(0, wys) / SWIAT.skalaWysokosci);
+function gestoscPowietrza(wys, ramka = 'ziemia') {
+  const c = cialo(ramka);
+  if (!c.atmosfera || wys >= c.atmosfera) return 0;
+  return c.gestosc * Math.exp(-Math.max(0, wys) / c.skalaWysokosci);
 }
 
-// Przyspieszenie od grawitacji Ziemi i Księżyca w punkcie (x, y) w chwili t
-function grawitacja(x, y, t) {
+// Przyspieszenie od grawitacji w punkcie (x, y) w chwili t.
+// Przy Ziemi liczy się Ziemia i Księżyc, gdzie indziej – tylko ciało, wokół którego lecimy.
+function grawitacja(x, y, t, ramka = 'ziemia') {
+  const gm = cialo(ramka).gm;
   const r2 = x * x + y * y;
   const r = Math.sqrt(r2);
-  let ax = -SWIAT.gm * x / (r2 * r);
-  let ay = -SWIAT.gm * y / (r2 * r);
-  const k = pozycjaKsiezyca(t);
-  const dx = x - k.x, dy = y - k.y;
-  const d2 = dx * dx + dy * dy;
-  const d = Math.sqrt(d2);
-  ax -= SWIAT.ksiezyc.gm * dx / (d2 * d);
-  ay -= SWIAT.ksiezyc.gm * dy / (d2 * d);
+  let ax = -gm * x / (r2 * r);
+  let ay = -gm * y / (r2 * r);
+  if (ramka === 'ziemia') {
+    const k = pozycjaKsiezyca(t);
+    const dx = x - k.x, dy = y - k.y;
+    const d2 = dx * dx + dy * dy;
+    const d = Math.sqrt(d2);
+    ax -= SWIAT.ksiezyc.gm * dx / (d2 * d);
+    ay -= SWIAT.ksiezyc.gm * dy / (d2 * d);
+  }
   return { ax, ay };
 }
 
@@ -111,7 +196,7 @@ function masaKapsuly(dodatki) {
 function silnikiStopnia(stopien, gestosc) {
   let ciag = 0, spalanie = 0;
   for (const s of stopien.silniki) {
-    ciag += s.ciag * (s.prozniowy ? 1 - 0.6 * gestosc / SWIAT.gestosc : 1);
+    ciag += s.ciag * (s.prozniowy ? Math.max(0.1, 1 - 0.6 * gestosc / SWIAT.gestosc) : 1);
     spalanie += s.ciag / s.wydech;
   }
   return { ciag, spalanie };
@@ -149,6 +234,7 @@ function nowyLot(projekt, dodatki) {
   return {
     x: 0, y: SWIAT.promien, vx: 0, vy: 0,   // (x, y) to DÓŁ rakiety
     kat: 0, t: 0,
+    cialo: 'ziemia',        // wokół czego lecimy (x, y liczymy od jego środka)
     stopnie: zbudujStopnie(projekt),
     dodatki: { ...dodatki },
     gaz: 1,                 // 0..1
@@ -158,7 +244,7 @@ function nowyLot(projekt, dodatki) {
     trzymaj: null,          // null / 'przod' / 'tyl' – utrzymywanie kierunku względem ruchu
     celKat: null,           // kierunek ustawiany przez autopilota (albo null)
     otwarcie: 0,            // jak bardzo spadochron jest już otwarty (0..1)
-    stan: 'start',          // start / lot / ziemia / ksiezyc / rozbita
+    stan: 'start',          // start / lot / ziemia / ksiezyc / planeta / rozbita
     ciagTeraz: 0,           // do rysowania płomienia (0..1 względem pełnego ciągu)
     wys: 0, maxWys: 0, maxPred: 0, maxOdleglosc: SWIAT.promien,
     bylWKosmosie: false, najblizejKsiezyca: Infinity,
@@ -196,6 +282,7 @@ function oporRakiety(lot) {
 
 // Do którego ciała jesteśmy bliżej: Ziemia czy Księżyc (żeby autopilot wiedział, względem czego lecieć)
 function ruchWzgledny(lot) {
+  if (lot.cialo !== 'ziemia') return { vx: lot.vx, vy: lot.vy, ksiezyc: false };
   const k = pozycjaKsiezyca(lot.t);
   const nadKsiezycem = Math.hypot(lot.x - k.x, lot.y - k.y) - SWIAT.ksiezyc.promien;
   if (nadKsiezycem < 400000) return { vx: lot.vx - k.vx, vy: lot.vy - k.vy, ksiezyc: true };
@@ -208,19 +295,48 @@ function bezpiecznaPredkosc(lot) {
   return LADOWANIE.bezNiczego;
 }
 
-// Jak bardzo można przyspieszyć czas (numer w PRZYSPIESZENIA_CZASU: 0 = wcale … 4 = najbardziej).
-// Tuż nad powierzchnią – nigdy, z pracującym silnikiem – tylko trochę.
+// Najbliższe powierzchnie: lista { wys, v } – jak wysoko nad nimi jesteśmy i jak szybko lecimy względem nich
+function bliskiePowierzchnie(lot) {
+  const c = cialo(lot.cialo);
+  const lista = [{ wys: Math.hypot(lot.x, lot.y) - c.promien, v: Math.hypot(lot.vx, lot.vy) }];
+  const dodaj = (id, R) => {
+    const p = pozycjaWRamce(id, lot.cialo, lot.t);
+    lista.push({ wys: Math.hypot(lot.x - p.x, lot.y - p.y) - R, v: Math.hypot(lot.vx - p.vx, lot.vy - p.vy) });
+  };
+  if (lot.cialo === 'ziemia') dodaj('ksiezyc', SWIAT.ksiezyc.promien);
+  if (lot.cialo === 'slonce') for (const id of KOLEJNOSC_PLANET) dodaj(id, PLANETY[id].promien);
+  return lista;
+}
+
+// Jak bardzo można przyspieszyć czas (numer w PRZYSPIESZENIA_CZASU: 0 = wcale … 8 = najbardziej).
+// Tuż nad powierzchnią – nigdy, z pracującym silnikiem – tylko trochę, na spokojnej orbicie – bardzo.
 function najwiekszePrzyspieszenie(lot) {
   if (lot.stan !== 'lot' || !lot.startowal) return 0;
-  const k = pozycjaKsiezyca(lot.t);
-  const nadKsiezycem = Math.hypot(lot.x - k.x, lot.y - k.y) - SWIAT.ksiezyc.promien;
-  if (nadKsiezycem < 3000 || lot.wys < 150) return 0;
-  if (lot.ciagTeraz > 0) return lot.wys > 1000 ? 1 : 0;
-  if (nadKsiezycem < 20000) return 1;
-  if (lot.wys >= SWIAT.atmosfera) return 4;
-  if (lot.spadochron === 'otwarty') return 3;
-  if (lot.wys > 3000) return 2;
-  return 0;
+  const lista = bliskiePowierzchnie(lot);
+  const najnizej = Math.min(...lista.map((p) => p.wys));
+  if (najnizej < 150) return 0;
+  const wPowietrzu = gestoscPowietrza(lot.wys, lot.cialo) > 0;
+  if (lot.ciagTeraz > 0) return najnizej > 20000 && !wPowietrzu ? 2 : najnizej > 1000 ? 1 : 0;
+  if (wPowietrzu) {
+    if (lot.spadochron === 'otwarty') return 3;
+    return lot.wys > 3000 ? 2 : 0;
+  }
+  if (najnizej < 3000) return 0;
+  if (najnizej < 20000) return 1;
+  // spokojna orbita (nie spadnie i nie odleci) – można bardzo szybko
+  const c = cialo(lot.cialo);
+  const o = orbita(lot.x, lot.y, lot.vx, lot.vy, lot.cialo);
+  const daleko = lot.cialo === 'ziemia' ? SWIAT.ksiezyc.odleglosc - 500000 : c.soi * 0.8;
+  if (lot.cialo !== 'slonce' && !o.ucieczka && o.pe > c.atmosfera + 2000 && o.ap + c.promien < daleko) return PRZYSPIESZENIA_CZASU.length - 1;
+  // inaczej: tak, żeby do najbliższej powierzchni zostało dużo klatek
+  let poziom = PRZYSPIESZENIA_CZASU.length - 1;
+  for (const p of lista) {
+    const mozna = (3 * p.wys) / Math.max(1, p.v);
+    let l = 4;
+    while (l + 1 < PRZYSPIESZENIA_CZASU.length && PRZYSPIESZENIA_CZASU[l + 1] <= mozna) l++;
+    poziom = Math.min(poziom, l);
+  }
+  return poziom;
 }
 
 function moznaPrzyspieszyc(lot) {
@@ -256,11 +372,13 @@ function nastepnyKrok(lot) {
 // Jeden mały krok fizyki. obrot: -1 (w lewo), 0, 1 (w prawo)
 function krok(lot, dt, obrot) {
   if (lot.stan !== 'lot') return;
-  const R = SWIAT.promien;
+  const c = cialo(lot.cialo);
+  const R = c.promien;
+  const t0 = lot.t;
   lot.t += dt;
   const r = Math.hypot(lot.x, lot.y);
   const wys = r - R;
-  const rho = gestoscPowietrza(wys);
+  const rho = gestoscPowietrza(wys, lot.cialo);
   const masa = masaLotu(lot);
   let ax = 0, ay = 0;
 
@@ -284,11 +402,6 @@ function krok(lot, dt, obrot) {
     ay += (F / masa) * Math.cos(lot.kat);
     lot.ciagTeraz = lot.gaz;
   }
-
-  // ---------- grawitacja ----------
-  const g = grawitacja(lot.x, lot.y, lot.t);
-  ax += g.ax;
-  ay += g.ay;
 
   // ---------- powietrze ----------
   const v = Math.hypot(lot.vx, lot.vy);
@@ -343,12 +456,25 @@ function krok(lot, dt, obrot) {
   lot.kat = normalizujKat(lot.kat);
 
   // ---------- ruch ----------
-  lot.vx += ax * dt;
-  lot.vy += ay * dt;
-  lot.x += lot.vx * dt;
-  lot.y += lot.vy * dt;
+  if (ax === 0 && ay === 0) {
+    // bez silnika i bez powietrza liczymy dokładniej (pół kroku, ruch, pół kroku)
+    const g1 = grawitacja(lot.x, lot.y, t0, lot.cialo);
+    lot.vx += g1.ax * dt / 2;
+    lot.vy += g1.ay * dt / 2;
+    lot.x += lot.vx * dt;
+    lot.y += lot.vy * dt;
+    const g2 = grawitacja(lot.x, lot.y, lot.t, lot.cialo);
+    lot.vx += g2.ax * dt / 2;
+    lot.vy += g2.ay * dt / 2;
+  } else {
+    const g = grawitacja(lot.x, lot.y, lot.t, lot.cialo);
+    lot.vx += (ax + g.ax) * dt;
+    lot.vy += (ay + g.ay) * dt;
+    lot.x += lot.vx * dt;
+    lot.y += lot.vy * dt;
+  }
 
-  // ---------- kontakt z Ziemią ----------
+  // ---------- kontakt z powierzchnią ----------
   const r2 = Math.hypot(lot.x, lot.y);
   if (r2 <= R) {
     const nx = lot.x / r2, ny = lot.y / r2;
@@ -359,36 +485,76 @@ function krok(lot, dt, obrot) {
       lot.vx = 0;
       lot.vy = 0;
     } else {
-      lot.stan = wyladuj(lot, Math.hypot(lot.vx, lot.vy), Math.atan2(nx, ny)) ? 'ziemia' : 'rozbita';
+      let ok = false;
+      if (lot.cialo === 'slonce') lot.powod = 'slonce';
+      else if (c.gazowa) lot.powod = 'chmury';
+      else ok = wyladuj(lot, Math.hypot(lot.vx, lot.vy), Math.atan2(nx, ny));
+      lot.stan = !ok ? 'rozbita' : lot.cialo === 'ziemia' ? 'ziemia' : 'planeta';
       lot.vx = 0;
       lot.vy = 0;
-      lot.zdarzenia.push(lot.stan === 'ziemia' ? 'ladowanie' : 'rozbicie');
+      lot.zdarzenia.push(!ok ? 'rozbicie' : lot.cialo === 'ziemia' ? 'ladowanie' : 'ladowanie-planeta');
     }
   }
 
   // ---------- kontakt z Księżycem ----------
-  const k = pozycjaKsiezyca(lot.t);
-  const dx = lot.x - k.x, dy = lot.y - k.y;
-  const dk = Math.hypot(dx, dy);
-  const nadKsiezycem = dk - SWIAT.ksiezyc.promien;
-  if (nadKsiezycem <= 0) {
-    const ok = wyladuj(lot, Math.hypot(lot.vx - k.vx, lot.vy - k.vy), Math.atan2(dx, dy));
-    lot.x = k.x + dx / dk * SWIAT.ksiezyc.promien;
-    lot.y = k.y + dy / dk * SWIAT.ksiezyc.promien;
-    lot.vx = k.vx;
-    lot.vy = k.vy;
-    lot.stan = ok ? 'ksiezyc' : 'rozbita';
-    lot.zdarzenia.push(ok ? 'ladowanie-ksiezyc' : 'rozbicie');
+  let nadKsiezycem = Infinity;
+  if (lot.cialo === 'ziemia' && lot.stan === 'lot') {
+    const k = pozycjaKsiezyca(lot.t);
+    const dx = lot.x - k.x, dy = lot.y - k.y;
+    const dk = Math.hypot(dx, dy);
+    nadKsiezycem = dk - SWIAT.ksiezyc.promien;
+    if (nadKsiezycem <= 0) {
+      const ok = wyladuj(lot, Math.hypot(lot.vx - k.vx, lot.vy - k.vy), Math.atan2(dx, dy));
+      lot.x = k.x + dx / dk * SWIAT.ksiezyc.promien;
+      lot.y = k.y + dy / dk * SWIAT.ksiezyc.promien;
+      lot.vx = k.vx;
+      lot.vy = k.vy;
+      lot.stan = ok ? 'ksiezyc' : 'rozbita';
+      lot.zdarzenia.push(ok ? 'ladowanie-ksiezyc' : 'rozbicie');
+    }
   }
 
+  // ---------- strefy wpływu: przejście do innego ciała ----------
+  if (lot.stan === 'lot') sprawdzStrefe(lot);
+
   // ---------- liczniki ----------
-  lot.wys = Math.max(0, Math.hypot(lot.x, lot.y) - R);
+  lot.wys = Math.max(0, Math.hypot(lot.x, lot.y) - cialo(lot.cialo).promien);
   if (lot.wys > 2) lot.startowal = true;
-  lot.maxWys = Math.max(lot.maxWys, lot.wys);
   lot.maxPred = Math.max(lot.maxPred, v);
-  lot.maxOdleglosc = Math.max(lot.maxOdleglosc, Math.hypot(lot.x, lot.y));
-  if (lot.wys >= SWIAT.atmosfera) lot.bylWKosmosie = true;
-  lot.najblizejKsiezyca = Math.min(lot.najblizejKsiezyca, Math.max(0, nadKsiezycem));
+  if (lot.cialo === 'ziemia') {
+    lot.maxWys = Math.max(lot.maxWys, lot.wys);
+    lot.maxOdleglosc = Math.max(lot.maxOdleglosc, Math.hypot(lot.x, lot.y));
+    if (lot.wys >= SWIAT.atmosfera) lot.bylWKosmosie = true;
+    lot.najblizejKsiezyca = Math.min(lot.najblizejKsiezyca, Math.max(0, nadKsiezycem));
+  } else {
+    const z = pozycjaWRamce('ziemia', lot.cialo, lot.t);
+    lot.maxOdleglosc = Math.max(lot.maxOdleglosc, Math.hypot(lot.x - z.x, lot.y - z.y));
+  }
+}
+
+// Gdy rakieta wylatuje ze strefy wpływu planety, leci wokół Słońca – i na odwrót
+function sprawdzStrefe(lot) {
+  if (lot.cialo === 'slonce') {
+    for (const id of KOLEJNOSC_PLANET) {
+      const p = pozycjaWUkladzie(id, lot.t);
+      if (Math.hypot(lot.x - p.x, lot.y - p.y) < PLANETY[id].soi) {
+        zmienRamke(lot, id);
+        return;
+      }
+    }
+  } else if (Math.hypot(lot.x, lot.y) > cialo(lot.cialo).soi * 1.02) {
+    zmienRamke(lot, 'slonce');
+  }
+}
+
+function zmienRamke(lot, nowa) {
+  const stara = pozycjaWRamce(lot.cialo, nowa, lot.t);   // gdzie jest stare ciało widziane z nowego
+  lot.zdarzenia.push(nowa === 'slonce' ? 'wylot:' + lot.cialo : 'przylot:' + nowa);
+  lot.x += stara.x;
+  lot.y += stara.y;
+  lot.vx += stara.vx;
+  lot.vy += stara.vy;
+  lot.cialo = nowa;
 }
 
 // Czy lądowanie jest udane: nie za szybko i rakieta nie leży na boku
@@ -407,58 +573,96 @@ function wyladuj(lot, predkosc, katPionu) {
   return true;
 }
 
-// Ile kroków fizyki zrobić w czasie dt (gra może przyspieszać czas)
+// Ile sekund może mieć jeden krok fizyki (gra może przyspieszać czas – wtedy robi wiele kroków)
 function maksymalnyKrok(lot) {
-  if (lot.ciagTeraz > 0 || lot.wys < SWIAT.atmosfera) return 0.02;
-  const k = pozycjaKsiezyca(lot.t);
-  const odKsiezyca = Math.hypot(lot.x - k.x, lot.y - k.y);
-  const odleglosc = Math.min(Math.hypot(lot.x, lot.y), odKsiezyca);
+  const stopien = lot.stopnie[0];
+  const silnikPracuje = lot.gaz > 0 && stopien.paliwo > 0 && stopien.silniki.length > 0;
+  if (lot.ciagTeraz > 0 || silnikPracuje || gestoscPowietrza(lot.wys, lot.cialo) > 0) return 0.02;
+  const c = cialo(lot.cialo);
+  const r = Math.hypot(lot.x, lot.y);
+  let odleglosc = r;
+  if (lot.cialo === 'ziemia') {
+    const k = pozycjaKsiezyca(lot.t);
+    odleglosc = Math.min(odleglosc, Math.hypot(lot.x - k.x, lot.y - k.y));
+  }
   const v = Math.max(50, Math.hypot(lot.vx, lot.vy));
-  return Math.max(0.02, Math.min(5, 0.004 * odleglosc / v));
+  let h = (0.006 * odleglosc) / v;
+  // nie przeskakujemy granicy strefy wpływu
+  if (lot.cialo === 'slonce') {
+    for (const id of KOLEJNOSC_PLANET) {
+      const p = pozycjaWUkladzie(id, lot.t);
+      const d = Math.hypot(lot.x - p.x, lot.y - p.y) - PLANETY[id].soi;
+      const vw = Math.max(50, Math.hypot(lot.vx - p.vx, lot.vy - p.vy));
+      h = Math.min(h, Math.max(2, (0.3 * d) / vw));
+    }
+  } else {
+    h = Math.min(h, Math.max(2, (0.3 * (c.soi - r)) / v));
+  }
+  return Math.max(0.02, h);
 }
 
 
 // =====================================================
 //   ORBITA I PRZEWIDYWANY TOR LOTU
 // =====================================================
-// Najwyższy i najniższy punkt lotu wokół Ziemi (wysokości w metrach). Bez Księżyca i powietrza.
-function orbita(x, y, vx, vy) {
+// Najwyższy i najniższy punkt lotu wokół ciała (wysokości nad powierzchnią, w metrach). Bez Księżyca i powietrza.
+function orbita(x, y, vx, vy, ramka = 'ziemia') {
+  const c = cialo(ramka);
   const r = Math.hypot(x, y);
   const v2 = vx * vx + vy * vy;
-  const energia = v2 / 2 - SWIAT.gm / r;
+  const energia = v2 / 2 - c.gm / r;
   const h = x * vy - y * vx;
-  const e = Math.sqrt(Math.max(0, 1 + (2 * energia * h * h) / (SWIAT.gm * SWIAT.gm)));
-  const p = (h * h) / SWIAT.gm;
-  const pe = p / (1 + e) - SWIAT.promien;
+  const e = Math.sqrt(Math.max(0, 1 + (2 * energia * h * h) / (c.gm * c.gm)));
+  const p = (h * h) / c.gm;
+  const pe = p / (1 + e) - c.promien;
   if (energia >= 0 || e >= 1) return { pe, ap: Infinity, ucieczka: true };
-  const a = -SWIAT.gm / (2 * energia);
-  return { pe, ap: a * (1 + e) - SWIAT.promien, ucieczka: false };
+  const a = -c.gm / (2 * energia);
+  return { pe, ap: a * (1 + e) - c.promien, ucieczka: false };
 }
 
-// Tor lotu bez silników na najbliższy czas: lista punktów + gdzie będzie najbliżej Księżyca
-function przewidzTor(lot, ilePunktow = 900) {
+// Tor lotu bez silników na najbliższy czas: lista punktów + gdzie będzie najbliżej Księżyca (albo planety „cel”)
+function przewidzTor(lot, ilePunktow = 900, cel = null) {
+  const ramka = lot.cialo;
+  const c = cialo(ramka);
   let { x, y, vx, vy, t } = lot;
   const punkty = [[x, y]];
   let najblizej = { odleglosc: Infinity, x: 0, y: 0, kx: 0, ky: 0 };
-  let uplynelo = 0;
+  let kat = 0;
+  const celSlonca = ramka === 'slonce' && cel && PLANETY[cel] ? cel : null;
   for (let i = 0; i < ilePunktow; i++) {
-    const k = pozycjaKsiezyca(t);
     const r = Math.hypot(x, y);
-    const dk = Math.hypot(x - k.x, y - k.y);
-    const v = Math.max(30, Math.hypot(vx - (dk < 400000 ? k.vx : 0), vy - (dk < 400000 ? k.vy : 0)));
-    const dt = Math.max(0.5, Math.min(120, 0.02 * Math.min(r, dk) / v));
-    const g = grawitacja(x, y, t);
+    let blisko = r;
+    let kx = 0, ky = 0, kvx = 0, kvy = 0, kR = 0;
+    if (ramka === 'ziemia') {
+      const k = pozycjaKsiezyca(t);
+      kx = k.x; ky = k.y; kvx = k.vx; kvy = k.vy; kR = SWIAT.ksiezyc.promien;
+    } else if (celSlonca) {
+      const k = pozycjaWUkladzie(celSlonca, t);
+      kx = k.x; ky = k.y; kvx = k.vx; kvy = k.vy; kR = PLANETY[celSlonca].promien;
+    }
+    const dk = kR ? Math.hypot(x - kx, y - ky) : Infinity;
+    if (ramka === 'ziemia') blisko = Math.min(r, dk);
+    const blizej = dk < 400000;
+    const v = Math.max(30, Math.hypot(vx - (blizej ? kvx : 0), vy - (blizej ? kvy : 0)));
+    const dt = Math.max(0.5, Math.min(ramka === 'ziemia' ? 120 : 1e5, (0.02 * blisko) / v));
+    const g = grawitacja(x, y, t, ramka);
     vx += g.ax * dt;
     vy += g.ay * dt;
+    const px = x, py = y;
     x += vx * dt;
     y += vy * dt;
     t += dt;
-    uplynelo += dt;
-    const nad = Math.hypot(x - k.x, y - k.y) - SWIAT.ksiezyc.promien;
-    if (nad < najblizej.odleglosc) najblizej = { odleglosc: nad, x, y, kx: k.x, ky: k.y };
+    kat += Math.abs(normalizujKat(Math.atan2(x, y) - Math.atan2(px, py)));
+    if (kR) {
+      const nad = Math.hypot(x - kx, y - ky) - kR;
+      if (nad < najblizej.odleglosc) najblizej = { odleglosc: nad, x, y, kx, ky };
+      if (nad < 0) break;
+      if (celSlonca && nad + kR < PLANETY[celSlonca].soi) { punkty.push([x, y]); break; }
+    }
     punkty.push([x, y]);
-    if (Math.hypot(x, y) < SWIAT.promien || nad < 0) break;
-    if (uplynelo > 40000 || Math.hypot(x, y) > 6000000) break;
+    const rn = Math.hypot(x, y);
+    if (rn < c.promien || rn > c.soi) break;
+    if (kat > 2 * Math.PI + 0.05) break;
   }
   return { punkty, najblizej };
 }
@@ -478,5 +682,5 @@ function zapasPredkosciLotu(lot) {
 
 // Żeby fizykę dało się sprawdzić poza przeglądarką (node)
 if (typeof module !== 'undefined') {
-  module.exports = { SWIAT, zbudujStopnie, policzStopnie, nowyLot, krok, nastepnyKrok, orbita, przewidzTor, maksymalnyKrok, pozycjaKsiezyca, masaLotu };
+  module.exports = { SWIAT, PLANETY, SLONCE, zbudujStopnie, policzStopnie, nowyLot, krok, nastepnyKrok, orbita, przewidzTor, maksymalnyKrok, pozycjaKsiezyca, masaLotu };
 }

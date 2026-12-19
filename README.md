@@ -340,8 +340,11 @@ Budowanie rakiet i lot w kosmos – dla małych pilotów (od 5 lat). Pomysł: Fr
 
 - W warsztacie klikasz części (zbiorniki, silniki, skrzydełka, rozdzielacze), a one doklejają się do rakiety.
 - Buźka mówi, czy rakieta się uniesie, a drabinka ☁️ ✨ 🛰️ 🌙 pokazuje, dokąd doleci.
+- Pod drabinką świecą się planety, do których rakieta doleci.
 - **START** – rakieta leci sama (autopilot). Puste kawałki odpadają same, spadochron otwiera się sam.
-- Na orbicie wybierasz: 🌙 Księżyc, 🏠 do domu albo 🌌 daleko w kosmos.
+- Na orbicie wybierasz: 🌙 Księżyc, 🏠 do domu albo 🪐 planety.
+- Cały Układ Słoneczny: autopilot czeka na dobry moment, leci wokół Słońca i poprawia kurs. Na Merkurym, Wenus i Marsie ląduje, a wokół Jowisza, Saturna, Urana i Neptuna krąży (to planety z gazu – nie da się na nich stanąć).
+- Przycisk ⏩ przyspiesza czas (w drodze między planetami nawet 200 000 razy).
 - Za misje i wysokość są monety 🪙, a za monety lepsze części.
 - Starsi piloci: strzałki sterują (autopilot się wyłącza), Spacja odrzuca stopień, Q włącza autopilota, T przyspiesza czas.
 

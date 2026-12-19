@@ -9,7 +9,8 @@
 //     skrzydełka i rozdzielacze. Na górze jest zawsze kapsuła z astronautą.
 //   - Naciskasz START, a rakieta leci sama (autopilot). Puste kawałki odpadają same,
 //     spadochron otwiera się sam.
-//   - Na orbicie wybierasz, dokąd lecisz: na Księżyc, do domu albo daleko w kosmos.
+//   - Na orbicie wybierasz, dokąd lecisz: na Księżyc, do domu albo na jedną z planet
+//     (Merkury, Wenus, Mars, Jowisz, Saturn, Uran, Neptun).
 //   - Za misje i wysokość dostajesz monety, a za monety kupujesz lepsze części.
 //   - Starsi piloci mogą sterować klawiszami (wtedy autopilot się wyłącza).
 //
@@ -17,10 +18,10 @@
 //         autopilot.js (rakieta leci sama) · rysowanie.js · dzwieki.js · gra.js (ten plik)
 
 const KLUCZ_ZAPISU = 'kosmodrom-zapis';
-const PRZYSPIESZENIA_CZASU = [1, 5, 25, 100, 500];
 const KOLORY_STOPNI = ['#ff8c42', '#4cc9f0', '#c77dff', '#3ddc97', '#ffd23f', '#ff5a5f'];
 const NAJWIECEJ_CZESCI = 24;
 const WYPOSAZENIE = { spadochron: true, nogi: true };   // kapsuła ma to zawsze
+const DOLOT_DO_ORBITY = 3100;   // ok. tyle zapasu prędkości zużywa start na orbitę (do drabinki w warsztacie)
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('lot');
@@ -85,7 +86,8 @@ function odleglosc(m) {
   m = Math.max(0, m);
   if (m < 1000) return `${Math.round(m)} m`;
   if (m < 10000) return `${liczba(m / 1000, 1)} km`;
-  return `${liczba(Math.round(m / 1000))} km`;
+  if (m < 1e9) return `${liczba(Math.round(m / 1000))} km`;
+  return `${liczba(m / 1e9, 1)} mln km`;
 }
 
 function el(tag, klasa, tekst) {
@@ -257,16 +259,24 @@ function pokazDane() {
     return w;
   }));
 
+  // ---------- planety ----------
+  const planety = KOLEJNOSC_PLANET.filter((id) => id !== 'ziemia').map((id) => ({ id, ...PLANETY[id], dv: DOLOT_DO_ORBITY + NA_PLANETE[id] }));
+  const rzad = $('planety-warsztat');
+  rzad.replaceChildren(...planety.map((p) => {
+    const sp = el('span', 'planeta' + (ok && dv >= p.dv ? ' doleci' : ''), p.ikona);
+    sp.title = p.nazwa;
+    return sp;
+  }));
+
   // ---------- rady ----------
   const uwagi = [];
   wynik.forEach((w, n) => {
     if (n > 0 && w.maPaliwo && !w.maSilnik && !stopnie[n].kapsula) uwagi.push(`🔥 Kawałek ${n + 1} ma paliwo, ale nie ma silnika.`);
   });
   if (zapis.projekt.length && !zapis.projekt.includes('statecznik')) uwagi.push('🪁 Bez skrzydełek rakieta się chwieje.');
-  if (ok && dv < CELE[CELE.length - 1].dv) {
-    const nastepny = CELE.find((c) => dv < c.dv);
-    uwagi.push(`💡 Żeby dolecieć do celu ${nastepny.ikona}, doklej więcej paliwa albo mocniejszy silnik.`);
-  }
+  const wszystkieCele = [...CELE, ...planety.map((p) => ({ ikona: p.ikona, dv: p.dv }))].sort((a, b) => a.dv - b.dv);
+  const nastepny = wszystkieCele.find((c) => dv < c.dv);
+  if (ok && nastepny) uwagi.push(`💡 Żeby dolecieć do celu ${nastepny.ikona}, doklej więcej paliwa albo mocniejszy silnik.`);
   $('uwagi').replaceChildren(...uwagi.map((u) => el('div', 'uwaga', u)));
   $('przycisk-start').disabled = !(zapis.projekt.length && dolny.maSilnik && dolny.maPaliwo);
 }
@@ -417,18 +427,39 @@ function wlaczAutopilota() {
   odswiezPrzyciski();
 }
 
+let pokazPlanety = false;     // czy na orbicie widać przyciski z planetami
+
 function wybierz(cel) {
   if (!lot || ap.etap !== 'na-orbicie') return;
-  const mozna = coMozna(lot);
-  if ((cel === 'ksiezyc' && !mozna.ksiezyc) || (cel === 'daleko' && !mozna.daleko)) {
-    napis('⛽ Za mało paliwa! Zbuduj większą rakietę.', 3, '#ffd23f');
-    Dzwiek.klik();
+  Dzwiek.klik();
+  if (cel === 'planety' || cel === 'wstecz') {
+    pokazPlanety = cel === 'planety';
+    odswiezPrzyciski();
     return;
   }
-  Dzwiek.klik();
+  const mozna = coMozna(lot);
+  if ((cel === 'ksiezyc' && !mozna.ksiezyc) || (PLANETY[cel] && !mozna.planety[cel])) {
+    napis('⛽ Za mało paliwa! Zbuduj większą rakietę.', 3, '#ffd23f');
+    return;
+  }
   wybierzCel(lot, ap, cel);
-  napis(cel === 'ksiezyc' ? 'Lecimy na Księżyc! 🌙' : cel === 'dom' ? 'Wracamy do domu! 🏠' : 'Lecimy daleko w kosmos! 🌌', 2.5, '#ffe81f');
+  pokazPlanety = false;
+  if (cel === 'ksiezyc') napis('Lecimy na Księżyc! 🌙', 2.5, '#ffe81f');
+  else if (cel === 'dom') napis('Wracamy do domu! 🏠', 2.5, '#ffe81f');
+  else napis(`Lecimy ${PLANETY[cel].doCelu}! ${PLANETY[cel].ikona}`, 2.5, '#ffe81f');
   odswiezPrzyciski();
+}
+
+// Przyciski z planetami (robimy je raz, z listy planet)
+for (const id of KOLEJNOSC_PLANET) {
+  if (id === 'ziemia') continue;
+  const p = PLANETY[id];
+  const b = el('button');
+  b.type = 'button';
+  b.dataset.cel = id;
+  b.append(el('span', '', p.ikona), p.nazwa);
+  b.addEventListener('click', () => wybierz(id));
+  $('lista-planet').append(b);
 }
 
 // Przycisk ⏩: każde kliknięcie – szybciej, a po najszybszym znowu normalnie
@@ -444,7 +475,7 @@ function przelaczCzas() {
   Dzwiek.klik();
   const autopilotChce = ap.etap === 'reczny' ? 0 : ap.przyspieszenie;
   const ile = PRZYSPIESZENIA_CZASU[Math.min(najwiecej, Math.max(przyspieszenieGracza, autopilotChce))];
-  napis(ile === 1 ? '▶️ Normalnie' : `⏩ ${ile} razy szybciej!`, 1.5, '#4cc9f0');
+  napis(ile === 1 ? '▶️ Normalnie' : `⏩ ${liczba(ile)} razy szybciej!`, 1.5, '#4cc9f0');
 }
 
 // Na przycisku widać, ile razy szybciej leci teraz czas
@@ -453,7 +484,7 @@ function pokazPrzyspieszenie(mnoznik) {
   if (mnoznik === pokazanePrzyspieszenie) return;
   pokazanePrzyspieszenie = mnoznik;
   const b = document.querySelector('#sterowanie [data-akcja="czas"]');
-  b.textContent = mnoznik === 1 ? '⏩' : `⏩ ×${mnoznik}`;
+  b.textContent = mnoznik === 1 ? '⏩' : `⏩ ×${liczba(mnoznik)}`;
   b.classList.toggle('wlaczony', mnoznik > 1);
 }
 
@@ -475,11 +506,14 @@ function odswiezPrzyciski() {
   document.querySelector('#sterowanie [data-akcja="czas"]').classList.toggle('ukryty', lot.stan !== 'lot');
   const wybor = $('wybor-celu');
   const naOrbicie = ap.etap === 'na-orbicie' && lot.stan === 'lot';
-  wybor.classList.toggle('ukryty', !naOrbicie);
+  if (!naOrbicie) pokazPlanety = false;
+  wybor.classList.toggle('ukryty', !naOrbicie || pokazPlanety);
+  $('wybor-planety').classList.toggle('ukryty', !naOrbicie || !pokazPlanety);
   if (naOrbicie) {
     const mozna = coMozna(lot);
     wybor.querySelector('[data-cel="ksiezyc"]').classList.toggle('brak-paliwa', !mozna.ksiezyc);
-    wybor.querySelector('[data-cel="daleko"]').classList.toggle('brak-paliwa', !mozna.daleko);
+    wybor.querySelector('[data-cel="planety"]').classList.toggle('brak-paliwa', !Object.values(mozna.planety).some(Boolean));
+    for (const b of $('lista-planet').children) b.classList.toggle('brak-paliwa', !mozna.planety[b.dataset.cel]);
   }
   document.querySelector('#sterowanie [data-akcja="autopilot"]').classList.toggle('ukryty', ap.etap !== 'reczny' || lot.stan !== 'lot');
   document.querySelector('#sterowanie [data-akcja="dzwiek"]').textContent = Dzwiek.wyciszone ? '🔇' : '🔊';
@@ -487,17 +521,22 @@ function odswiezPrzyciski() {
 
 // ---------- misje ----------
 function sprawdzMisje() {
-  const o = orbita(lot.x, lot.y, lot.vx, lot.vy);
+  const o = orbita(lot.x, lot.y, lot.vx, lot.vy, lot.cialo);
   const warunki = {
     start: lot.maxWys >= 500,
     chmury: lot.maxWys >= 4000,
     kosmos: lot.bylWKosmosie,
     powrot: lot.bylWKosmosie && lot.stan === 'ziemia',
-    orbita: lot.stan === 'lot' && !o.ucieczka && o.pe >= SWIAT.atmosfera,
+    orbita: lot.stan === 'lot' && lot.cialo === 'ziemia' && !o.ucieczka && o.pe >= SWIAT.atmosfera,
     ksiezyc: lot.najblizejKsiezyca <= 200000,
     ladowanie: lot.stan === 'ksiezyc',
     daleko: lot.maxOdleglosc >= 4000000,
   };
+  // planety: na skalistych lądujemy, wokół gazowych krążymy
+  for (const id of KOLEJNOSC_PLANET) {
+    if (id === 'ziemia' || lot.cialo !== id) continue;
+    warunki[id] = PLANETY[id].gazowa ? lot.stan === 'lot' && !o.ucieczka && o.pe > 0 : lot.stan === 'planeta';
+  }
   for (const m of MISJE) {
     if (zapis.misje[m.id] || !warunki[m.id]) continue;
     zapis.misje[m.id] = true;
@@ -513,10 +552,19 @@ function sprawdzMisje() {
 function obsluzZdarzenia() {
   for (const w of ap.odrzucone) dodajSzczatki(w);
   ap.odrzucone.length = 0;
+  const cel = PLANETY[ap.cel];
   for (const z of ap.zdarzenia) {
     if (z === 'orbita') napis('Jesteśmy na orbicie! 🛰️ Dokąd lecimy?', 4, '#ffe81f');
-    else if (z === 'za-malo-paliwa') napis('⛽ Paliwo się skończyło – wracamy na Ziemię', 3.5, '#ffd23f');
-    else if (z === 'minelismy') napis('Minęliśmy Księżyc 😮', 3, '#ffd23f');
+    else if (z === 'za-malo-paliwa') napis(lot.cialo === 'ziemia' ? '⛽ Paliwo się skończyło – wracamy na Ziemię' : '⛽ Paliwo się skończyło!', 3.5, '#ffd23f');
+    else if (z === 'minelismy') {
+      napis(cel ? `Minęliśmy ${cel.dopelniacz} 😮` : 'Minęliśmy Księżyc 😮', 3, '#ffd23f');
+      if (ap.etap === 'odlot') koniecZa = 3;
+    } else if (z === 'odlot-planeta' && cel) napis(`🔥 Lecimy ${cel.doCelu}!`, 3, '#ffe81f');
+    else if (z === 'orbita-planety' && cel) {
+      Dzwiek.sukces();
+      napis(`Krążymy wokół ${cel.dopelniacz}! ${cel.ikona}`, 4, '#3ddc97');
+      koniecZa = 4;
+    }
   }
   ap.zdarzenia.length = 0;
   for (const z of lot.zdarzenia) {
@@ -531,10 +579,22 @@ function obsluzZdarzenia() {
       Dzwiek.ladowanie();
       napis('Jesteśmy na Księżycu! 🌙', 3, '#3ddc97');
       koniecZa = 2.5;
+    } else if (z === 'ladowanie-planeta') {
+      Dzwiek.ladowanie();
+      napis(`Jesteśmy na ${PLANETY[lot.cialo].miejscownik}! ${PLANETY[lot.cialo].ikona}`, 3, '#3ddc97');
+      koniecZa = 2.5;
     } else if (z === 'rozbicie') {
       Dzwiek.wybuch();
       wybuch(lot.x, lot.y);
       koniecZa = 2.2;
+    } else if (z.startsWith('wylot:') || z.startsWith('przylot:')) {
+      // inna strefa wpływu = inne współrzędne: stare kawałki i dym znikają
+      szczatki = [];
+      czastki = [];
+      tor = { punkty: [], najblizej: { odleglosc: Infinity } };
+      torZa = 0;
+      if (z === 'wylot:ziemia') napis('Pa, pa, Ziemio! 👋 Lecimy między planety', 3.5, '#ffe81f');
+      else if (z.startsWith('przylot:') && PLANETY[lot.cialo] && lot.cialo !== 'ziemia') napis(`Jesteśmy przy ${PLANETY[lot.cialo].miejscownik}! ${PLANETY[lot.cialo].ikona}`, 3.5, '#ffe81f');
     }
   }
   lot.zdarzenia.length = 0;
@@ -575,7 +635,7 @@ function aktualizujLot(dt) {
   let zostalo = dt * mnoznik;
   let ile = 0;
   let bylCiag = lot.ciagTeraz > 0;
-  while (zostalo > 1e-9 && lot.stan === 'lot' && ile < 3000) {
+  while (zostalo > 1e-9 && lot.stan === 'lot' && ile < 20000) {
     prowadz(lot, ap);
     const h = Math.min(zostalo, maksymalnyKrok(lot));
     krok(lot, h, obrot);
@@ -590,18 +650,16 @@ function aktualizujLot(dt) {
   lot.przyspieszenieTeraz = mnoznik;
   pokazPrzyspieszenie(mnoznik);
 
-  // odlecieliśmy bardzo daleko – koniec lotu
-  if (lot.stan === 'lot' && lot.maxOdleglosc > 4200000 && koniecZa === null) koniecZa = 2;
-
   // tor lotu na mapie
   torZa -= dt;
   if (torZa <= 0 && lot.stan === 'lot' && lot.startowal) {
-    tor = przewidzTor(lot);
+    tor = przewidzTor(lot, 900, ap.cel);
     torZa = 0.25;
   }
 
   // dym z silnika (tylko w powietrzu)
-  if (lot.ciagTeraz > 0 && lot.wys < 35000 && mnoznik === 1) {
+  const wPowietrzu = gestoscPowietrza(lot.wys, lot.cialo) > 0;
+  if (lot.ciagTeraz > 0 && wPowietrzu && mnoznik === 1) {
     const ile = Math.ceil(lot.ciagTeraz * 2);
     for (let i = 0; i < ile; i++) {
       czastki.push({
@@ -618,12 +676,13 @@ function aktualizujLot(dt) {
     c.y += c.vy * dt;
     // dym nie wchodzi pod ziemię – rozpływa się po niej
     const r = Math.hypot(c.x, c.y);
-    if (r < SWIAT.promien) {
-      c.x *= SWIAT.promien / r;
-      c.y *= SWIAT.promien / r;
-      const vr = (c.vx * c.x + c.vy * c.y) / SWIAT.promien;
-      c.vx -= vr * c.x / SWIAT.promien * 1.3;
-      c.vy -= vr * c.y / SWIAT.promien * 1.3;
+    const Rc = cialo(lot.cialo).promien;
+    if (r < Rc) {
+      c.x *= Rc / r;
+      c.y *= Rc / r;
+      const vr = (c.vx * c.x + c.vy * c.y) / Rc;
+      c.vx -= vr * c.x / Rc * 1.3;
+      c.vy -= vr * c.y / Rc * 1.3;
     }
     c.vx *= 1 - 0.8 * dt;
     c.vy *= 1 - 0.8 * dt;
@@ -634,8 +693,8 @@ function aktualizujLot(dt) {
 
   // odrzucone kawałki spadają
   for (const s of szczatki) {
-    const g = grawitacja(s.x, s.y, lot.t);
-    const rho = gestoscPowietrza(Math.hypot(s.x, s.y) - SWIAT.promien);
+    const g = grawitacja(s.x, s.y, lot.t, lot.cialo);
+    const rho = gestoscPowietrza(Math.hypot(s.x, s.y) - cialo(lot.cialo).promien, lot.cialo);
     const v = Math.hypot(s.vx, s.vy);
     const hamowanie = Math.min(0.9, rho * v * 0.003 * dt * mnoznik);
     s.vx = (s.vx + g.ax * dt * mnoznik) * (1 - hamowanie);
@@ -644,11 +703,11 @@ function aktualizujLot(dt) {
     s.y += s.vy * dt * mnoznik;
     s.kat += s.obrot * dt;
     s.wiek += dt * mnoznik;
-    if (Math.hypot(s.x, s.y) < SWIAT.promien) s.wiek = 1e9;
+    if (Math.hypot(s.x, s.y) < cialo(lot.cialo).promien || mnoznik > 500) s.wiek = 1e9;
   }
   szczatki = szczatki.filter((s) => s.wiek < 120);
 
-  Dzwiek.silnik(mnoznik > 5 ? lot.ciagTeraz * 0.5 : lot.ciagTeraz, lot.wys > SWIAT.atmosfera * 0.6);
+  Dzwiek.silnik(mnoznik > 5 ? lot.ciagTeraz * 0.5 : lot.ciagTeraz, !wPowietrzu);
 
   if (koniecZa !== null) {
     koniecZa -= dt;
@@ -671,7 +730,8 @@ function pokazKoniec() {
   zapisz();
 
   let obrazek = '🚀', tytul = 'Koniec lotu', opis = '';
-  const o = orbita(lot.x, lot.y, lot.vx, lot.vy);
+  const o = orbita(lot.x, lot.y, lot.vx, lot.vy, lot.cialo);
+  const p = PLANETY[lot.cialo];
   if (lot.stan === 'ziemia') {
     obrazek = '🎉';
     tytul = 'Udane lądowanie!';
@@ -680,15 +740,29 @@ function pokazKoniec() {
     obrazek = '🌙';
     tytul = 'Jesteś na Księżycu!';
     opis = 'Astronauta wychodzi z rakiety i wbija flagę! 🚩';
+  } else if (lot.stan === 'planeta') {
+    obrazek = p.ikona;
+    tytul = `Jesteś na ${p.miejscownik}!`;
+    opis = lot.cialo === 'wenus' ? 'Gorąco tu i żółto od chmur! Astronauta wbija flagę 🚩'
+      : lot.cialo === 'mars' ? 'Wszędzie czerwony piasek! Astronauta wbija flagę 🚩'
+      : 'Astronauta wychodzi z rakiety i wbija flagę! 🚩';
   } else if (lot.stan === 'rozbita') {
     obrazek = '😅';
-    tytul = 'Ups! Twarde lądowanie';
+    tytul = lot.powod === 'chmury' ? 'Ups! Wpadłeś w chmury' : 'Ups! Twarde lądowanie';
     opis = 'Nic się nie stało – astronauta ma poduszkę i jest cały! Następnym razem weź więcej paliwa.';
-  } else if (lot.stan === 'lot' && (o.ucieczka || lot.maxOdleglosc > 4000000)) {
+  } else if (lot.stan === 'lot' && p && p.gazowa && !o.ucieczka) {
+    obrazek = p.ikona;
+    tytul = `Krążysz wokół ${p.dopelniacz}!`;
+    opis = p.pierscienie ? 'Z okienka widać wielkie pierścienie! 💫' : 'Z okienka widać wielkie chmury i burze! ⛈️';
+  } else if (lot.stan === 'lot' && lot.cialo === 'slonce') {
+    obrazek = '🌌';
+    tytul = 'Lecisz między planetami';
+    opis = 'Kapsuła leci dalej wokół Słońca ☀️';
+  } else if (lot.stan === 'lot' && lot.cialo === 'ziemia' && o.ucieczka) {
     obrazek = '🌌';
     tytul = 'Pa, pa, Ziemio!';
     opis = 'Kapsuła leci daleko w kosmos, między gwiazdy!';
-  } else if (lot.stan === 'lot' && o.pe >= SWIAT.atmosfera) {
+  } else if (lot.stan === 'lot' && lot.cialo === 'ziemia' && o.pe >= SWIAT.atmosfera) {
     obrazek = '🛰️';
     tytul = 'Kapsuła krąży wokół Ziemi';
     opis = 'Zostawiasz ją na orbicie jak satelitę.';
@@ -716,6 +790,22 @@ function pokazKoniec() {
 // =====================================================
 //   RYSOWANIE KLATKI
 // =====================================================
+// Najbliższe ciało (do kamery i wskaźnika wysokości): { id, x, y, wys }
+function najblizszeCialo() {
+  const ramka = lot.cialo;
+  const kandydaci = [ramka];
+  if (ramka === 'ziemia') kandydaci.push('ksiezyc');
+  if (ramka === 'slonce') kandydaci.push(...KOLEJNOSC_PLANET);
+  let naj = null;
+  for (const id of kandydaci) {
+    const p = id === ramka ? { x: 0, y: 0 } : pozycjaWRamce(id, ramka, lot.t);
+    const R = id === 'ksiezyc' ? SWIAT.ksiezyc.promien : cialo(id).promien;
+    const wys = Math.hypot(lot.x - p.x, lot.y - p.y) - R;
+    if (!naj || wys < naj.wys) naj = { id, x: p.x, y: p.y, wys };
+  }
+  return naj;
+}
+
 function ustawKamere(W, H) {
   kamera.W = W;
   kamera.H = H;
@@ -727,29 +817,65 @@ function ustawKamere(W, H) {
     kamera.cy = H * 0.5;
     return;
   }
-  const k = pozycjaKsiezyca(lot.t);
-  const nadKsiezycem = Math.hypot(lot.x - k.x, lot.y - k.y) - SWIAT.ksiezyc.promien;
-  const wysokosc = Math.min(lot.wys, nadKsiezycem);
-  // powierzchnia (Ziemi albo Księżyca) jest zawsze ok. 30% ekranu pod rakietą
-  kamera.s = Math.max(1e-6, Math.min(80, ((H * 0.3) / (wysokosc + 25)) * zoomGracza));
-  const katZiemi = Math.atan2(lot.x, lot.y);
-  const katKsiezyca = Math.atan2(lot.x - k.x, lot.y - k.y);
-  const blisko = Math.min(1, Math.max(0, (400000 - nadKsiezycem) / 250000));
-  kamera.kat = katZiemi + normalizujKat(katKsiezyca - katZiemi) * blisko;
+  const naj = najblizszeCialo();
+  // powierzchnia najbliższego ciała jest zawsze ok. 30% ekranu pod rakietą
+  kamera.s = Math.max(1e-12, Math.min(80, ((H * 0.3) / (naj.wys + 25)) * zoomGracza));
+  if (lot.cialo === 'ziemia') {
+    const k = pozycjaKsiezyca(lot.t);
+    const nadKsiezycem = Math.hypot(lot.x - k.x, lot.y - k.y) - SWIAT.ksiezyc.promien;
+    const katZiemi = Math.atan2(lot.x, lot.y);
+    const katKsiezyca = Math.atan2(lot.x - k.x, lot.y - k.y);
+    const blisko = Math.min(1, Math.max(0, (400000 - nadKsiezycem) / 250000));
+    kamera.kat = katZiemi + normalizujKat(katKsiezyca - katZiemi) * blisko;
+  } else {
+    // „góra” ekranu to kierunek od najbliższego ciała (zmienia się płynnie)
+    const cel = Math.atan2(lot.x - naj.x, lot.y - naj.y);
+    kamera.kat = normalizujKat(kamera.kat + normalizujKat(cel - kamera.kat) * 0.08);
+  }
   kamera.x = lot.x;
   kamera.y = lot.y;
   kamera.cy = H * 0.58;
 }
 
+// Kolor nieba zależy od tego, nad czym lecimy
+function niebo() {
+  const c = cialo(lot.cialo);
+  if (c.niebo && c.atmosfera) {
+    const wys = lot.wys;
+    return { wys, kolory: c.niebo, grubosc: c.atmosfera, wysGwiazd: wys * (SWIAT.atmosfera / c.atmosfera) };
+  }
+  return { wys: 1e12, kolory: ['#02030a', '#05061a'], grubosc: 1, wysGwiazd: 1e12 };
+}
+
 function rysujScene(W, H) {
   const wLocie = lot && ekran !== 'warsztat';
-  const wys = wLocie ? lot.wys : 0;
-  rysujNiebo(ctx, W, H, wys);
-  rysujGwiazdy(ctx, W, H, wys, kamera.kat, czasGry);
-  rysujKsiezyc(ctx, kamera, wLocie ? lot.t : 0);
-  rysujZiemie(ctx, kamera);
-  if (wys < 25000) rysujChmury(ctx, kamera);
-  rysujWyrzutnie(ctx, kamera);
+  const ramka = wLocie ? lot.cialo : 'ziemia';
+  const t = wLocie ? lot.t : 0;
+  const n = wLocie ? niebo() : { wys: 0, kolory: PLANETY.ziemia.niebo, grubosc: SWIAT.atmosfera, wysGwiazd: 0 };
+  rysujNiebo(ctx, W, H, n.wys, n.kolory, n.grubosc);
+  rysujGwiazdy(ctx, W, H, n.wysGwiazd, kamera.kat, czasGry);
+  const sl = pozycjaWRamce('slonce', ramka, t);
+  rysujSlonce(ctx, kamera, sl.x, sl.y);
+  const podpisy = [['☀️ Słońce', sl.x, sl.y, SLONCE.promien]];
+  for (const id of KOLEJNOSC_PLANET) {
+    const p = id === ramka ? { x: 0, y: 0 } : pozycjaWRamce(id, ramka, t);
+    if (id === 'ziemia') {
+      // Ziemię i Księżyc rysujemy „z przesuniętej kamery” – jakby Ziemia była w środku świata
+      const kamZ = { ...kamera, x: kamera.x - p.x, y: kamera.y - p.y };
+      rysujKsiezyc(ctx, kamZ, t);
+      rysujZiemie(ctx, kamZ);
+      if (ramka === 'ziemia') {
+        if (n.wys < 25000) rysujChmury(ctx, kamZ);
+        rysujWyrzutnie(ctx, kamZ);
+      }
+      const k = pozycjaKsiezyca(t);
+      podpisy.push(['🌙 Księżyc', p.x + k.x, p.y + k.y, SWIAT.ksiezyc.promien]);
+    } else {
+      rysujPlanete(ctx, kamera, id, p.x, p.y);
+    }
+    podpisy.push([`${PLANETY[id].ikona} ${PLANETY[id].nazwa}`, p.x, p.y, PLANETY[id].promien]);
+  }
+  if (wLocie && lot.wys > 100000) for (const [tekst, x, y, R] of podpisy) podpiszCialo(ctx, kamera, tekst, x, y, R);
 }
 
 function rysujCzastki(skalaRakiety) {
@@ -800,7 +926,7 @@ function rysujLot(W, H) {
     ustawLokalnie(ctx, kamera, lot.x, lot.y, lot.kat);
     rysujRakiete(ctx, listaCzesciLotu(), lot.dodatki, sr, {
       plomien: lot.ciagTeraz,
-      proznia: lot.wys > SWIAT.atmosfera * 0.5,
+      proznia: gestoscPowietrza(lot.wys, lot.cialo) < 0.3,
       czas: czasGry,
       spadochron: lot.spadochron,
     });
@@ -823,6 +949,7 @@ function coSieDzieje() {
   if (lot.stan === 'start') return '👇 Naciśnij START!';
   if (lot.stan !== 'lot') return '';
   const vr = (lot.x * lot.vx + lot.y * lot.vy) / Math.hypot(lot.x, lot.y);
+  const p = PLANETY[ap.cel];
   switch (ap.etap) {
     case 'wznoszenie': return '🚀 Lecimy w górę!';
     case 'do-szczytu': return '⬆️ Coraz wyżej…';
@@ -832,14 +959,23 @@ function coSieDzieje() {
     case 'ksiezyc-odpal': return '🔥 Lecimy na Księżyc!';
     case 'do-ksiezyca': return '🌙 W drodze na Księżyc…';
     case 'hamowanie': return '🔥 Hamujemy!';
-    case 'ladowanie': return '👀 Lądujemy na Księżycu…';
+    case 'ladowanie': return p ? `👀 Lądujemy na ${p.miejscownik}…` : '👀 Lądujemy na Księżycu…';
     case 'powrot': return '🏠 Wracamy do domu!';
-    case 'daleko': return '🌌 Lecimy daleko!';
-    case 'odlot': return '👋 Pa, pa, Ziemio!';
+    case 'odlot': return '🌌 Lecimy między planetami';
     case 'reczny': return '🕹️ Sterujesz sam';
     case 'opadanie':
       if (lot.spadochron === 'otwarty') return '🪂 Spadochron!';
+      if (lot.cialo !== 'ziemia' && PLANETY[lot.cialo]) return `⬇️ Spadamy ${PLANETY[lot.cialo].doCelu}…`;
       return vr > 0 ? '⬆️ Jeszcze trochę w górę…' : '⬇️ Spadamy na Ziemię…';
+    case 'planeta-czekaj': return `⏳ Czekamy, aż ${p.nazwa} będzie blisko…`;
+    case 'planeta-celuj': return `🎯 Celujemy w ${p.dopelniacz}…`;
+    case 'planeta-odpal': return `🔥 Lecimy ${p.doCelu}!`;
+    case 'planeta-wylot': return '👋 Uciekamy od Ziemi…';
+    case 'planeta-poprawka': return '🎯 Mała poprawka kursu';
+    case 'planeta-lot': return `🚀 W drodze ${p.doCelu}…`;
+    case 'planeta-przy': return `${p.ikona} ${p.nazwa} coraz bliżej!`;
+    case 'planeta-orbita': return `🔥 Hamujemy przy ${p.miejscownik}!`;
+    case 'krazy': return `${p.ikona} Krążymy wokół ${p.dopelniacz}!`;
     default: return '';
   }
 }
@@ -884,6 +1020,41 @@ function rysujDrabinke(x, y, wys) {
   ctx.textBaseline = 'alphabetic';
 }
 
+// Pasek podróży na planetę: 🌍 na dole, planeta na górze, rakietka pośrodku
+function rysujPodroz(x, y, p) {
+  const h = Math.min(320, kamera.H - y - 140);
+  if (h < 140) return;
+  let ile = 0;
+  if (lot.cialo === p.id || lot.stan !== 'lot') ile = 1;
+  else if (lot.cialo === 'slonce') {
+    const koniec = ap.tPrzylotu || ap.tOdlotu + ap.czasLotu;
+    ile = Math.min(0.97, Math.max(0.05, (lot.t - ap.tOdlotu) / Math.max(1, koniec - ap.tOdlotu)));
+  }
+  panel(x, y, 64, h + 24);
+  ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(x + 32, y + 26);
+  ctx.lineTo(x + 32, y + h - 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = '26px "Segoe UI Emoji", sans-serif';
+  ctx.fillText(p.ikona, x + 32, y + 16);
+  ctx.fillText('🌍', x + 32, y + h + 8);
+  const yr = y + h - 2 - ile * (h - 28);
+  ctx.fillStyle = '#ffe81f';
+  ctx.beginPath();
+  ctx.arc(x + 32, yr, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = '16px "Segoe UI Emoji", sans-serif';
+  ctx.fillText('🚀', x + 32, yr);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+}
+
 function rysujWskazniki(W, H) {
   // ---------- wysokość i paliwo ----------
   const x = 12, y = 12, w = Math.min(230, W * 0.4);
@@ -892,10 +1063,13 @@ function rysujWskazniki(W, H) {
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffffff';
   ctx.font = `bold ${Math.min(30, w / 7)}px "Segoe UI", sans-serif`;
-  // blisko Księżyca pokazujemy wysokość nad Księżycem
-  const k = pozycjaKsiezyca(lot.t);
-  const nadKsiezycem = Math.hypot(lot.x - k.x, lot.y - k.y) - SWIAT.ksiezyc.promien;
-  const wysokoscTeraz = nadKsiezycem < 300000 ? `🌙 ${odleglosc(nadKsiezycem)}` : `⬆️ ${odleglosc(lot.wys)}`;
+  // wysokość nad najbliższym ciałem (a w drodze między planetami – dokąd lecimy)
+  const naj = najblizszeCialo();
+  const celPlaneta = PLANETY[ap.cel];
+  let wysokoscTeraz;
+  if (lot.cialo === 'slonce' && celPlaneta) wysokoscTeraz = `➡️ ${celPlaneta.ikona} ${celPlaneta.nazwa}`;
+  else if (naj.id === 'ziemia') wysokoscTeraz = `⬆️ ${odleglosc(naj.wys)}`;
+  else wysokoscTeraz = `${naj.id === 'ksiezyc' ? '🌙' : cialo(naj.id).ikona} ${odleglosc(naj.wys)}`;
   ctx.fillText(wysokoscTeraz, x + 12, y + 38);
   // paliwo w całej rakiecie
   let paliwo = 0, paliwoMax = 0;
@@ -912,11 +1086,12 @@ function rysujWskazniki(W, H) {
     ctx.fill();
   }
 
-  rysujDrabinke(x, y + 104, Math.max(lot.wys, lot.stan === 'ksiezyc' ? 1e9 : 0));
+  if (celPlaneta && ap.tOdlotu !== undefined) rysujPodroz(x, y + 104, celPlaneta);
+  else if (lot.cialo === 'ziemia') rysujDrabinke(x, y + 104, Math.max(lot.wys, lot.stan === 'ksiezyc' ? 1e9 : 0));
 
-  // ---------- mapa ----------
-  const pm = Math.min(90, W * 0.15, H * 0.16);
-  rysujMape(ctx, W - pm - 18, pm + 18, pm, lot, tor);
+  // ---------- mapa (w drodze między planetami – większa) ----------
+  const pm = Math.min(lot.cialo === 'slonce' ? 150 : 90, W * (lot.cialo === 'slonce' ? 0.2 : 0.15), H * (lot.cialo === 'slonce' ? 0.25 : 0.16));
+  rysujMape(ctx, W - pm - 18, pm + 18, pm, lot, tor, ap.cel);
 
   // ---------- co się dzieje (duży napis) ----------
   const tekst = coSieDzieje();
@@ -1005,7 +1180,7 @@ window.addEventListener('keydown', (e) => {
       }
     } else if (e.code === 'Digit1') wybierz('ksiezyc');
     else if (e.code === 'Digit2') wybierz('dom');
-    else if (e.code === 'Digit3') wybierz('daleko');
+    else if (e.code === 'Digit3') wybierz('planety');
     else if (e.code === 'KeyQ') wlaczAutopilota();
     else if (e.code === 'KeyR' || e.code === 'KeyF') {
       przejmijSterowanie();
