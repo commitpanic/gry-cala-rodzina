@@ -24,6 +24,7 @@ Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przegląd
 | 🏗️ Wieżowiec | `wiezowiec/` | Kuba |
 | 🔧 Serwis Helenki | `serwis/` | Hela |
 | 🎄 Choinka Helenki | `choinka/` | Hela |
+| 🧩 Puzzle Helenki | `puzzle/` | Hela |
 
 ### Jak dodać nową grę
 
@@ -461,3 +462,26 @@ Robisz własne bombki, a potem ubierasz nimi choinkę. Nie ma pośpiechu i nie d
 | `M` | wycisz dźwięk i mowę |
 
 Kształty, kolory, łańcuchy i melodię zmienisz w `choinka/ozdoby.js`. Zapis: `localStorage` pod kluczem `choinka-helenki-zapis`.
+
+## 🧩 Puzzle Helenki
+
+Układasz puzzle z superbohaterami i kotkami. Kiedy obrazek jest gotowy, ożywa! Nie ma pośpiechu i nie da się przegrać. Wszyscy bohaterowie są wymyśleni przez nas. Pomysł: Hela.
+
+**Obrazki:** Superświetlik Błysk, Kocia latarnia, Superlama Pompon, Kotka Pianka, Koci balon i Kotek Kometek.
+
+1. Wybierasz obrazek, a potem liczbę kawałków: 4, 6, 12, 20 albo 30. Za każdą liczbę jest osobna gwiazdka.
+2. Przeciągasz kawałki na planszę. Dobry kawałek sam wskakuje na miejsce, a zły wraca na tacę.
+3. Nie wiesz, gdzie pasuje? Stuknij w kawałek, a jego miejsce zaświeci. Oko u góry pokazuje na chwilę cały obrazek.
+
+- **Moje zdjęcie** (aparat): puzzle z własnego zdjęcia albo rysunku. Zdjęcie zostaje w przeglądarce na tym urządzeniu, gra nigdzie go nie wysyła.
+- Gra pamięta ostatnią niedokończoną układankę: wybierz ten sam obrazek i tyle samo kawałków, żeby układać dalej.
+
+| Sterowanie | Co robi |
+|---|---|
+| palec / myszka | przeciąga kawałki |
+| `1` – `7` | wybór obrazka albo liczby kawałków |
+| `Spacja` / `Enter` | pokaż cały obrazek, a na końcu: następny |
+| `Esc` / `Q` | powrót / do menu gier |
+| `M` | wycisz dźwięk i mowę |
+
+Nowy obrazek dopiszesz w `puzzle/obrazki.js`, a liczby kawałków zmienisz w `PODZIALY` w `puzzle/gra.js`. Zapis: `localStorage` pod kluczami `puzzle-helenki-zapis` i `puzzle-helenki-zdjecie`.

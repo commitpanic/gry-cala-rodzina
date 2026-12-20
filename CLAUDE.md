@@ -10,7 +10,7 @@ Autorzy: **Seweryn, Franek, Hela, Kuba**. Przy każdej nowej grze zapytaj, kto j
 2. `README.md`: wiersz w tabeli „Kto co zrobił”.
 3. Komentarz na górze `gra.js`: `// Pomysł: Imię`.
 
-Gry przeniesione z repo `commitpanic/seweryn` (9 pierwszych) zrobił Seweryn. „Gwiezdny Oddział” (`gwiezdny-oddzial/`, z folderu `D:\DEV\Franek`) zrobił Franek. „Kosmodrom” (`rakiety/`, budowanie rakiet, dla 5-latków – z autopilotem i lotami na planety Układu Słonecznego) też zrobił Franek. „Serwis Helenki” (`serwis/`, naprawianie aut) to pierwsza gra Heli. „Choinka Helenki” (`choinka/`, robienie bombek i ubieranie choinki) to druga gra Heli.
+Gry przeniesione z repo `commitpanic/seweryn` (9 pierwszych) zrobił Seweryn. „Gwiezdny Oddział” (`gwiezdny-oddzial/`, z folderu `D:\DEV\Franek`) zrobił Franek. „Kosmodrom” (`rakiety/`, budowanie rakiet, dla 5-latków – z autopilotem i lotami na planety Układu Słonecznego) też zrobił Franek. „Serwis Helenki” (`serwis/`, naprawianie aut) to pierwsza gra Heli. „Choinka Helenki” (`choinka/`, robienie bombek i ubieranie choinki) to druga gra Heli. „Puzzle Helenki” (`puzzle/`, superbohaterowie i kotki, sami wymyśleni bohaterowie) to trzecia gra Heli.
 
 ## Zasady
 
