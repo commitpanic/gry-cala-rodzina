@@ -207,32 +207,6 @@ main {
   text-wrap: balance;
 }
 
-footer {
-  max-width: 34em;
-  margin: 48px auto 0;
-  color: #c9bfb2;
-  line-height: 1.6;
-  text-align: center;
-}
-
-kbd {
-  display: inline-block;
-  min-width: 26px;
-  padding: 0 7px;
-  border-radius: 5px;
-  background: #2a2329;
-  color: #ffc933;
-  font: inherit;
-  font-weight: 700;
-}
-
-/* na telefonie i tablecie nie ma klawiszy z cyframi */
-@media (hover: none) and (pointer: coarse) {
-  footer {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .gra {
     transition: none;
