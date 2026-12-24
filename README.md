@@ -25,6 +25,7 @@ Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przegląd
 | 🔧 Serwis Helenki | `serwis/` | Hela |
 | 🎄 Choinka Helenki | `choinka/` | Hela |
 | 🧩 Puzzle Helenki | `puzzle/` | Hela |
+| 🛷 Jazda Helenki | `jazda/` | Hela |
 
 ### Jak dodać nową grę
 
@@ -341,6 +342,12 @@ choinka/gra.js         ← Choinka Helenki (ustawienia i zasady)
 choinka/ozdoby.js      ← kształty, kolory, naklejki, łańcuchy i melodia
 choinka/rysowanie.js   ← bombki, ozdoby, choinka i pokój
 choinka/dzwieki.js     ← dźwięki i mowa
+jazda/gra.js           ← Jazda Helenki (ustawienia, garaż i zasady)
+jazda/wyposazenie.js   ← pojazdy, przeszkody, prędkości, ozdoby i ceny
+jazda/trasa.js         ← układanie i rysowanie drogi
+jazda/rysowanie.js     ← auto, sanki, ozdoby, meble i krople
+jazda/dzwieki.js       ← dźwięki i mowa
+jazda/muzyka.js        ← melodie zapisane literkami
 ```
 
 W grze „Na ratunek!” możesz sam narysować etap: otwórz `ratunek/poziomy.js`, zmień literki na mapie (na górze pliku jest legenda: `#` ziemia, `o` moneta, `g` glutek…) i odśwież stronę.
@@ -485,3 +492,24 @@ Układasz puzzle z superbohaterami i kotkami. Kiedy obrazek jest gotowy, ożywa!
 | `M` | wycisz dźwięk i mowę |
 
 Nowy obrazek dopiszesz w `puzzle/obrazki.js`, a liczby kawałków zmienisz w `PODZIALY` w `puzzle/gra.js`. Zapis: `localStorage` pod kluczami `puzzle-helenki-zapis` i `puzzle-helenki-zdjecie`.
+
+## 🛷 Jazda Helenki
+
+Jedziesz autem po torze wyścigowym albo sankami z ośnieżonej górki, a pojazd widać od tyłu. Zderzenie tylko na chwilę spowalnia: gwiazdek nikt nie zabiera i nie da się przegrać. Pomysł: Hela.
+
+1. W garażu wybierasz pojazd (auto albo sanki), co omijasz (krople wody albo meble) i jak szybko jedziesz (żółw albo zając).
+2. Pojazd jedzie sam, a ty przesuwasz go w lewo i w prawo. Gwiazdki pokazują wolną drogę.
+3. Na mecie jest nagroda: 15 gwiazdek za jazdę bez zderzeń, 10 za najwyżej 4 zderzenia, a 5 za każdą inną.
+4. Za gwiazdki ozdabiasz pojazd: kolor, naklejka, coś na górę (np. korona), pasażer i ślad (np. tęcza). Kupione rzeczy pasują do auta i do sanek.
+
+Przy sankach gra „Jingle Bells” z dzwoneczkami, a przy aucie skoczna wyścigowa melodia. Nuty i głośność zmienisz w `jazda/muzyka.js`.
+
+| Sterowanie | Co robi |
+|---|---|
+| palec / myszka | pojazd jedzie tam, gdzie pokazujesz |
+| `←` `→` albo `A` `D` | skręcanie |
+| `Spacja` / `Enter` | start / jedź dalej / jeszcze raz |
+| `P` / `Esc` | pauza (w garażu `Esc` wraca do menu gier) |
+| `M` | wycisz dźwięk, muzykę i mowę |
+
+Ozdoby, ceny, przeszkody i prędkości zmienisz w `jazda/wyposazenie.js`. Zapis: `localStorage` pod kluczem `jazda-helenki-zapis`.

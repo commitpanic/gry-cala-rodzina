@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jazda Helenki</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;900&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Droga i pojazd są rysowane na płótnie (canvas), a przyciski to zwykły HTML -->
+  <canvas id="gra"></canvas>
+
+  <!-- GÓRNY PASEK: zawsze widoczny -->
+  <header class="gora">
+    <button type="button" class="okragly" id="wroc" aria-label="Wróć do gier">
+      <svg viewBox="0 0 24 24"><path d="M14.5 5 L7.5 12 L14.5 19" /></svg>
+    </button>
+    <button type="button" class="okragly" id="pauza" aria-label="Pauza" hidden>
+      <svg viewBox="0 0 24 24"><path d="M9 6 V18 M15 6 V18" /></svg>
+    </button>
+    <div class="droga-do-mety" hidden><i></i><b></b></div>
+    <div class="gwiazdki" aria-label="Gwiazdki"><svg viewBox="0 0 24 24"><use href="#gwiazda" /></svg><span id="ile">0</span></div>
+    <button type="button" class="okragly" id="glos" aria-label="Dźwięk">
+      <svg viewBox="0 0 24 24"><path d="M4 10 V14 H7 L12 18 V6 L7 10 Z" /><path class="fale" d="M15 9.5 Q17 12 15 14.5 M17.5 7 Q21 12 17.5 17" /><path class="krzyzyk" d="M16 9.5 L21 14.5 M21 9.5 L16 14.5" /></svg>
+    </button>
+  </header>
+
+  <!-- GARAŻ, strona 1: czym jedziesz i co omijasz -->
+  <section class="panel" id="wybor">
+    <div class="grupy">
+      <fieldset><legend>Czym jedziesz?</legend><div class="kafle" id="pojazdy"></div></fieldset>
+      <fieldset><legend>Co omijasz?</legend><div class="kafle" id="przeszkody"></div></fieldset>
+      <fieldset><legend>Jak szybko?</legend><div class="kafle" id="tempa"></div></fieldset>
+    </div>
+    <div class="przyciski">
+      <button type="button" class="duzy drugi" id="ozdob">Ozdób</button>
+      <button type="button" class="duzy" id="jedz">Jedziemy!</button>
+    </div>
+  </section>
+
+  <!-- GARAŻ, strona 2: ozdabianie za gwiazdki -->
+  <section class="panel" id="ozdoby" hidden>
+    <div class="zakladki" id="zakladki"></div>
+    <div class="polka" id="polka"></div>
+    <div class="przyciski"><button type="button" class="duzy" id="gotowe">Gotowe</button></div>
+  </section>
+
+  <!-- PAUZA -->
+  <section class="okno" id="okno-pauza" hidden>
+    <div class="karta">
+      <h2>Pauza</h2>
+      <button type="button" class="duzy" id="dalej">Jedź dalej</button>
+      <button type="button" class="duzy drugi" id="koncz">Do garażu</button>
+    </div>
+  </section>
+
+  <!-- META -->
+  <section class="okno" id="okno-meta" hidden>
+    <div class="karta">
+      <h2 id="meta-tytul">Brawo!</h2>
+      <div class="oceny"><svg viewBox="0 0 24 24"><use href="#gwiazda" /></svg><svg viewBox="0 0 24 24"><use href="#gwiazda" /></svg><svg viewBox="0 0 24 24"><use href="#gwiazda" /></svg></div>
+      <p id="meta-opis"></p>
+      <button type="button" class="duzy" id="jeszcze">Jeszcze raz</button>
+      <button type="button" class="duzy drugi" id="do-ozdob">Ozdób pojazd</button>
+    </div>
+  </section>
+
+  <div class="dymek" id="dymek" role="status"></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="gwiazda" viewBox="0 0 24 24"><path d="M12 2.5 L14.9 8.7 L21.6 9.5 L16.6 14.1 L18 20.8 L12 17.4 L6 20.8 L7.4 14.1 L2.4 9.5 L9.1 8.7 Z" stroke-linejoin="round" /></symbol>
+  </svg>
+
+  <script src="wyposazenie.js"></script>
+  <script src="dzwieki.js"></script>
+  <script src="muzyka.js"></script>
+  <script src="rysowanie.js"></script>
+  <script src="trasa.js"></script>
+  <script src="gra.js"></script>
+</body>
+</html>
