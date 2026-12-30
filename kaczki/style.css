@@ -1,0 +1,178 @@
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #10131f;
+  color: #fff;
+  font: 400 23px/1.15 "VT323", "Courier New", monospace;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: none;
+}
+
+button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 3px solid #fff;
+  background: #10131f;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:hover { background: #2b3358; }
+button:focus-visible { outline: 3px solid #ffd23f; outline-offset: 3px; }
+button[aria-pressed="true"] { background: #ffd23f; border-color: #ffd23f; color: #10131f; }
+
+/* ---------- górny pasek ---------- */
+.gora {
+  position: fixed;
+  z-index: 3;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+}
+
+.gora button { min-width: 44px; padding: 0 8px; pointer-events: auto; }
+.gora svg { display: block; width: 24px; height: 24px; margin: auto; fill: #fff; shape-rendering: crispEdges; }
+#glos { margin-left: auto; }
+#glos.cisza .fale, #glos:not(.cisza) .krzyzyk { display: none; }
+#info { flex: 1; text-align: center; text-shadow: 2px 2px 0 #10131f; }
+
+/* ---------- dolny pasek ---------- */
+.dol {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.pole {
+  display: grid;
+  gap: 3px;
+  align-content: center;
+  justify-items: center;
+  min-height: 54px;
+  min-width: 84px;
+  padding: 6px 10px;
+  border: 3px solid #fff;
+  background: #10131f;
+}
+
+.pole small { font-size: 18px; line-height: 0.9; color: #b9c2e6; }
+#naboje { pointer-events: auto; }
+#naboje:disabled { color: #fff; cursor: default; background: #10131f; }
+#naboje.puste { border-color: #ff7a6b; background: #5b1a22; }
+
+#luski, #ikony { display: flex; gap: 3px; height: 16px; align-items: center; }
+#luski i { width: 6px; height: 15px; background: linear-gradient(#e8483f 70%, #ffd23f 70%); }
+#luski i.zuzyta { background: #39405f; }
+#ikony i { width: 11px; height: 11px; border: 2px solid #7d88b8; }
+#ikony i.tak { background: #5dd694; border-color: #5dd694; }
+#ikony i.nie { background: #ff7a6b; border-color: #ff7a6b; height: 5px; }
+#zegar.malo { background: #8f1f33; }
+#ikony i.teraz { border-color: #ffd23f; }
+
+/* ---------- menu i okna ---------- */
+.ekran {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 66px 14px 20px;
+  overflow: auto;
+}
+
+.ekran > :first-child { margin-top: auto; }
+.ekran > :last-child { margin-bottom: auto; }
+
+h1 {
+  margin: 0;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: clamp(24px, 6vw, 52px);
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: center;
+  color: #ffd23f;
+  text-shadow: 0.09em 0.09em 0 #10131f;
+}
+
+h1 span { display: block; color: #fff; }
+
+.tryby {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: min(620px, 100%);
+}
+
+.tryby button { min-height: 58px; }
+.opcje { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+.para { display: flex; }
+.para button + button { margin-left: -3px; }
+
+#rekord {
+  margin: 0;
+  padding: 6px 10px;
+  max-width: 640px;
+  background: #10131f;
+  text-align: center;
+}
+
+.start { background: #c8322b; font-size: 32px; padding: 6px 40px; }
+.start:hover { background: #e8483f; }
+
+.ramka {
+  display: grid;
+  gap: 14px;
+  width: min(440px, 100%);
+  padding: 22px;
+  border: 4px solid #fff;
+  background: #10131f;
+  text-align: center;
+}
+
+h2 { margin: 0; font-size: 38px; font-weight: 400; color: #ffd23f; }
+#okno-tekst { margin: 0; white-space: pre-line; }
+
+@media (max-width: 620px) {
+  .dol { gap: 5px; }
+  .pole { min-width: 66px; padding: 5px; }
+  #ikony { gap: 2px; }
+  #ikony i { width: 9px; height: 9px; }
+}
+
+/* telefon poziomo: mało miejsca w pionie */
+@media (max-height: 460px) {
+  .ekran { gap: 9px; padding-top: 10px; padding-bottom: 10px; }
+  h1 { font-size: 22px; }
+  h1 span { display: inline; }
+  .tryby { width: min(640px, calc(100% - 120px)); }
+  .tryby button { min-height: 46px; }
+}

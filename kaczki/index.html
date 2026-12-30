@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kwa! Kwa! Pudło!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Łąka, kaczki i pies są rysowane na płótnie (canvas), a napisy i przyciski to zwykły HTML -->
+  <canvas id="gra"></canvas>
+
+  <!-- GÓRNY PASEK -->
+  <header class="gora">
+    <button type="button" id="wroc" aria-label="Wróć"><svg viewBox="0 0 16 16"><path d="M10 2h3v2h-2v2H9v4h2v2h2v2h-3v-2H8v-2H6V9H4V7h2V6h2V4h2z" /></svg></button>
+    <button type="button" id="pauza" aria-label="Pauza" hidden><svg viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z" /></svg></button>
+    <div id="info"></div>
+    <button type="button" id="glos" aria-label="Dźwięk"><svg viewBox="0 0 16 16"><path d="M1 6h3V4h2V2h2v12H6v-2H4v-2H1z" /><path class="fale" d="M10 6h1v4h-1zM12 4h1v8h-1z" /><path class="krzyzyk" d="M10 6h2v1h1V6h2v1h-1v2h1v1h-2V9h-1v1h-2V9h1V7h-1z" /></svg></button>
+  </header>
+
+  <!-- DOLNY PASEK: naboje, trafienia i punkty -->
+  <footer class="dol" id="pasek" hidden>
+    <button type="button" class="pole" id="naboje" aria-label="Naboje, stuknij, żeby przeładować"><span id="luski"></span><small id="podpis-naboi">Naboje</small></button>
+    <div class="pole" id="trafienia"><span id="ikony"></span><small id="podpis-trafien"></small></div>
+    <div class="pole" id="zegar"><span id="sekundy"></span><small>Sekundy</small></div>
+    <div class="pole"><span id="punkty">0</span><small>Punkty</small></div>
+  </footer>
+
+  <!-- MENU -->
+  <section class="ekran" id="menu">
+    <h1><span>Kwa! Kwa!</span> Pudło!</h1>
+    <div class="tryby" id="tryby"></div>
+    <div class="opcje">
+      <div class="para" id="poziomy"></div>
+      <div class="para" id="gracze"></div>
+    </div>
+    <p id="rekord"></p>
+    <button type="button" class="start" id="start">Start</button>
+  </section>
+
+  <!-- OKNO: pauza, zmiana gracza i koniec gry -->
+  <section class="ekran" id="okno" hidden>
+    <div class="ramka">
+      <h2 id="okno-tytul"></h2>
+      <p id="okno-tekst"></p>
+      <button type="button" class="start" id="okno-tak"></button>
+      <button type="button" id="okno-menu">Menu</button>
+    </div>
+  </section>
+
+  <script src="dzwieki.js"></script>
+  <script src="rysowanie.js"></script>
+  <script src="plansze.js"></script>
+  <script src="gra.js"></script>
+</body>
+</html>
