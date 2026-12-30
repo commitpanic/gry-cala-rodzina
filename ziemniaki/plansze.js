@@ -1,7 +1,7 @@
 'use strict';
 
 // =====================================================
-//   KWA! KWA! PUDŁO! – plansze, czyli gdzie latają kaczki
+//   FRY! FRY! FRYTECZKI! – plansze, czyli gdzie latają ziemniaki
 //   Każdy etap to następna plansza z listy PLANSZE.
 // =====================================================
 
@@ -77,7 +77,7 @@ function drzewo(p, x, G, r, pien, liscie) {
   for (let i = 0; i < 60; i++) {
     const kat = przypadek(i + x) * 6.3;
     const d = Math.sqrt(przypadek(i + x + 9));
-    p.prost(x + Math.cos(kat) * d * 32 * r, G - 80 * r + Math.sin(kat) * d * 24 * r, 1.4, 1, liscie[i % 3 ? liscie.length - 1 : 0]);
+    p.kolo(x + Math.cos(kat) * d * 32 * r, G - 80 * r + Math.sin(kat) * d * 24 * r, 1.1, 0.7, liscie[i % 3 ? liscie.length - 1 : 0]);
   }
 }
 
@@ -207,7 +207,7 @@ function kamien(p, x, G, r, kolor = '#8a86a0') {
   p.kolo(x, G + 7, 9 * r, 6 * r, odcienie(kolor, 0.45, 0.35));
 }
 
-// Pierwszy plan, za którym chowają się pies i kaczki
+// Pierwszy plan, za którym chowają się pies i ziemniaki
 function przod(p, szer, G, H, o) {
   const ziemia = odcienie(o.ziemia, 0.45, 0.18);
   if (o.rodzaj !== 'trawa') {
@@ -220,7 +220,7 @@ function przod(p, szer, G, H, o) {
     }, o.kolory);
     for (let i = 0; i < szer / 7; i++) p.prost(przypadek(i + 40) * szer, G + 18 + przypadek(i + 41) * 44, 1 + przypadek(i) * 2, 0.8, o.kolory[i % 2 ? 0 : o.kolory.length - 1]);
     rozstaw(szer, 58, 31, (x, r) => {
-      for (let j = 0; j < 7; j++) p.linia(x + j * 1.6, G + 17, x + j * 1.6 + (j - 3) * 2.2 * r, G + 17 - (7 + przypadek(x + j) * 9) * r, 0.8, o.zdzblo[j % 2]);
+      for (let j = 0; j < 7; j++) p.zdzblo(x + j * 1.6, G + 18, (j - 3) * 2.2 * r, (8 + przypadek(x + j) * 9) * r, 1.6, o.zdzblo[j % 2]);
     });
     return;
   }
@@ -234,9 +234,7 @@ function przod(p, szer, G, H, o) {
       const n = i + rzad * 5000;
       const x = przypadek(n) * szer;
       const h = 9 + przypadek(n + 1) * 13 - rzad;
-      const nach = (przypadek(n + 2) - 0.5) * 9;
-      const y = G + 17 + rzad * 3;
-      for (let t = 0; t <= 1; t += 0.6 / h) p.prost(x + nach * t * t, y - h * t, t < 0.5 ? 1.2 : 0.6, 0.8, kolor);
+      p.zdzblo(x, G + 17 + rzad * 3, (przypadek(n + 2) - 0.5) * 9, h, 1.7, kolor);
     }
   });
   for (let i = 0; i < szer / 14; i++) {
@@ -407,24 +405,27 @@ function zrobTlo(m, W, H, swiatW) {
   const s = GESTOSC;
   const warstwa = (nazwa, rysuj) => {
     const w = Math.ceil(W + (swiatW - W) * RUCH_WARSTW[nazwa]);
-    const b = nowyBufor(w * s, H * s);
-    rysuj(pedzel(b, s, true), w);
-    return naPlotno(b);
+    const plotno = nowePlotno(w * s, H * s);
+    rysuj(pedzel(plotno.getContext('2d'), s), w);
+    return plotno;
   };
   return {
     niebo: warstwa('niebo', (p, w) => {
       p.prost(0, 0, w, G + 10, [...m.niebo].reverse());
       p.prost(0, G + 10, w, H, m.niebo[m.niebo.length - 1]);
       if (m.gwiazdy) {
-        for (let i = 0; i < 130; i++) p.prost(przypadek(i) * w, przypadek(i + 200) * G * 0.85, i % 9 ? 0.5 : 1, i % 9 ? 0.5 : 1, i % 3 ? '#8fa2dc' : '#ffffff');
+        for (let i = 0; i < 130; i++) {
+          const r = i % 9 ? 0.35 : 0.8;
+          p.kolo(przypadek(i) * w, przypadek(i + 200) * G * 0.85, r, r, i % 3 ? '#a9b9ec' : '#ffffff');
+        }
       }
       const o = m.slonce;
       const [x, y] = [o.x * w, o.y < 0 ? G + o.y : o.y];
-      // poświata: coraz rzadsze kropki dookoła
-      p.wypelnij((x - o.r * 3) * s, (y - o.r * 3) * s, (x + o.r * 3) * s, (y + o.r * 3) * s, (a, b) => {
-        const d = Math.hypot(a / s - x, b / s - y) / o.r;
-        return d < 3 && 1.25 - d / 2.4 > KROPKI[((b | 0) & 3) * 4 + ((a | 0) & 3)] ? 0 : null;
-      }, o.blask);
+      // poświata dookoła
+      const blask = p.c.createRadialGradient(x, y, o.r * 0.8, x, y, o.r * 3.4);
+      blask.addColorStop(0, o.blask);
+      blask.addColorStop(1, `${o.blask}00`);
+      p.prost(x - o.r * 4, y - o.r * 4, o.r * 8, o.r * 8, blask);
       p.kolo(x, y, o.r, o.r, o.kolor);
       if (o.ksiezyc) for (const [a, b, r] of [[-6, -5, 4], [5, 3, 5], [-4, 8, 2.6], [7, -8, 2.2]]) p.kolo(x + a, y + b, r, r * 0.9, '#d8cfa8');
     }),

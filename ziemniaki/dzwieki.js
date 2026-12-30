@@ -1,7 +1,7 @@
 'use strict';
 
 // =====================================================
-//   KWA! KWA! PUDŁO! – dźwięki jak ze starej konsoli
+//   FRY! FRY! FRYTECZKI! – dźwięki jak ze starej konsoli
 //   Wszystko robi przeglądarka, nie ma żadnych plików z dźwiękami.
 // =====================================================
 
@@ -74,7 +74,7 @@ const Dzwiek = (() => {
     strzal() { szum(0.22, 0.5, 2600); ton(260, 50, 0.12, 0, 'square', 0.1); },
     pusto() { ton(900, 700, 0.03, 0, 'square', 0.05); },
     przeladuj() { szum(0.05, 0.3, 3000); ton(300, 520, 0.05, 0.12); ton(520, 800, 0.05, 0.3); },
-    kwa() { ton(520, 330, 0.09, 0, 'sawtooth', 0.05); ton(480, 300, 0.11, 0.13, 'sawtooth', 0.05); },
+    hop() { ton(240, 620, 0.09, 0, 'triangle', 0.12); ton(300, 760, 0.1, 0.12, 'triangle', 0.1); },
     trafienie() { ton(500, 1100, 0.08); ton(1400, 420, 0.7, 0.12, 'triangle', 0.1); },
     brzdek() { ton(1900, 1500, 0.12); },
     bonus() { melodia([784, 988, 1175, 1568], 0.07); },

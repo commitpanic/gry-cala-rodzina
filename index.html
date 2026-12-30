@@ -827,36 +827,44 @@
         </div>
       </a>
 
-      <!-- GRA 17: kwa! kwa! pudło! (Kuba) -->
-      <a class="gra" data-autor="Kuba" href="kaczki/index.html">
-        <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true" shape-rendering="crispEdges">
-          <!-- zachód słońca, kaczka w celowniku, druga na spadochronie i pies w trawie -->
-          <rect width="140" height="100" fill="#5b3a80" /><rect y="22" width="140" height="78" fill="#a8487e" /><rect y="44" width="140" height="56" fill="#e8705a" /><rect y="62" width="140" height="38" fill="#ffb05a" />
-          <circle cx="112" cy="62" r="13" fill="#fff0a0" />
-          <path d="M0 68 H20 V62 H44 V66 H72 V70 H96 V64 H124 V68 H140 V100 H0 Z" fill="#64385f" />
-          <!-- kaczka w locie -->
-          <g transform="translate(22 14)">
-            <path d="M0 20 H6 V24 H12 V20 H28 V12 H32 V6 H44 V12 H50 V16 H44 V20 H40 V30 H34 V34 H12 V30 H6 V26 H0 Z" fill="#a8703f" />
-            <path d="M32 4 H44 V16 H32 Z" fill="#1f9e58" /><path d="M44 10 H52 V15 H44 Z" fill="#ff9d2e" />
-            <rect x="37" y="7" width="5" height="6" fill="#ffffff" /><rect x="40" y="8" width="2" height="4" fill="#1a1626" />
-            <rect x="30" y="16" width="12" height="3" fill="#ffffff" /><rect x="14" y="29" width="20" height="5" fill="#ecd9b0" />
-            <path d="M10 0 H15 V6 H20 V12 H25 V22 H12 V12 H10 Z" fill="#7a4c2b" />
+      <!-- GRA 17: fry! fry! fryteczki! (Kuba) -->
+      <a class="gra" data-autor="Kuba" href="ziemniaki/index.html">
+        <svg class="obrazek" viewBox="0 0 140 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="fry-niebo" x2="0" y2="1"><stop stop-color="#2f7fd6" /><stop offset="1" stop-color="#bfe6fb" /></linearGradient>
+            <radialGradient id="fry-skorka" cx="0.35" cy="0.2" r="0.95"><stop stop-color="#f0c983" /><stop offset="0.5" stop-color="#d39c50" /><stop offset="1" stop-color="#a06a30" /></radialGradient>
+          </defs>
+          <rect width="140" height="100" fill="url(#fry-niebo)" />
+          <circle cx="118" cy="17" r="9" fill="#fff6c8" />
+          <path d="M0 76 Q30 56 66 72 T140 66 V100 H0 Z" fill="#5cab74" />
+          <path d="M0 84 Q40 70 80 82 T140 78 V100 H0 Z" fill="#4c9e4e" />
+          <!-- frytka na spadochronie -->
+          <g stroke="#2b1a2e" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M98 42 L111 56 M130 42 L117 56" stroke="#fffaf0" stroke-width="1" />
+            <path d="M96 42 C96 22 132 22 132 42 Q126 38 120 42 Q114 38 108 42 Q102 38 96 42 Z" fill="#fffaf0" />
+            <path d="M96 42 C96 30 106 27 114 27 C109 31 108 36 108 42 Q102 38 96 42 Z M120 42 C120 36 119 31 114 27 C122 27 132 30 132 42 Q126 38 120 42 Z" fill="#ee4f45" />
+            <path d="M107 56 H120 L121 82 H106 Z" fill="#ffcf45" />
           </g>
-          <g fill="#ffffff"><rect x="45" y="4" width="3" height="11" /><rect x="45" y="50" width="3" height="11" /><rect x="18" y="31" width="9" height="3" /><rect x="76" y="31" width="9" height="3" /></g>
-          <!-- spadochron -->
-          <path d="M96 26 V18 H100 V13 H124 V18 H128 V26 Z" fill="#e8483f" /><path d="M102 26 V13 H107 V26 Z M117 26 V13 H122 V26 Z" fill="#ffffff" />
-          <path d="M97 26 L110 42 M127 26 L114 42" stroke="#ffffff" stroke-width="1" />
-          <path d="M102 42 H116 V38 H124 V46 H120 V52 H105 V48 H102 Z" fill="#5f6fb0" /><rect x="116" y="36" width="8" height="9" fill="#3f7be0" /><rect x="119" y="38" width="4" height="4" fill="#ffffff" /><rect x="124" y="40" width="4" height="3" fill="#ff9d2e" />
-          <!-- pies Łatek -->
-          <path d="M54 66 H60 V60 H80 V66 H86 V86 H54 Z" fill="#e9e6ee" /><path d="M48 66 H54 V62 H60 V80 H48 Z" fill="#59607a" /><path d="M80 62 H86 V66 H92 V80 H84 V72 H80 Z" fill="#c9c4d4" />
-          <path d="M61 70 V68 H63 V66 H65 V68 H67 V70 M73 70 V68 H75 V66 H77 V68 H79 V70" fill="none" stroke="#1a1626" stroke-width="2" />
-          <rect x="66" y="72" width="8" height="4" fill="#1a1626" /><rect x="65" y="78" width="10" height="7" fill="#7d1f33" />
-          <path d="M0 84 H8 V80 H14 V85 H26 V79 H32 V84 H46 V80 H50 V85 H88 V80 H93 V84 H108 V79 H114 V85 H128 V81 H140 V100 H0 Z" fill="#565a28" />
+          <circle cx="110.5" cy="64" r="2.8" fill="#fff" /><circle cx="117" cy="64" r="2.8" fill="#fff" /><circle cx="110.8" cy="64.3" r="1.1" fill="#2b1a2e" /><circle cx="116.7" cy="64.3" r="1.1" fill="#2b1a2e" /><ellipse cx="113.8" cy="71.5" rx="1.9" ry="2.5" fill="#7d1f33" />
+          <!-- latający ziemniak w celowniku -->
+          <g stroke="#2b1a2e" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M45 62 L42 73 M58 62 L56 73" stroke="#7a4a22" stroke-width="3" />
+            <ellipse cx="44" cy="75" rx="5" ry="3" fill="#e8483f" stroke-width="1.2" /><ellipse cx="58" cy="75" rx="5" ry="3" fill="#e8483f" stroke-width="1.2" />
+            <path d="M24 53 C21 40 36 30 52 27 C68 24 81 28 81 40 C81 52 71 60 56 64 C41 68 27 65 24 53 Z" fill="url(#fry-skorka)" />
+            <path d="M27 58 C29 49 38 47 42 52 C44 57 40 64 34 65 C30 64 27 61 27 58 Z" fill="#ffeb9c" stroke="#a8702f" stroke-width="1.2" />
+            <path d="M34 47 C25 48 17 44 13 37 C19 37 21 37 23 38 C19 33 18 29 19 24 C24 27 27 30 29 33 C29 28 31 24 34 21 C38 28 39 38 34 47 Z" fill="#ffffff" stroke-width="1.2" />
+          </g>
+          <g fill="#87531f"><ellipse cx="46" cy="34" rx="2.2" ry="1.3" /><ellipse cx="50" cy="60" rx="2.4" ry="1.4" /><ellipse cx="74" cy="51" rx="2" ry="1.2" /><circle cx="42" cy="42" r="0.8" /><circle cx="62" cy="57" r="0.8" /><circle cx="54" cy="31" r="0.7" /></g>
+          <g fill="#fff" stroke="#2b1a2e" stroke-width="1"><ellipse cx="57" cy="40" rx="4.6" ry="5.6" /><ellipse cx="68" cy="39" rx="4.6" ry="5.6" /></g>
+          <circle cx="58.4" cy="40.6" r="2.4" fill="#2b1a2e" /><circle cx="69.4" cy="39.6" r="2.4" fill="#2b1a2e" />
+          <path d="M57 49 Q63 51 70 48 C69 57 59 58 57 49 Z" fill="#7d1f33" />
+          <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"><path d="M52 9 V17 M52 83 V88 M4 47 H9 M88 47 H94" /></g>
+          <path d="M0 92 L4 82 L8 91 L13 80 L17 91 L23 83 L27 91 L33 81 L38 91 L45 84 L50 91 L56 81 L61 91 L68 83 L73 91 L79 80 L84 91 L91 83 L96 91 L102 82 L107 91 L114 84 L119 91 L125 81 L130 91 L136 83 L140 90 V100 H0 Z" fill="#35883c" />
         </svg>
-        <h2>Kwa! Kwa! Pudło!</h2>
-        <p>Strzelaj do kaczek jak na Pegasusie! Trafione opadają na spadochronach, a na każdym etapie czeka nowa plansza.</p>
+        <h2>Fry! Fry! Fryteczki!</h2>
+        <p>Strzelaj do latających ziemniaków jak na Pegasusie! Trafione opadają na spadochronach, a na każdym etapie czeka nowa plansza.</p>
         <div class="dol">
-          <span class="rekord" data-klucz="kwa-pudlo-zapis" data-pole="trafione" data-tekst="🦆 Trafione kaczki: {n}" data-pusty="Kaczki czekają w trawie"></span>
+          <span class="rekord" data-klucz="kwa-pudlo-zapis" data-pole="trafione" data-tekst="🥔 Trafione ziemniaki: {n}" data-pusty="Ziemniaki czekają w trawie"></span>
           <span class="graj">Graj</span>
         </div>
       </a>

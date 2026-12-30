@@ -1,13 +1,13 @@
 'use strict';
 
 // =====================================================
-//   KWA! KWA! PUDŁO! – kaczki, pies i wszystko, co się rusza
-//   Obrazki powstają z kółek i wielokątów bez wygładzania, dlatego wyglądają
-//   jak piksele. Krajobrazy są w planszach (plansze.js).
+//   FRY! FRY! FRYTECZKI! – ziemniaki, pies i wszystko, co się rusza
+//   Obrazki powstają z kółek, wielokątów i linii, jak w kreskówce.
+//   Krajobrazy są w planszach (plansze.js).
 // =====================================================
 
-const GESTOSC = 2;            // ile pikseli obrazka przypada na jeden krok w grze (więcej = drobniejsze piksele)
-const OBRYS = '#1a1626';
+const GESTOSC = 3;            // ile pikseli obrazka przypada na jeden krok w grze (więcej = gładszy obraz, ale wolniej)
+const OBRYS = '#2b1a2e';
 
 // ---------- KOLORY ----------
 const naRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -18,15 +18,6 @@ const zmieszaj = (a, b, ile) => {
 };
 // Z jednego koloru robi trzy: cień, zwykły i światło
 const odcienie = (k, cien = 0.35, swiatlo = 0.32) => [zmieszaj(k, '#1c1040', cien), k, zmieszaj(k, '#fff8dc', swiatlo)];
-const policzoneKolory = new Map();      // zamiana napisu na liczbę jest wolna, więc pamiętamy wyniki
-const naLiczbe = (hex) => {
-  if (!policzoneKolory.has(hex)) {
-    const [r, g, b] = naRgb(hex);
-    policzoneKolory.set(hex, ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0);
-  }
-  return policzoneKolory.get(hex);
-};
-
 // Zawsze ta sama „przypadkowa” liczba, żeby krajobraz nie skakał
 const policzPrzypadek = (n) => {
   const x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
@@ -42,108 +33,125 @@ const fala = (x, ziarno) => {
   return a + (przypadek(i + 1 + ziarno * 57) - a) * f * f * (3 - 2 * f);
 };
 
-// Wzór kropek, którym stare konsole udawały przejścia między kolorami
-const KROPKI = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-
 
 // ---------- PĘDZEL ----------
-const nowyBufor = (w, h) => ({ w: Math.ceil(w), h: Math.ceil(h), d: new Uint32Array(Math.ceil(w) * Math.ceil(h)) });
-
-function naPlotno(b) {
+function nowePlotno(w, h) {
   const p = document.createElement('canvas');
-  p.width = b.w;
-  p.height = b.h;
-  p.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(b.d.buffer), b.w, b.h), 0, 0);
+  p.width = Math.ceil(w);
+  p.height = Math.ceil(h);
   return p;
 }
 
-// „s” to powiększenie. Kolor może być jeden albo lista od ciemnego do jasnego (cieniowanie).
-// Gdy kropkowanie = true, kolory z listy łączą się kropkami.
-function pedzel(b, s = 1, kropkowanie = false) {
-  // swiatlo(x, y) zwraca liczbę od 0 do 1 albo null, jeśli punkt jest poza kształtem
-  const wypelnij = (x0, y0, x1, y1, swiatlo, kolor) => {
-    if (x1 < 0 || x0 > b.w || y1 < 0 || y0 > b.h) return;
-    const paleta = Array.isArray(kolor) ? kolor.map(naLiczbe) : [naLiczbe(kolor)];
-    const n = paleta.length - 1;
-    const doX = Math.min(b.w - 1, Math.ceil(x1));
-    const doY = Math.min(b.h - 1, Math.ceil(y1));
-    for (let y = Math.max(0, Math.floor(y0)); y <= doY; y++) {
-      for (let x = Math.max(0, Math.floor(x0)); x <= doX; x++) {
-        const v = swiatlo(x + 0.5, y + 0.5);
-        if (v === null) continue;
-        const f = Math.max(0, Math.min(n, v * n));
-        const i = kropkowanie ? Math.floor(f) + (f % 1 > KROPKI[(y & 3) * 4 + (x & 3)] ? 1 : 0) : Math.round(f);
-        b.d[y * b.w + x] = paleta[i];
-      }
-    }
+// „c” to płótno, a „s” to powiększenie. Kolor może być jeden albo lista od ciemnego do jasnego:
+// wtedy kształt jest cieniowany, a światło pada z góry.
+function pedzel(c, s = 1) {
+  c.setTransform(s, 0, 0, s, 0, 0);
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const przejscie = (g, kolory) => {
+    kolory.forEach((k, i) => g.addColorStop(kolory.length === 1 ? 0 : i / (kolory.length - 1), k));
+    return g;
   };
+  const farba = (kolor, x0, y0, x1, y1) => (Array.isArray(kolor) ? przejscie(c.createLinearGradient(x0, y0, x1, y1), kolor) : kolor);
   return {
+    c,
     s,
-    wypelnij,
+    // Dowolny kształt liczony punkt po punkcie: swiatlo(x, y) zwraca liczbę od 0 do 1 albo null poza kształtem
+    wypelnij(x0, y0, x1, y1, swiatlo, kolory) {
+      const co = 2;             // liczymy co drugi piksel, a przeglądarka wygładza resztę
+      x0 = Math.max(0, Math.floor(x0));
+      y0 = Math.max(0, Math.floor(y0));
+      const w = Math.ceil((Math.min(c.canvas.width, x1) - x0) / co);
+      const h = Math.ceil((Math.min(c.canvas.height, y1) - y0) / co);
+      if (w <= 0 || h <= 0) return;
+      const paleta = kolory.map(naRgb);
+      const n = paleta.length - 1;
+      const obraz = new ImageData(w, h);
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          const v = swiatlo(x0 + (i + 0.5) * co, y0 + (j + 0.5) * co);
+          if (v === null) continue;
+          const f = Math.max(0, Math.min(n, v * n));
+          const a = paleta[Math.floor(f)];
+          const b = paleta[Math.min(n, Math.floor(f) + 1)];
+          const m = (j * w + i) * 4;
+          for (let q = 0; q < 3; q++) obraz.data[m + q] = a[q] + (b[q] - a[q]) * (f % 1);
+          obraz.data[m + 3] = 255;
+        }
+      }
+      const maly = nowePlotno(w, h);
+      maly.getContext('2d').putImageData(obraz, 0, 0);
+      c.drawImage(maly, x0 / s, y0 / s, (w * co) / s, (h * co) / s);
+    },
     kolo(x, y, rx, ry, kolor) {
-      x *= s; y *= s; rx *= s; ry *= s;
-      wypelnij(x - rx, y - ry, x + rx, y + ry, (a, c) => {
-        const nx = (a - x) / rx;
-        const ny = (c - y) / ry;
-        return nx * nx + ny * ny <= 1 ? 0.5 + nx * 0.25 - ny * 0.55 : null;
-      }, kolor);
+      c.save();
+      c.translate(x, y);
+      c.scale(rx, ry);
+      c.fillStyle = Array.isArray(kolor) ? przejscie(c.createRadialGradient(0.25, -0.5, 0.1, 0.1, -0.2, 1.25), [...kolor].reverse()) : kolor;
+      c.beginPath();
+      c.arc(0, 0, 1, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
     },
     prost(x, y, w, h, kolor) {
-      const x0 = Math.round(x * s);
-      const y0 = Math.round(y * s);
-      const ww = Math.max(1, Math.round(w * s));
-      const hh = Math.max(1, Math.round(h * s));
-      wypelnij(x0, y0, x0 + ww - 1, y0 + hh - 1, (a, c) => (a < x0 + ww && c < y0 + hh ? 1 - (c - y0) / hh : null), kolor);
+      c.fillStyle = farba(kolor, 0, y + h, 0, y);
+      c.fillRect(x, y, w, h);
     },
-    // Słupek: jasny z prawej strony, ciemny z lewej
+    // Słupek: ciemny z lewej strony, jasny z prawej
     slupek(x, y, w, h, kolor) {
-      const x0 = Math.round(x * s);
-      const y0 = Math.round(y * s);
-      const ww = Math.max(1, Math.round(w * s));
-      const hh = Math.max(1, Math.round(h * s));
-      wypelnij(x0, y0, x0 + ww - 1, y0 + hh - 1, (a, c) => (a < x0 + ww && c < y0 + hh ? (a - x0) / ww : null), kolor);
+      c.fillStyle = farba(kolor, x, 0, x + w, 0);
+      c.fillRect(x, y, w, h);
     },
     wielokat(punkty, kolor) {
-      const p = punkty.map(([x, y]) => [x * s, y * s]);
-      const xs = p.map((q) => q[0]);
-      const ys = p.map((q) => q[1]);
-      const gora = Math.min(...ys);
-      const dol = Math.max(...ys);
-      wypelnij(Math.min(...xs), gora, Math.max(...xs), dol, (a, c) => {
-        let w = false;
-        for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-          const [xi, yi] = p[i];
-          const [xj, yj] = p[j];
-          if (yi > c !== yj > c && a < ((xj - xi) * (c - yi)) / (yj - yi) + xi) w = !w;
-        }
-        return w ? 1 - (c - gora) / (dol - gora) : null;
-      }, kolor);
+      const ys = punkty.map((q) => q[1]);
+      c.fillStyle = farba(kolor, 0, Math.max(...ys), 0, Math.min(...ys));
+      c.beginPath();
+      for (const [x, y] of punkty) c.lineTo(x, y);
+      c.closePath();
+      c.fill();
     },
     linia(x1, y1, x2, y2, grubosc, kolor) {
-      const ile = Math.ceil(Math.hypot(x2 - x1, y2 - y1) * s);
-      for (let i = 0; i <= ile; i++) this.prost(x1 + ((x2 - x1) * i) / ile - grubosc / 2, y1 + ((y2 - y1) * i) / ile - grubosc / 2, grubosc, grubosc, kolor);
+      c.strokeStyle = kolor;
+      c.lineWidth = grubosc;
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+    },
+    // Źdźbło trawy: szerokie na dole, ostre u góry i trochę wygięte
+    zdzblo(x, y, przechyl, wysokosc, grubosc, kolor) {
+      c.fillStyle = kolor;
+      c.beginPath();
+      c.moveTo(x - grubosc / 2, y);
+      c.quadraticCurveTo(x - grubosc / 2, y - wysokosc * 0.6, x + przechyl, y - wysokosc);
+      c.quadraticCurveTo(x + grubosc / 2, y - wysokosc * 0.5, x + grubosc / 2, y);
+      c.fill();
     },
   };
 }
 
-// Mały obrazek z obrysem. Obrys to przyciemniony kolor sąsiada, a nie czarna kreska.
+// Mały obrazek z ciemnym obrysem, jak w komiksie
+const MARGINES = 3;
 function obrazek(w, h, rysuj, skala = 1, obrys = true) {
   const s = skala * GESTOSC;
-  const b = nowyBufor(w * s, h * s);
-  rysuj(pedzel(b, s));
+  const m = MARGINES * s;
+  const srodek = nowePlotno(w * s, h * s);
+  rysuj(pedzel(srodek.getContext('2d'), s));
+  const calosc = nowePlotno(w * s + m * 2, h * s + m * 2);
+  const c = calosc.getContext('2d');
   if (obrys) {
-    const stare = b.d.slice();
-    const kolor = (x, y) => (x >= 0 && y >= 0 && x < b.w && y < b.h ? stare[y * b.w + x] : 0);
-    const ciemniej = (k) => (0xff000000 | (((k >> 16) & 255) * 0.25 + 20) << 16 | (((k >> 8) & 255) * 0.2 + 8) << 8 | ((k & 255) * 0.25 + 14)) >>> 0;
-    for (let y = 0; y < b.h; y++) {
-      for (let x = 0; x < b.w; x++) {
-        if (stare[y * b.w + x]) continue;
-        const sasiad = kolor(x - 1, y) || kolor(x + 1, y) || kolor(x, y - 1) || kolor(x, y + 1);
-        if (sasiad) b.d[y * b.w + x] = ciemniej(sasiad);
-      }
-    }
+    // ten sam obrazek zamalowany na ciemno i przesunięty w każdą stronę tworzy obrys
+    const cien = nowePlotno(srodek.width, srodek.height);
+    const d = cien.getContext('2d');
+    d.drawImage(srodek, 0, 0);
+    d.globalCompositeOperation = 'source-in';
+    d.fillStyle = OBRYS;
+    d.fillRect(0, 0, cien.width, cien.height);
+    const r = Math.max(1.2, s * 0.62);
+    for (let i = 0; i < 16; i++) c.drawImage(cien, m + Math.cos((i * Math.PI) / 8) * r, m + Math.sin((i * Math.PI) / 8) * r);
   }
-  return naPlotno(b);
+  c.drawImage(srodek, m, m);
+  return calosc;
 }
 
 // Każdy obrazek robimy raz, a potem pamiętamy
@@ -159,105 +167,232 @@ function postaw(c, obraz, x, y, wLewo = false, doGoryNogami = false) {
   c.restore();
 }
 
-// Zwykły prostokąt prosto na ekranie
-function kwadrat(c, x, y, w, h, kolor) {
+// Mała owalna plamka prosto na ekranie: płatek śniegu, kropla, obierka
+function plamka(c, x, y, w, h, kolor) {
   c.fillStyle = kolor;
-  c.fillRect(Math.round(x * GESTOSC), Math.round(y * GESTOSC), Math.max(1, Math.round(w * GESTOSC)), Math.max(1, Math.round(h * GESTOSC)));
+  c.beginPath();
+  c.ellipse((x + w / 2) * GESTOSC, (y + h / 2) * GESTOSC, (w / 2) * GESTOSC, (h / 2) * GESTOSC, 0, 0, Math.PI * 2);
+  c.fill();
 }
 
 
-// ---------- KACZKI ----------
-const KOLORY_KACZEK = {
-  zielona: { glowa: '#1c9a56', cialo: '#a9764a', brzuch: '#efe0bd', skrzydlo: '#7d5232', lusterko: '#3f7be0' },
-  niebieska: { glowa: '#3473dd', cialo: '#7384b8', brzuch: '#e8edf8', skrzydlo: '#465694', lusterko: '#ffffff' },
-  czerwona: { glowa: '#d63c36', cialo: '#a3536a', brzuch: '#f8dccd', skrzydlo: '#74314c', lusterko: '#ffd23f' },
-  zlota: { glowa: '#ffce3a', cialo: '#f3ae2b', brzuch: '#fff3b8', skrzydlo: '#d1821a', lusterko: '#ffffff' },
-  kask: { glowa: '#8c6bd1', cialo: '#938aa6', brzuch: '#ece6f3', skrzydlo: '#655b7c', lusterko: '#5dd694' },
-  mala: { glowa: '#ff86ba', cialo: '#f3e6ea', brzuch: '#ffffff', skrzydlo: '#dba3c0', lusterko: '#ff5f9e' },
+// ---------- ZIEMNIAKI ----------
+// skorka: od ciemnej do jasnej, srodek: kolor obranego ziemniaka (w tych kolorach lecą też obierki)
+const KOLORY_ZIEMNIAKOW = {
+  zwykly: { skorka: ['#a06a30', '#d39c50', '#f0c983'], srodek: '#ffeb9c' },
+  obrany: { skorka: ['#dfae3e', '#ffe07a', '#fff6c4'], srodek: '#ffeb9c' },
+  pieczony: { skorka: ['#7a4218', '#b8702c', '#e0a055'], srodek: '#ffe28a' },
+  zloty: { skorka: ['#d98a08', '#ffc71f', '#fff3a0'], srodek: '#fffbd0' },
+  garnek: { skorka: ['#a06a30', '#d39c50', '#f0c983'], srodek: '#ffeb9c' },
+  frytka: { skorka: ['#e09a1c', '#ffcf45', '#ffe98f'], srodek: '#fff3b0' },
 };
 
-// klatka: 0 skrzydła w górze, 1 na boki, 2 w dole, 3 zdziwiona
-function kaczka(rodzaj, klatka, skala = 1, kask = false) {
-  return zapamietaj(`kaczka-${rodzaj}-${klatka}-${skala}-${kask}`, () => obrazek(42, 36, (p) => {
-    const k = KOLORY_KACZEK[rodzaj];
-    const cialo = odcienie(k.cialo);
-    const skrzydlo = odcienie(k.skrzydlo);
-    const dalsze = zmieszaj(k.skrzydlo, '#1c1040', 0.45);
-    const zdziwiona = klatka === 3;
+// Skrzydełko z trzech piórek. klatka: 0 w górze, 1 na boki, 2 w dole
+function skrzydelko(p, x, y, klatka, ciemne) {
+  const c = p.c;
+  const kat = [-2.15, -2.95, 2.55][klatka];
+  for (const i of [2, 1, 0]) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(kat + (i - 0.8) * 0.45);
+    c.beginPath();
+    c.moveTo(0, -2);
+    c.quadraticCurveTo(8, -5.5, 14 - i * 2, 0);
+    c.quadraticCurveTo(8, 4.5, 0, 2);
+    c.closePath();
+    c.fillStyle = ciemne ? '#b9c6e2' : ['#ffffff', '#eef4ff', '#dbe6fa'][i];
+    c.fill();
+    c.strokeStyle = '#8b9cc4';
+    c.lineWidth = 0.6;
+    c.stroke();
+    c.restore();
+  }
+}
 
-    // dalsze skrzydło, za tułowiem
-    if (klatka === 0) p.wielokat([[16, 18], [23, 18], [23, 8], [18, 1], [16, 7]], dalsze);
-    if (klatka === 1) p.wielokat([[15, 17], [23, 17], [17, 10], [8, 9]], dalsze);
-    // łapki
-    if (zdziwiona) {
-      p.linia(16, 26, 14, 32, 1.4, '#ff9d2e');
-      p.linia(21, 26, 23, 32, 1.4, '#ff9d2e');
-      p.prost(11, 31.5, 5, 1.8, '#ff9d2e');
-      p.prost(22, 31.5, 5, 1.8, '#ff9d2e');
-    } else p.wielokat([[4, 23], [12, 22], [12, 25], [5, 26]], '#e8842a');
-    // ogon z trzech piór
-    p.wielokat([[2, 14], [13, 18], [11, 23]], skrzydlo[0]);
-    p.wielokat([[1, 18], [12, 18], [11, 24]], k.skrzydlo);
-    p.wielokat([[3, 22], [12, 20], [13, 25]], skrzydlo[2]);
-    // tułów i szyja
-    p.kolo(18, 20.5, 10.5, 6.3, cialo);
-    p.wielokat([[21, 17], [26, 10], [32, 13], [27.5, 24]], k.cialo);
-    p.kolo(19.5, 23.6, 8.4, 3, [zmieszaj(k.brzuch, '#6b4a6a', 0.25), k.brzuch]);
-    p.wielokat([[24.4, 13.6], [31.4, 16], [30.6, 18], [23.4, 15.8]], '#ffffff');
-    // głowa
-    p.kolo(29.5, 9.5, 5.4, 5.4, odcienie(k.glowa));
-    p.kolo(30.5, 6.6, 1.7, 1, zmieszaj(k.glowa, '#ffffff', 0.55));
-    if (zdziwiona) {
-      p.wielokat([[33.5, 7], [39.5, 5.5], [39.5, 7.8], [34, 9.6]], '#ffb340');
-      p.wielokat([[33.5, 11], [38.5, 13.5], [36.5, 15], [33, 13]], '#e8842a');
-      p.kolo(34.5, 10.4, 1.7, 1.4, '#7d1f33');
-      p.kolo(30.3, 8.2, 3.3, 3.6, '#ffffff');
-      p.kolo(31, 8.4, 1, 1.2, OBRYS);
+// Kształt ziemniaka: podłużny, pochylony i trochę nierówny
+function ksztaltZiemniaka(c, x, y, rx, ry) {
+  c.beginPath();
+  for (let i = 0; i <= 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    const r = 1 + 0.055 * Math.sin(2 * a + 0.9) + 0.04 * Math.cos(3 * a - 0.5);
+    const [px, py] = [Math.cos(a) * rx * r, Math.sin(a) * ry * r];
+    c.lineTo(x + px * 0.975 + py * 0.22, y + py * 0.975 - px * 0.22);
+  }
+  c.closePath();
+}
+
+// klatka: 0–2 to machanie skrzydłami, 3 to zdziwiona mina
+function ziemniak(rodzaj, klatka, skala = 1, garnek = false) {
+  return zapamietaj(`ziemniak-${rodzaj}-${klatka}-${skala}-${garnek}`, () => obrazek(50, 46, (p) => {
+    const c = p.c;
+    const k = KOLORY_ZIEMNIAKOW[rodzaj];
+    const zdziwiony = klatka === 3;
+    const machniecie = Math.min(klatka, 2);
+    const frytka = rodzaj === 'frytka';
+    const obrany = rodzaj === 'obrany';
+
+    skrzydelko(p, 23, 16, machniecie, true);
+    // nóżki w bucikach
+    for (const x of [20, 29]) {
+      const krok = zdziwiony ? (x < 25 ? -4 : 4) : -2.5;
+      p.linia(x, 31, x + krok, 38.5, 1.7, '#7a4a22');
+      p.kolo(x + krok + 1.3, 39.6, 3.3, 2.1, ['#a81f2c', '#e8483f', '#ff8a6b']);
+    }
+
+    if (frytka) {
+      // chrupiąca frytka: bok, przód i jasny czubek
+      p.wielokat([[30, 6], [33.5, 3], [34.5, 31], [31, 34.5]], '#d98f1a');
+      p.wielokat([[19, 6], [30, 6], [31, 34.5], [18, 34.5]], k.skorka);
+      p.wielokat([[19, 6], [22.5, 3], [33.5, 3], [30, 6]], '#fff3b0');
+      p.linia(21, 9, 20.6, 30, 0.9, '#fff0a8');
+      for (const [x, y] of [[27.5, 30], [24, 27], [28, 9.5]]) p.kolo(x, y, 0.8, 0.5, '#d98f1a');
     } else {
-      p.wielokat([[33.6, 8], [40, 9.8], [40, 11.4], [33.8, 11]], '#ffb340');
-      p.wielokat([[33.8, 11], [39.6, 11.4], [37, 12.8], [33.4, 12.6]], '#e8842a');
-      p.kolo(31, 8.4, 1.9, 2.2, '#ffffff');
-      p.kolo(31.6, 8.6, 1, 1.4, OBRYS);
-      p.prost(31.7, 7.7, 0.6, 0.6, '#ffffff');
+      ksztaltZiemniaka(c, 25, 21, 18, 11.6);
+      const blask = c.createRadialGradient(20, 13, 1, 24, 20, 23);
+      blask.addColorStop(0, k.skorka[2]);
+      blask.addColorStop(0.5, k.skorka[1]);
+      blask.addColorStop(1, k.skorka[0]);
+      c.fillStyle = blask;
+      c.fill();
+      c.save();
+      c.clip();
+      if (!obrany) {
+        // drobne kropki na skórce
+        for (let i = 0; i < 46; i++) {
+          const r = 0.25 + przypadek(i + 400) * 0.35;
+          p.kolo(7 + przypadek(i + 300) * 36, 8 + przypadek(i + 350) * 27, r, r, i % 4 ? '#8a5826' : '#fbe0a8');
+        }
+        // ziemniaczane oczka: ciemne dołki z jasnym brzegiem
+        for (const [x, y, r] of [[11, 21.5, 1.9], [17.5, 12.5, 1.5], [20.5, 30, 1.7], [38.5, 25.5, 1.5], [28, 8.6, 1.2]]) {
+          p.kolo(x, y + 0.7, r, r * 0.65, '#fbdc9c');
+          p.kolo(x, y, r, r * 0.6, '#87531f');
+        }
+      }
+      if (rodzaj === 'zwykly' || rodzaj === 'garnek') {
+        // kawałek obranej skórki
+        c.beginPath();
+        c.moveTo(9, 27);
+        c.bezierCurveTo(12, 21.5, 18, 21, 20, 24);
+        c.bezierCurveTo(21, 28, 17, 33, 13, 34);
+        c.closePath();
+        c.fillStyle = k.srodek;
+        c.fill();
+        c.strokeStyle = '#a8702f';
+        c.lineWidth = 0.9;
+        c.stroke();
+        p.linia(13, 26.4, 16.5, 25, 0.8, '#fffbe0');
+      }
+      if (rodzaj === 'pieczony') {
+        // ślady z rusztu
+        for (const x of [10, 15.5]) p.linia(x, 15, x + 4, 30, 1.3, '#5e2f10');
+      }
+      // miękki odblask u góry
+      c.globalAlpha = 0.45;
+      p.kolo(22, 11.6, 6.4, 1.7, '#ffffff');
+      c.globalAlpha = 1;
+      c.restore();
     }
-    // bliższe skrzydło: trzy rzędy piór i kolorowe lusterko
-    const ksztalty = [
-      [[[10, 19], [22, 20], [19, 9], [13, 2], [7, 0], [8, 9]], [[11, 18], [20, 19], [17, 11], [11, 6]], [[11, 15.5], [18.7, 16.5], [18.2, 14.6], [11, 13.4]]],
-      [[[9, 16], [22, 17], [21, 22], [12, 23], [1, 22], [3, 18]], [[11, 17], [21, 18], [19, 20.4], [9, 20]], [[6, 20.4], [15, 20.8], [14, 22.4], [6, 22]]],
-      [[[10, 18], [22, 18], [19, 25], [13, 33], [5, 35], [7, 26]], [[11, 18], [21, 18], [17, 24], [11, 28]], [[8.6, 25.4], [16.8, 24.2], [15.6, 26.6], [8, 28]]],
-    ];
-    const [cale, srodek, lusterko] = ksztalty[Math.min(klatka, 2)];
-    p.wielokat(cale, skrzydlo[0]);
-    p.wielokat(srodek, [k.skrzydlo, skrzydlo[2]]);
-    p.wielokat(lusterko, k.lusterko);
-    if (kask) {
-      p.kolo(29, 5.4, 6.2, 4.6, ['#5f6b82', '#a3afc2', '#eef3fa']);
-      p.prost(22.4, 6.6, 13.6, 2, ['#4c566b', '#8894aa']);
-      p.wielokat([[28, 1.5], [30.5, 1.5], [29.8, 6], [28.6, 6]], '#e8483f');
+
+    if (obrany) {
+      // spiralna obierka zwisa z boku
+      c.strokeStyle = '#a06a30';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(9, 19);
+      c.bezierCurveTo(1, 22, 9, 27, 5, 31);
+      c.bezierCurveTo(2, 34.5, 9, 35, 7, 40);
+      c.stroke();
+      c.strokeStyle = '#d39c50';
+      c.lineWidth = 1.5;
+      c.stroke();
+      p.kolo(12, 26, 1.2, 0.8, '#dcae4a');
+      p.kolo(20, 29.5, 1, 0.7, '#dcae4a');
     }
+    if (rodzaj === 'pieczony') {
+      // śmietana ze szczypiorkiem
+      p.kolo(20, 9.6, 6, 3.4, ['#d8dcec', '#ffffff', '#ffffff']);
+      p.kolo(26.5, 8.2, 5.4, 3.6, ['#d8dcec', '#ffffff', '#ffffff']);
+      p.kolo(23.5, 5.8, 4.2, 3.2, ['#e8ecf6', '#ffffff', '#ffffff']);
+      for (const [x, y, d] of [[19, 8, 1], [23, 5, -1], [26.6, 8.4, 1], [22, 9.8, 1], [28.4, 6.6, -1]]) p.linia(x, y, x + 1.6, y + d, 0.9, '#3d9446');
+    }
+    if (rodzaj === 'zloty') {
+      // korona i iskierki
+      p.wielokat([[17.5, 9], [15.5, 0.6], [20.5, 4], [24, -0.4 + 0.8], [27, 3.4], [32, 0], [31.5, 7.4]], ['#e8483f', '#ff7a5a']);
+      for (const [x, y] of [[15.6, 1.4], [24, 1], [31.8, 1]]) p.kolo(x, y, 1.2, 1.2, '#fff6c0');
+      for (const [x, y, r] of [[8, 13, 3], [43, 29, 2.6]]) p.wielokat([[x, y - r], [x + r * 0.28, y - r * 0.28], [x + r, y], [x + r * 0.28, y + r * 0.28], [x, y + r], [x - r * 0.28, y + r * 0.28], [x - r, y], [x - r * 0.28, y - r * 0.28]], '#ffffff');
+    }
+
+    // buźka
+    const [ox, oy] = frytka ? [25, 14.5] : [31.5, 17];
+    if (zdziwiony) {
+      for (const d of [-3.9, 3.9]) {
+        p.kolo(ox + d, oy, 3.9, 4.6, OBRYS);
+        p.kolo(ox + d, oy, 3.4, 4.1, '#ffffff');
+        p.kolo(ox + d, oy + 0.3, 1.2, 1.5, OBRYS);
+        p.linia(ox + d - 1.8, oy - 6.2 - d * 0.08, ox + d + 1.8, oy - 6.2 + d * 0.08, 0.9, OBRYS);
+      }
+      p.kolo(ox, oy + 8.4, 2.5, 3.2, '#7d1f33');
+      p.kolo(ox, oy + 10.2, 1.6, 1.1, '#ff8f9c');
+    } else {
+      for (const d of [-3.3, 3.5]) {
+        p.kolo(ox + d, oy, 3.4, 4, OBRYS);
+        p.kolo(ox + d, oy, 2.9, 3.5, '#ffffff');
+        p.kolo(ox + d + 0.8, oy + 0.4, 1.6, 2.1, OBRYS);
+        p.kolo(ox + d + 1.3, oy - 0.5, 0.6, 0.6, '#ffffff');
+      }
+      c.fillStyle = '#7d1f33';
+      c.beginPath();
+      c.moveTo(ox - 4, oy + 5.4);
+      c.quadraticCurveTo(ox, oy + 6.6, ox + 4.4, oy + 5);
+      c.bezierCurveTo(ox + 4, oy + 11, ox - 2.6, oy + 11, ox - 4, oy + 5.4);
+      c.fill();
+      p.kolo(ox + 0.4, oy + 8.7, 1.9, 0.9, '#ff8f9c');
+    }
+    c.globalAlpha = 0.55;
+    if (!frytka) for (const d of [-7, 7.2]) p.kolo(ox + d, oy + 5, 2, 1.3, '#ff6f5a');
+    c.globalAlpha = 1;
+    skrzydelko(p, frytka ? 19 : 15, 19, machniecie, false);
+    if (garnek) rysujGarnek(p, 24, 1);
   }, skala));
 }
 
-const obrazekKasku = () => zapamietaj('kask', () => obrazek(18, 12, (p) => {
-  p.kolo(9, 6.5, 6.2, 4.6, ['#5f6b82', '#a3afc2', '#eef3fa']);
-  p.prost(2, 7.6, 14, 2, ['#4c566b', '#8894aa']);
-}));
+function rysujGarnek(p, x, y) {
+  p.linia(x - 14.5, y + 5, x - 10, y + 5, 2, '#3f485c');
+  p.linia(x + 10, y + 5, x + 14.5, y + 5, 2, '#3f485c');
+  p.wielokat([[x - 10, y], [x + 10, y], [x + 11, y + 10], [x - 11, y + 10]], ['#6d7a93', '#a9b5c9', '#dfe6f0']);
+  p.linia(x - 12, y + 10.4, x + 12, y + 10.4, 2, '#7d8aa3');
+  p.linia(x + 5.6, y + 2, x + 6, y + 7.4, 1.8, '#ffffff');
+}
+
+const obrazekGarnka = () => zapamietaj('garnek', () => obrazek(32, 14, (p) => rysujGarnek(p, 16, 1)));
 
 const spadochron = (skala) => zapamietaj(`spadochron-${skala}`, () => obrazek(44, 40, (p) => {
-  for (let i = 0; i < 5; i++) p.linia(4 + i * 9, 17, 22 + (i - 2) * 1.2, 39, 0.5, '#f4f1ea');
-  // czasza w czerwone i białe pasy, z falbanką na dole
-  const pasy = [odcienie('#e8483f', 0.3, 0.25), odcienie('#fbf6ec', 0.2, 0.2)];
-  for (const nr of [0, 1]) {
-    p.wypelnij(0, 0, 44 * p.s, 22 * p.s, (px, py) => {
-      const x = (px / p.s - 22) / 20;
-      const y = (py / p.s - 17) / 15;
-      if (x * x + y * y > 1 || y > 0.12 - Math.abs(Math.sin(px / p.s / 2.86)) * 0.16) return null;
-      // im bliżej brzegu, tym węższe pasy – czasza wygląda na okrągłą
-      const pas = Math.floor((Math.asin(x / Math.sqrt(1.001 - y * y)) / Math.PI + 0.5) * 7);
-      return pas % 2 === nr ? 0.5 + x * 0.35 - y * 0.35 : null;
-    }, pasy[nr]);
+  const c = p.c;
+  for (let i = 0; i < 5; i++) p.linia(3 + i * 9.5, 18, 22 + (i - 2) * 1.2, 39, 0.5, '#fffaf0');
+  // czasza z falbanką na dole
+  c.beginPath();
+  c.moveTo(2, 19);
+  c.bezierCurveTo(3, -4, 41, -4, 42, 19);
+  for (let i = 5; i > 0; i--) c.quadraticCurveTo(2 + (i - 0.5) * 8, 15, 2 + (i - 1) * 8, 19);
+  c.closePath();
+  c.save();
+  c.clip();
+  p.prost(0, 0, 44, 22, '#fffaf0');
+  // czerwone pasy zwężają się ku górze
+  for (let i = 0; i < 5; i += 2) {
+    const [a, b] = [2 + i * 8, 10 + i * 8];
+    c.fillStyle = '#ee4f45';
+    c.beginPath();
+    c.moveTo(a, 20);
+    c.quadraticCurveTo(a, 4, 22, 0);
+    c.quadraticCurveTo(b, 4, b, 20);
+    c.fill();
   }
-}, skala, false));
+  c.globalAlpha = 0.25;
+  p.kolo(14, 7, 8, 4, '#ffffff');
+  p.kolo(36, 16, 12, 14, '#5a1a4a');
+  c.restore();
+}, skala));
 
 const balon = (rodzaj) => zapamietaj(`balon-${rodzaj}`, () => obrazek(24, 38, (p) => {
   p.linia(12, 23, 12, 36, 0.6, '#f4f1ea');
@@ -393,8 +528,8 @@ const NIESPODZIANKI = {
       })), x, G - 38);
       if (t === null) {
         if (Math.sin(czas * 1.3) < 0.93) {
-          kwadrat(c, x - 3.5, G - 39, 2.4, 2.4, '#ffd23f');
-          kwadrat(c, x + 1.5, G - 39, 2.4, 2.4, '#ffd23f');
+          plamka(c, x - 3.5, G - 39, 2.4, 2.4, '#ffd23f');
+          plamka(c, x + 1.5, G - 39, 2.4, 2.4, '#ffd23f');
         }
         return;
       }
@@ -520,7 +655,7 @@ const NIESPODZIANKI = {
           p.linia(32, 26, 35, 24, 1, OBRYS);
         }
       }, 1, zla)), x, y + Math.sin(czas) * 2);
-      if (zla) for (let i = 0; i < 14; i++) kwadrat(c, x - 24 + i * 3.6, y + 16 + ((czas * 110 + i * 37) % 100), 1, 5, i % 2 ? '#5cc0f5' : '#a8e0ff');
+      if (zla) for (let i = 0; i < 14; i++) plamka(c, x - 24 + i * 3.6, y + 16 + ((czas * 110 + i * 37) % 100), 1, 5, i % 2 ? '#5cc0f5' : '#a8e0ff');
     },
   },
   ryba: {
@@ -529,7 +664,7 @@ const NIESPODZIANKI = {
       // najpierw widać tylko bąbelki i płetwę, a trafiona ryba wyskakuje z wody
       if (t === null) {
         postaw(c, zapamietaj('pletwa', () => obrazek(20, 14, (p) => p.wielokat([[2, 13], [18, 13], [13, 2]], ['#c8502a', '#ff9d5a']))), x + Math.sin(czas * 0.8) * 8, G - 8);
-        for (let i = 0; i < 3; i++) kwadrat(c, x - 14 + i * 5, G - 6 - ((czas * 9 + i * 4) % 12), 2, 2, '#e8fbff');
+        for (let i = 0; i < 3; i++) plamka(c, x - 14 + i * 5, G - 6 - ((czas * 9 + i * 4) % 12), 2, 2, '#e8fbff');
         return;
       }
       const f = (t * 0.9) % 2.2;

@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Kwa! Kwa! Pudło!</title>
+  <title>Fry! Fry! Fryteczki!</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Łąka, kaczki i pies są rysowane na płótnie (canvas), a napisy i przyciski to zwykły HTML -->
+  <!-- Łąka, ziemniaki i pies są rysowane na płótnie (canvas), a napisy i przyciski to zwykły HTML -->
   <canvas id="gra"></canvas>
 
   <!-- GÓRNY PASEK -->
   <header class="gora">
-    <button type="button" id="wroc" aria-label="Wróć"><svg viewBox="0 0 16 16"><path d="M10 2h3v2h-2v2H9v4h2v2h2v2h-3v-2H8v-2H6V9H4V7h2V6h2V4h2z" /></svg></button>
-    <button type="button" id="pauza" aria-label="Pauza" hidden><svg viewBox="0 0 16 16"><path d="M4 3h3v10H4zM9 3h3v10H9z" /></svg></button>
+    <button type="button" id="wroc" aria-label="Wróć"><svg viewBox="0 0 16 16"><path d="M10 3 L5 8 L10 13" /></svg></button>
+    <button type="button" id="pauza" aria-label="Pauza" hidden><svg viewBox="0 0 16 16"><path d="M5.5 4 V12 M10.5 4 V12" /></svg></button>
     <div id="info"></div>
-    <button type="button" id="glos" aria-label="Dźwięk"><svg viewBox="0 0 16 16"><path d="M1 6h3V4h2V2h2v12H6v-2H4v-2H1z" /><path class="fale" d="M10 6h1v4h-1zM12 4h1v8h-1z" /><path class="krzyzyk" d="M10 6h2v1h1V6h2v1h-1v2h1v1h-2V9h-1v1h-2V9h1V7h-1z" /></svg></button>
+    <button type="button" id="glos" aria-label="Dźwięk"><svg viewBox="0 0 16 16"><path class="pelny" d="M2 6 H4.5 L8 3 V13 L4.5 10 H2 Z" /><path class="fale" d="M10.5 6 Q12 8 10.5 10 M12.5 4.5 Q15 8 12.5 11.5" /><path class="krzyzyk" d="M11 6 L15 10 M15 6 L11 10" /></svg></button>
   </header>
 
   <!-- DOLNY PASEK: naboje, trafienia i punkty -->
@@ -31,7 +31,7 @@
 
   <!-- MENU -->
   <section class="ekran" id="menu">
-    <h1><span>Kwa! Kwa!</span> Pudło!</h1>
+    <h1><span>Fry! Fry!</span> Fryteczki!</h1>
     <div class="tryby" id="tryby"></div>
     <div class="opcje">
       <div class="para" id="poziomy"></div>

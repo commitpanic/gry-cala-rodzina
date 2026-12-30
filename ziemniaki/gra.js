@@ -1,25 +1,25 @@
 'use strict';
 
 // =====================================================
-//   KWA! KWA! PUDŁO! – strzelanie do kaczek jak na Pegasusie
+//   FRY! FRY! FRYTECZKI! – strzelanie do latających ziemniaków jak na Pegasusie
 //   Pomysł: Kuba
 // =====================================================
 //
 //  Zasady:
-//   - Wyprawa: na każdym etapie traf tyle kaczek, ile trzeba, zanim skończy się czas.
-//     Następny etap to nowa plansza, więcej kaczek i szybszy lot.
-//   - Klasyka: kaczki wylatują falami, a po każdej fali zjawia się pies Łatek.
-//   - Kaczkom nic się nie dzieje: opadają na spadochronach.
+//   - Wyprawa: na każdym etapie traf tyle ziemniaków, ile trzeba, zanim skończy się czas.
+//     Następny etap to nowa plansza, więcej ziemniaków i szybszy lot.
+//   - Klasyka: ziemniaki wylatują falami, a po każdej fali zjawia się pies Łatek.
+//   - Ziemniakom nic się nie dzieje: opadają na spadochronach.
 //   - Kilka trafień bez pudła mnoży punkty: ×2, a potem ×3.
 //
-//  Kaczki i pies są w rysowanie.js, krajobrazy w plansze.js, a dźwięki w dzwieki.js.
+//  Ziemniaki i pies są w rysowanie.js, krajobrazy w plansze.js, a dźwięki w dzwieki.js.
 
 
 // ---------- USTAWIENIA (śmiało je zmieniaj!) ----------
 const POZIOMY = {
   latwy: {
     nazwa: 'Łatwy', predkosc: 48, zapas: 9, samoLadowanie: true,
-    // wyprawa: ile kaczek trzeba trafić, o ile więcej co etap i ile leci naraz na ekranie
+    // wyprawa: ile ziemniaków trzeba trafić, o ile więcej co etap i ile leci naraz na ekranie
     cel: 8, celWiecej: 2, celNajwiecej: 26, naEkranie: 2, naEkranieWiecej: 0.5, naEkranieNajwiecej: 5,
     // klasyka i rzutki: ile celów w rundzie, ile naraz w kolejnych rundach, ile trzeba trafić
     celow: 10, naraz: [1, 2, 2], potrzeba: [4, 5, 6, 7], dodatkoweNaboje: 4, czasLotu: 10,
@@ -41,15 +41,15 @@ const USTAWIENIA = {
   magazynek: 8,               // naboje w wyprawie
   czasLadowania: 0.6,
   szansaNaBalon: 0.25,
-  szansaNaKlucz: 0.08,        // czasem kaczki lecą w kluczu, czyli jedna za drugą w literę V
+  szansaNaKlucz: 0.08,        // czasem ziemniaki lecą w kluczu, czyli jeden za drugim w literę V
   zwolnienie: 6,              // tyle sekund działa niebieski balonik
   zaNiespodzianke: 200,
   zaWszystkieNiespodzianki: 1000,
   zapasDlaPalca: 6,           // palcem trudniej trafić, więc cel jest trochę większy
 };
 
-const PUNKTY = { zielona: 100, niebieska: 150, czerwona: 200, mala: 250, kask: 300, zlota: 500, rzutka: 100 };
-// W wyprawie: im dalej kaczka, tym jest mniejsza i więcej warta
+const PUNKTY = { zwykly: 100, obrany: 150, pieczony: 200, frytka: 250, garnek: 300, zloty: 500, rzutka: 100 };
+// W wyprawie: im dalej ziemniak, tym jest mniejszy i więcej wart
 const ODLEGLOSCI = [
   { skala: 1.5, razy: 0.5, predkosc: 1.25 },
   { skala: 1, razy: 1, predkosc: 1 },
@@ -57,12 +57,12 @@ const ODLEGLOSCI = [
 ];
 
 const TRYBY = {
-  wyprawa: { nazwa: 'Wyprawa', opis: 'Dużo kaczek naraz i nowa plansza na każdym etapie.' },
-  klasyka: { nazwa: 'Klasyka', opis: 'Kaczki wylatują falami, a pies patrzy, jak Ci idzie.' },
+  wyprawa: { nazwa: 'Wyprawa', opis: 'Dużo ziemniaków naraz i nowa plansza na każdym etapie.' },
+  klasyka: { nazwa: 'Klasyka', opis: 'Ziemniaki wylatują falami, a pies patrzy, jak Ci idzie.' },
   rzutki: { nazwa: 'Rzutki', opis: 'Talerze lecą w dal i robią się coraz mniejsze.' },
 };
 
-const KLUCZ_ZAPISU = 'kwa-pudlo-zapis';   // nie zmieniać, bo znikną rekordy!
+const KLUCZ_ZAPISU = 'kwa-pudlo-zapis';   // nie zmieniać, bo znikną rekordy! (nazwa z czasów, gdy latały tu kaczki)
 
 
 // =====================================================
@@ -110,7 +110,7 @@ let poOknie = null;           // co zrobić po kliknięciu dużego przycisku w o
 
 let gracze = [];
 let nr = 0;                   // który gracz teraz gra
-let ptaki = [];
+let latajace = [];
 let baloniki = [];
 let czastki = [];
 let napisy = [];
@@ -119,15 +119,15 @@ let ladowanie = 0;
 let wolno = 0;
 let seria = 0;
 let wyniki = [];              // true / false dla każdego celu w rundzie
-let zlapane = [];             // kaczki, które pies zaraz pokaże
+let zlapane = [];             // ziemniaki, które pies zaraz pokaże
 let piesX = 0;
 let czasLotu = 0;
 let zostalo = 0;
-let naEtapie = 0;             // ile kaczek trafionych na tym etapie wyprawy
+let naEtapie = 0;             // ile ziemniaków trafionych na tym etapie wyprawy
 let premia = 0;
-let doKaczki = 0;
+let doNastepnego = 0;
 let niespodzianki = [];
-let ostatnieKwa = 0;
+let ostatnieHop = 0;
 
 const cel = { x: 160, y: 100, dotyk: false, widac: 0, mysz: false };
 const klawisze = new Set();
@@ -140,6 +140,8 @@ const losuj = (a, b) => a + Math.random() * (b - a);
 const wybierz = (lista) => lista[Math.floor(Math.random() * lista.length)];
 const mnoznik = () => 1 + USTAWIENIA.seria.filter((ile) => seria >= ile).length;
 const zListy = (lista, i) => lista[Math.min(lista.length - 1, i)];
+// 12 ziemniaków, ale 22 ziemniaki
+const odmien = (n) => (n % 10 >= 2 && n % 10 <= 4 && Math.floor(n / 10) % 10 !== 1 ? 'ziemniaki' : 'ziemniaków');
 // Ile trzeba trafić w tej rundzie albo na tym etapie
 const ilePotrzeba = () => {
   const p = poziom();
@@ -168,10 +170,10 @@ function dopasuj() {
   H = Math.round(h / skalaEkranu);
   plotno.width = W * GESTOSC;
   plotno.height = H * GESTOSC;
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingQuality = 'high';
   const nowySwiat = wyprawa() && stan !== 'menu' ? Math.max(Math.round(W * 2.2), 900) : W;
   // po obróceniu telefonu wszystko zostaje na łące
-  for (const p of [...ptaki, ...baloniki]) {
+  for (const p of [...latajace, ...baloniki]) {
     p.x *= nowySwiat / swiatW;
     p.y += H - stareH;
   }
@@ -188,7 +190,7 @@ function dopasuj() {
 //   PRZEBIEG GRY
 // =====================================================
 function wyczyscLake() {
-  ptaki = [];
+  latajace = [];
   baloniki = [];
   czastki = [];
   napisy = [];
@@ -229,7 +231,7 @@ function zacznijRunde(zPsem) {
   if (wyprawa()) {
     zostalo = USTAWIENIA.czasEtapu;
     naboje = USTAWIENIA.magazynek;
-    doKaczki = 0;
+    doNastepnego = 0;
     niespodzianki = PLANSZE[miejsce].niespodzianki.map(() => null);
   } else naboje = ileNaraz() + poziom().dodatkoweNaboje;
   ustawStan(zPsem && !wyprawa() ? 'wejscie' : 'runda');
@@ -242,30 +244,30 @@ function zacznijRunde(zPsem) {
 function losujRodzaj() {
   const los = Math.random();
   const runda = gracz().runda;
-  if (los < 0.06) return 'zlota';
-  if (runda >= 2 && los < 0.16) return 'mala';
-  if (runda >= 2 && los < 0.26) return 'kask';
-  return wybierz(['zielona', 'zielona', 'niebieska', 'czerwona']);
+  if (los < 0.06) return 'zloty';
+  if (runda >= 2 && los < 0.16) return 'frytka';
+  if (runda >= 2 && los < 0.26) return 'garnek';
+  return wybierz(['zwykly', 'zwykly', 'obrany', 'pieczony']);
 }
 
-// Klasyczne tryby: wylatuje jedna albo dwie kaczki (albo rzutki)
+// Klasyczne tryby: wylatuje kilka ziemniaków (albo rzutek)
 function wypusc() {
   const ile = Math.min(ileNaraz(), poziom().celow - wyniki.length);
   naboje = ile + poziom().dodatkoweNaboje;
   czasLotu = poziom().czasLotu;
-  ptaki = [];
+  latajace = [];
   zlapane = [];
   for (let i = 0; i < ile; i++) {
     if (zapis.tryb === 'rzutki') {
       const strona = ile === 1 ? wybierz([-1, 1]) : (i % 2) * 2 - 1;
-      ptaki.push({ rodzaj: 'rzutka', stan: 'leci', x: W / 2, y: H, wiek: -i * 0.35, kierunek: strona * losuj(0.15, 0.95), wys: losuj(0.72, 0.95), tempo: (poziom().predkosc / 210) * szybciej(), skala: 1 });
+      latajace.push({ rodzaj: 'rzutka', stan: 'leci', x: W / 2, y: H, wiek: -i * 0.35, kierunek: strona * losuj(0.15, 0.95), wys: losuj(0.72, 0.95), tempo: (poziom().predkosc / 210) * szybciej(), skala: 1 });
       continue;
     }
     const rodzaj = losujRodzaj();
-    const v = poziom().predkosc * szybciej() * (rodzaj === 'zlota' ? 1.35 : rodzaj === 'mala' ? 1.15 : 1);
+    const v = poziom().predkosc * szybciej() * (rodzaj === 'zloty' ? 1.35 : rodzaj === 'frytka' ? 1.15 : 1);
     const kat = losuj(0.7, 1.2);
-    ptaki.push({
-      rodzaj, stan: 'leci', kask: rodzaj === 'kask', skala: rodzaj === 'mala' ? 0.7 : 1,
+    latajace.push({
+      rodzaj, stan: 'leci', garnek: rodzaj === 'garnek', skala: rodzaj === 'frytka' ? 0.7 : 1,
       x: losuj(W * 0.25, W * 0.75), y: ziemia() + 12, v,
       vx: Math.cos(kat) * v * wybierz([-1, 1]), vy: -Math.sin(kat) * v, zwrot: losuj(0.8, 1.6), wiek: 0, razy: 1,
     });
@@ -278,14 +280,14 @@ function dodajBalon(od, doX) {
   baloniki.push({ rodzaj: wybierz(['naboje', 'zegar']), x: losuj(od + 25, doX - 25), y: ziemia() + 10, faza: losuj(0, 6) });
 }
 
-// Wyprawa (i tło menu): kaczki przelatują w poprzek łąki
+// Wyprawa (i tło menu): ziemniaki przelatują w poprzek łąki
 function dodajPrzelot() {
   const wMenu = stan === 'menu';
   const o = wybierz(ODLEGLOSCI);
-  const rodzaj = wMenu ? wybierz(['zielona', 'niebieska', 'czerwona']) : losujRodzaj();
+  const rodzaj = wMenu ? wybierz(['zwykly', 'obrany', 'pieczony']) : losujRodzaj();
   const wPrawo = Math.random() < 0.5;
-  const v = (wMenu ? 45 : poziom().predkosc * szybciej()) * o.predkosc * (rodzaj === 'zlota' ? 1.4 : 1) * losuj(0.85, 1.2);
-  // kaczka wzbija się z trawy albo wlatuje zza brzegu ekranu
+  const v = (wMenu ? 45 : poziom().predkosc * szybciej()) * o.predkosc * (rodzaj === 'zloty' ? 1.4 : 1) * losuj(0.85, 1.2);
+  // ziemniak wzbija się z trawy albo wlatuje zza brzegu ekranu
   const zTrawy = !wMenu && Math.random() < 0.45;
   const klucz = !wMenu && !zTrawy && o.skala <= 1 && Math.random() < USTAWIENIA.szansaNaKlucz ? 3 : 1;
   const baza = losuj(Math.min(44, H * 0.2), ziemia() - 35);
@@ -293,9 +295,9 @@ function dodajPrzelot() {
     const rzad = Math.ceil(i / 2);
     const start = wPrawo ? kamera - 30 - rzad * 26 * o.skala : kamera + W + 30 + rzad * 26 * o.skala;
     const naWysokosci = Math.max(30, baza + (i % 2 ? -1 : 1) * rzad * 16 * o.skala);
-    ptaki.push({
-      rodzaj: klucz > 1 ? 'zielona' : rodzaj, stan: 'leci', przelot: true, kask: klucz === 1 && rodzaj === 'kask', razy: o.razy,
-      skala: rodzaj === 'mala' && klucz === 1 ? o.skala * 0.75 : o.skala,
+    latajace.push({
+      rodzaj: klucz > 1 ? 'zwykly' : rodzaj, stan: 'leci', przelot: true, garnek: klucz === 1 && rodzaj === 'garnek', razy: o.razy,
+      skala: rodzaj === 'frytka' && klucz === 1 ? o.skala * 0.75 : o.skala,
       x: zTrawy ? losuj(kamera + 20, kamera + W - 20) : start,
       y: zTrawy ? ziemia() + 14 : naWysokosci,
       baza: naWysokosci, vx: wPrawo ? v : -v, wiek: klucz > 1 ? 0 : losuj(0, 5), machanie: losuj(0, 1),
@@ -304,7 +306,7 @@ function dodajPrzelot() {
 }
 
 function koniecLotu() {
-  piesX = zlapane.length ? Math.max(30, Math.min(W - 30, zlapane[0].x)) : W / 2;
+  piesX = zlapane.length ? Math.max(55, Math.min(W - 55, zlapane[0].x)) : W / 2;
   if (zapis.tryb === 'rzutki' && zlapane.length) {
     ustawStan('przerwa');
     return;
@@ -457,10 +459,10 @@ function trafCos(x, y) {
       najlepszy = akcja;
     }
   };
-  for (const p of ptaki) {
+  for (const p of latajace) {
     if (p.stan !== 'leci' || p.wiek < 0) continue;
     if (p.rodzaj === 'rzutka') sprawdz(p, 10 * p.skala + 2, 6 * p.skala + 2, () => trafRzutke(p));
-    else sprawdz(p, 15 * p.skala, 12 * p.skala, () => trafKaczke(p));
+    else sprawdz(p, 15 * p.skala, 12 * p.skala, () => trafZiemniaka(p));
   }
   for (const b of baloniki) sprawdz({ x: b.x, y: b.y - 6 }, 10, 11, () => trafBalon(b));
   if (!najlepszy && wyprawa()) {
@@ -480,23 +482,23 @@ function dodajPunkty(ile, x, y) {
   napis(mnoznik() > 1 ? `${razem} ×${mnoznik()}` : `${razem}`, x, y, '#ffffff');
 }
 
-function trafKaczke(p) {
-  if (p.kask) {
-    // kask spada, nabój wraca, a kaczka leci dalej
-    p.kask = false;
+function trafZiemniaka(p) {
+  if (p.garnek) {
+    // garnek spada, nabój wraca, a ziemniak leci dalej
+    p.garnek = false;
     naboje++;
     seria++;
-    czastki.push({ rodzaj: 'kask', x: p.x, y: p.y - 10, vx: -p.vx * 0.4, vy: -70, zycie: 2 });
+    czastki.push({ rodzaj: 'garnek', x: p.x, y: p.y - 10, vx: -p.vx * 0.4, vy: -70, zycie: 2 });
     napis('Brzdęk!', p.x, p.y - 14, '#ffd23f');
     Dzwiek.brzdek();
     return;
   }
-  p.stan = 'zdziwiona';
+  p.stan = 'zdziwiony';
   p.wiek = 0;
   zapis.trafione++;
   dodajPunkty(PUNKTY[p.rodzaj] * p.razy, p.x, p.y - 16);
   for (let i = 0; i < 9; i++) {
-    czastki.push({ rodzaj: 'piorko', kolor: wybierz(['#ffffff', KOLORY_KACZEK[p.rodzaj].brzuch, KOLORY_KACZEK[p.rodzaj].glowa]), x: p.x, y: p.y, vx: losuj(-60, 60), vy: losuj(-70, 10), zycie: losuj(0.8, 1.6) });
+    czastki.push({ rodzaj: 'obierka', kolor: wybierz(['#ffffff', KOLORY_ZIEMNIAKOW[p.rodzaj].skorka[1], KOLORY_ZIEMNIAKOW[p.rodzaj].srodek]), x: p.x, y: p.y, vx: losuj(-60, 60), vy: losuj(-70, 10), zycie: losuj(0.8, 1.6) });
   }
   if (!wyprawa()) {
     wyniki.push(true);
@@ -555,17 +557,17 @@ function krok(dt) {
   zegar += dt;
   ruszCelownik(dt);
   wolno = Math.max(0, wolno - dt);
-  const dtPtakow = wolno > 0 ? dt * 0.45 : dt;
+  const dtCelow = wolno > 0 ? dt * 0.45 : dt;
 
-  for (const p of ptaki) ruszPtaka(p, dtPtakow);
+  for (const p of latajace) ruszCel(p, dtCelow);
   if (stan === 'lot' && !wyprawa()) {
     // cel uciekł – pudło
-    for (const p of ptaki) if (p.stan === 'uciekla' && !p.policzona) { p.policzona = true; wyniki.push(false); odswiezPasek(); }
+    for (const p of latajace) if (p.stan === 'uciekl' && !p.policzona) { p.policzona = true; wyniki.push(false); odswiezPasek(); }
   }
-  ptaki = ptaki.filter((p) => p.stan !== 'koniec' && p.stan !== 'uciekla');
+  latajace = latajace.filter((p) => p.stan !== 'koniec' && p.stan !== 'uciekl');
 
   for (const b of baloniki) {
-    b.y -= 26 * dtPtakow;
+    b.y -= 26 * dtCelow;
     b.x += Math.sin(czas * 2 + b.faza) * 12 * dt;
   }
   baloniki = baloniki.filter((b) => b.y > -20);
@@ -573,7 +575,7 @@ function krok(dt) {
     c.zycie -= dt;
     c.x += c.vx * dt;
     c.y += c.vy * dt;
-    if (c.rodzaj === 'piorko') { c.vx *= 1 - 2 * dt; c.vy += (24 - c.vy) * 2 * dt; }
+    if (c.rodzaj === 'obierka') { c.vx *= 1 - 2 * dt; c.vy += (24 - c.vy) * 2 * dt; }
     else if (c.rodzaj !== 'huk') c.vy += 220 * dt;
   }
   czastki = czastki.filter((c) => c.zycie > 0);
@@ -581,17 +583,17 @@ function krok(dt) {
   napisy = napisy.filter((n) => n.zycie > 0);
 
   if (stan === 'menu') {
-    doKaczki -= dt;
-    if (doKaczki <= 0 && ptaki.length < 7) { dodajPrzelot(); doKaczki = losuj(0.6, 1.8); }
+    doNastepnego -= dt;
+    if (doNastepnego <= 0 && latajace.length < 7) { dodajPrzelot(); doNastepnego = losuj(0.6, 1.8); }
   } else if (stan === 'wejscie' && zegar > 2.6) ustawStan('runda');
   else if (stan === 'runda' && zegar > 1.6) {
     if (wyprawa()) ustawStan('lot');
     else wypusc();
   } else if (stan === 'lot') {
-    if (wyprawa()) krokWyprawy(dt, dtPtakow);
+    if (wyprawa()) krokWyprawy(dt, dtCelow);
     else {
-      czasLotu -= dtPtakow;
-      if (ptaki.length === 0) { baloniki = []; koniecLotu(); }
+      czasLotu -= dtCelow;
+      if (latajace.length === 0) { baloniki = []; koniecLotu(); }
     }
   } else if (stan === 'pies' && zegar > 1.7) poPsie();
   else if (stan === 'przerwa' && zegar > 0.6) poPsie();
@@ -599,22 +601,22 @@ function krok(dt) {
   niespodzianki = niespodzianki.map((t) => (t === null ? null : t + dt));
 }
 
-function krokWyprawy(dt, dtPtakow) {
+function krokWyprawy(dt, dtCelow) {
   const przed = Math.ceil(zostalo);
   zostalo -= dt;
   if (ladowanie > 0) {
     ladowanie -= dt;
     if (ladowanie <= 0) { ladowanie = 0; naboje = USTAWIENIA.magazynek; odswiezPasek(); }
   }
-  doKaczki -= dtPtakow;
-  // im dalszy etap, tym więcej kaczek lata naraz
+  doNastepnego -= dtCelow;
+  // im dalszy etap, tym więcej ziemniaków lata naraz
   const p = poziom();
   const maByc = Math.min(p.naEkranieNajwiecej, p.naEkranie + (gracz().runda - 1) * p.naEkranieWiecej);
-  const widac = ptaki.filter((k) => k.stan === 'leci' && k.x > kamera - 60 && k.x < kamera + W + 60).length;
-  if (doKaczki <= 0 && widac + 1 <= maByc && ptaki.length < 40) {
+  const widac = latajace.filter((k) => k.stan === 'leci' && k.x > kamera - 60 && k.x < kamera + W + 60).length;
+  if (doNastepnego <= 0 && widac + 1 <= maByc && latajace.length < 40) {
     dodajPrzelot();
     if (Math.random() < 0.05 && baloniki.length === 0) dodajBalon(kamera, kamera + W);
-    doKaczki = losuj(0.5, 1.3) / Math.max(1, maByc / 3);
+    doNastepnego = losuj(0.5, 1.3) / Math.max(1, maByc / 3);
   }
   if (Math.ceil(zostalo) !== przed) odswiezPasek();
   if (zostalo <= 0) {
@@ -624,7 +626,7 @@ function krokWyprawy(dt, dtPtakow) {
   }
 }
 
-function ruszPtaka(p, dt) {
+function ruszCel(p, dt) {
   p.wiek += dt;
   if (p.rodzaj === 'rzutka') {
     // rzutka leci w głąb: im dalej, tym jest mniejsza
@@ -633,11 +635,11 @@ function ruszPtaka(p, dt) {
     p.skala = Math.max(0.22, 1.5 / (1 + t * 3.2));
     p.x = W / 2 + p.kierunek * W * 0.42 * Math.min(1, t * 1.25);
     p.y = ziemia() + 20 - Math.sin(Math.min(1, t) * Math.PI * 0.78) * p.wys * ziemia();
-    if (t >= 1) p.stan = 'uciekla';
+    if (t >= 1) p.stan = 'uciekl';
     return;
   }
   if (p.stan === 'leci') {
-    if (stan === 'lot' && czas - ostatnieKwa > 1.4 && Math.random() < 0.02) { Dzwiek.kwa(); ostatnieKwa = czas; }
+    if (stan === 'lot' && czas - ostatnieHop > 1.4 && Math.random() < 0.02) { Dzwiek.hop(); ostatnieHop = czas; }
     if (p.przelot) {
       p.x += p.vx * dt;
       const doCelu = p.baza + Math.sin(p.wiek * 1.7) * 12;
@@ -660,8 +662,8 @@ function ruszPtaka(p, dt) {
     if (p.x > W - 16) p.vx = -Math.abs(p.vx);
     if (!ucieka && p.y < 40) p.vy = Math.abs(p.vy);
     if (p.y > ziemia() - 24 && p.wiek > 0.8) p.vy = -Math.abs(p.vy);
-    if (p.y < -22) p.stan = 'uciekla';
-  } else if (p.stan === 'zdziwiona') {
+    if (p.y < -22) p.stan = 'uciekl';
+  } else if (p.stan === 'zdziwiony') {
     if (p.wiek > 0.45) { p.stan = 'opada'; p.wiek = 0; }
   } else if (p.stan === 'opada') {
     p.y += 85 * dt;
@@ -698,7 +700,7 @@ function przesunKamere(o) {
 // =====================================================
 //   RYSOWANIE KLATKI
 // =====================================================
-function rysujPtaka(p) {
+function rysujCel(p) {
   if (p.rodzaj === 'rzutka') {
     if (p.wiek < 0) return;
     const rozmiar = Math.max(1, Math.round(p.skala * 8)) / 8;
@@ -713,10 +715,10 @@ function rysujPtaka(p) {
   const wLewo = p.vx < 0;
   if (p.stan === 'leci') {
     const klatka = [0, 1, 2, 1][Math.floor((p.wiek + (p.machanie || 0)) * 11) % 4];
-    postaw(ctx, kaczka(p.rodzaj, klatka, p.skala, p.kask), x, p.y, wLewo);
+    postaw(ctx, ziemniak(p.rodzaj, klatka, p.skala, p.garnek), x, p.y, wLewo);
   } else {
     if (p.stan === 'opada') postaw(ctx, spadochron(p.skala), x, p.y - 34 * p.skala);
-    postaw(ctx, kaczka(p.rodzaj, 3, p.skala), x, p.y, wLewo);
+    postaw(ctx, ziemniak(p.rodzaj, 3, p.skala), x, p.y, wLewo);
   }
 }
 
@@ -734,7 +736,7 @@ function rysujPsa() {
     const wysun = Math.min(1, zegar * 5, (koniec - zegar) * 5);
     const y = G + 38 - wysun * 62;
     if (zlapane.length && !smieje) {
-      zlapane.slice(0, 2).forEach((p, i) => postaw(ctx, kaczka(p.rodzaj, 3, p.skala), piesX + (zlapane.length === 1 ? 27 : i ? 28 : -28), y - 6, i === 0 && zlapane.length > 1));
+      zlapane.slice(0, 2).forEach((p, i) => postaw(ctx, ziemniak(p.rodzaj, 3, p.skala), piesX + (zlapane.length === 1 ? 27 : i ? 28 : -28), y - 6, i === 0 && zlapane.length > 1));
       postaw(ctx, pies('duma'), piesX, y);
     } else {
       postaw(ctx, pies(Math.floor(zegar * 8) % 2 ? 'smiech1' : 'smiech2'), piesX, y + (Math.floor(zegar * 8) % 2));
@@ -744,7 +746,7 @@ function rysujPsa() {
 
 // Napis na płótnie z ciemnym obrysem
 function tekst(t, x, y, kolor, rozmiar = 16) {
-  ctx.font = `${rozmiar * GESTOSC}px "VT323", monospace`;
+  ctx.font = `700 ${rozmiar * 0.78 * GESTOSC}px "Rubik", sans-serif`;
   ctx.textAlign = 'center';
   ctx.lineJoin = 'round';
   ctx.lineWidth = 3 * GESTOSC;
@@ -761,12 +763,12 @@ function rysujOpad(rodzaj, k) {
     const wiatr = Math.sin(czas * 1.3 + i) * 8;
     const x = (((przypadek(i) * W + wiatr - k * 0.8) % W) + W) % W;
     const y = (przypadek(i + 60) * H + czas * (14 + (i % 3) * 8)) % H;
-    if (rodzaj === 'snieg') kwadrat(ctx, x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, '#ffffff');
-    else if (rodzaj === 'liscie' && i < 26) kwadrat(ctx, x, y, wiatr > 0 ? 3 : 1.5, wiatr > 0 ? 1.5 : 2.5, ['#e8662e', '#f7b53a', '#b83a2c'][i % 3]);
+    if (rodzaj === 'snieg') plamka(ctx, x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, '#ffffff');
+    else if (rodzaj === 'liscie' && i < 26) plamka(ctx, x, y, wiatr > 0 ? 3 : 1.5, wiatr > 0 ? 1.5 : 2.5, ['#e8662e', '#f7b53a', '#b83a2c'][i % 3]);
     else if (rodzaj === 'swietliki' && i < 24 && Math.sin(czas * 2 + i * 1.7) > 0.1) {
       const nisko = ziemia() - 50 + przypadek(i + 9) * 70 + Math.cos(czas + i) * 6;
-      kwadrat(ctx, x - 1, nisko - 1, 3, 3, '#6f9a3c');
-      kwadrat(ctx, x, nisko, 1, 1, '#f4ffb0');
+      plamka(ctx, x - 1, nisko - 1, 3, 3, '#6f9a3c');
+      plamka(ctx, x, nisko, 1, 1, '#f4ffb0');
     }
   }
 }
@@ -790,8 +792,8 @@ function rysuj() {
       if (x > -60 && x < W + 60) n.rysuj(ctx, x, G, niespodzianki[i], czas);
     });
   }
-  // najpierw dalekie (małe) kaczki, potem bliskie
-  for (const p of [...ptaki].sort((a, b) => a.skala - b.skala)) rysujPtaka(p);
+  // najpierw dalekie (małe) ziemniaki, potem bliskie
+  for (const p of [...latajace].sort((a, b) => a.skala - b.skala)) rysujCel(p);
   for (const b of baloniki) postaw(ctx, balon(b.rodzaj), b.x - k, b.y);
   rysujPsa();
   warstwa('przod');
@@ -807,10 +809,10 @@ function rysuj() {
         q.wielokat(gwiazda(9), '#ffd23f');
         q.wielokat(gwiazda(5), '#ffffff');
       })), x, c.y);
-    } else if (c.rodzaj === 'kask') postaw(ctx, obrazekKasku(), x, c.y);
+    } else if (c.rodzaj === 'garnek') postaw(ctx, obrazekGarnka(), x, c.y);
     else {
-      const macha = c.rodzaj === 'piorko' && Math.sin(c.zycie * 9 + c.vx) > 0;
-      kwadrat(ctx, x, c.y, macha ? 1.5 : 3.5, macha ? 3 : 1.5, c.kolor);
+      const macha = c.rodzaj === 'obierka' && Math.sin(c.zycie * 9 + c.vx) > 0;
+      plamka(ctx, x, c.y, macha ? 1.5 : 3.5, macha ? 3 : 1.5, c.kolor);
     }
   }
   for (const n of napisy) tekst(n.tekst, Math.max(34, Math.min(W - 34, n.x - k)), Math.max(48, n.y), n.kolor);
@@ -818,7 +820,7 @@ function rysuj() {
   if (stan === 'runda') {
     tekst(`${wyprawa() ? 'Etap' : 'Runda'} ${gracz().runda}`, W / 2, H * 0.3, '#ffd23f', 32);
     tekst(m.nazwa, W / 2, H * 0.3 + 19, '#ffffff', 20);
-    tekst(wyprawa() ? `Traf ${ilePotrzeba()} kaczek` : `Traf ${ilePotrzeba()} z ${poziom().celow}`, W / 2, H * 0.3 + 37, '#ffffff');
+    tekst(wyprawa() ? `Traf ${ilePotrzeba()} ${odmien(ilePotrzeba())}` : `Traf ${ilePotrzeba()} z ${poziom().celow}`, W / 2, H * 0.3 + 37, '#ffffff');
   } else if (stan === 'wynik') {
     const dobrze = zaliczone();
     tekst(!dobrze ? (wyprawa() ? 'Koniec czasu!' : 'Za mało!') : wyprawa() ? 'Etap zaliczony!' : premia ? 'Bezbłędnie!' : 'Brawo!', W / 2, H * 0.3, dobrze ? '#ffd23f' : '#ff9d8f', 32);
@@ -858,11 +860,11 @@ function odswiezPasek() {
   $('zegar').hidden = !wyprawa();
   if (wyprawa()) {
     $('ikony').textContent = `${naEtapie} z ${ilePotrzeba()}`;
-    $('podpis-trafien').textContent = 'Kaczki';
+    $('podpis-trafien').textContent = 'Ziemniaki';
     $('sekundy').textContent = Math.ceil(zostalo);
     $('zegar').classList.toggle('malo', zostalo <= 10);
   } else {
-    const lecace = stan === 'lot' ? ptaki.filter((p) => p.stan === 'leci').length : 0;
+    const lecace = stan === 'lot' ? latajace.filter((p) => p.stan === 'leci').length : 0;
     $('ikony').innerHTML = Array.from({ length: poziom().celow }, (_, i) => `<i class="${i < wyniki.length ? (wyniki[i] ? 'tak' : 'nie') : i < wyniki.length + lecace ? 'teraz' : ''}"></i>`).join('');
     $('podpis-trafien').textContent = `Potrzeba ${ilePotrzeba()}`;
   }

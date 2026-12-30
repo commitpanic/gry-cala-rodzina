@@ -26,7 +26,7 @@ Nic nie trzeba instalować: możesz też otworzyć plik `index.html` w przegląd
 | 🎄 Choinka Helenki | `choinka/` | Hela |
 | 🧩 Puzzle Helenki | `puzzle/` | Hela |
 | 🛷 Jazda Helenki | `jazda/` | Hela |
-| 🦆 Kwa! Kwa! Pudło! | `kaczki/` | Kuba |
+| 🥔 Fry! Fry! Fryteczki! | `ziemniaki/` | Kuba |
 
 ### Jak dodać nową grę
 
@@ -349,10 +349,10 @@ jazda/trasa.js         ← układanie i rysowanie drogi
 jazda/rysowanie.js     ← auto, sanki, ozdoby, meble i krople
 jazda/dzwieki.js       ← dźwięki i mowa
 jazda/muzyka.js        ← melodie zapisane literkami
-kaczki/gra.js          ← Kwa! Kwa! Pudło! (ustawienia, punkty i zasady)
-kaczki/rysowanie.js    ← kaczki, pies i niespodzianki
-kaczki/plansze.js      ← krajobrazy i kolejność etapów
-kaczki/dzwieki.js      ← dźwięki jak ze starej konsoli
+ziemniaki/gra.js       ← Fry! Fry! Fryteczki! (ustawienia, punkty i zasady)
+ziemniaki/rysowanie.js ← ziemniaki, pies i niespodzianki
+ziemniaki/plansze.js   ← krajobrazy i kolejność etapów
+ziemniaki/dzwieki.js   ← dźwięki jak ze starej konsoli
 ```
 
 W grze „Na ratunek!” możesz sam narysować etap: otwórz `ratunek/poziomy.js`, zmień literki na mapie (na górze pliku jest legenda: `#` ziemia, `o` moneta, `g` glutek…) i odśwież stronę.
@@ -519,25 +519,26 @@ Przy sankach gra „Jingle Bells” z dzwoneczkami, a przy aucie skoczna wyścig
 
 Ozdoby, ceny, przeszkody i prędkości zmienisz w `jazda/wyposazenie.js`. Zapis: `localStorage` pod kluczem `jazda-helenki-zapis`.
 
-## 🦆 Kwa! Kwa! Pudło!
+## 🥔 Fry! Fry! Fryteczki!
 
-Strzelanie do kaczek w stylu gier z Pegasusa. Kaczkom nic się nie dzieje: trafione robią zdziwioną minę i opadają na spadochronach, a pies Łatek je łapie. Jak spudłujesz, Łatek się śmieje! Pomysł: Kuba.
+Strzelanie do latających ziemniaków w stylu gier z Pegasusa. Ziemniakom nic się nie dzieje: trafione robią zdziwioną minę i opadają na spadochronach, a pies Łatek je łapie. Jak spudłujesz, Łatek się śmieje! Pomysł: Kuba.
 
 | Tryb | Zasady |
 |---|---|
-| **Wyprawa** | dużo kaczek naraz na szerokiej łące, trzeba przeładowywać; traf tyle, ile trzeba, w 60 sekund, a przejdziesz na następną planszę |
-| **Klasyka** | kaczki wylatują falami, a po każdej fali zjawia się Łatek |
+| **Wyprawa** | dużo ziemniaków naraz na szerokiej łące, trzeba przeładowywać; traf tyle, ile trzeba, w 60 sekund, a przejdziesz na następną planszę |
+| **Klasyka** | ziemniaki wylatują falami, a po każdej fali zjawia się Łatek |
 | **Rzutki** | talerze lecą w dal i maleją; trafione daleko dają 2 razy więcej punktów |
 
-**Plansze:** Wiejska łąka, Jezioro o zachodzie, Góry zimą, Pustynia, Nocny las, Złota jesień i Rajska wyspa. Potem zaczynają się od początku, ale jest coraz trudniej: więcej kaczek, szybszy lot i większy cel.
+**Plansze:** Wiejska łąka, Jezioro o zachodzie, Góry zimą, Pustynia, Nocny las, Złota jesień i Rajska wyspa. Potem zaczynają się od początku, ale jest coraz trudniej: więcej ziemniaków, szybszy lot i większy cel.
 
-- **Normalny** od razu jest żwawy: w wyprawie lecą około 4 kaczki naraz i trzeba trafić 12, a w klasyce wylatują po 2 (później nawet po 4). **Łatwy**: mniej wolniejszych kaczek, większe pole trafienia i samo ładowanie. Każdy tryb i poziom ma osobny rekord.
-- W wyprawie małe kaczki w oddali są więcej warte, a na każdej planszy są 3 ukryte niespodzianki. Strzel na przykład w krowę!
+- **Normalny** od razu jest żwawy: w wyprawie lecą około 4 ziemniaki naraz i trzeba trafić 12, a w klasyce wylatują po 2 (później nawet po 4). **Łatwy**: mniej ziemniaków i wolniejszy lot, większe pole trafienia i samo ładowanie. Każdy tryb i poziom ma osobny rekord.
+- W wyprawie małe ziemniaki w oddali są więcej warte, a na każdej planszy są 3 ukryte niespodzianki. Strzel na przykład w krowę!
 - Każda sekunda, która zostanie na koniec etapu, to 20 punktów.
 - Może grać dwóch graczy na zmianę.
 - Seria bez pudła mnoży punkty: od 3 trafień ×2, od 6 trafień ×3.
-- Specjalne kaczki: **złota** (szybka, 500 punktów), **mała** i kaczka **w kasku** (trzeba trafić 2 razy).
-- Baloniki: czerwony daje 3 naboje, niebieski zwalnia kaczki.
+- Ziemniaki są zwykłe (100 punktów), obrane (150) i pieczone ze śmietaną (200).
+- Specjalne ziemniaki: **złoty** (szybki, 500 punktów), mała zwinna **frytka** i ziemniak **w garnku** na głowie (trzeba trafić 2 razy).
+- Baloniki: czerwony daje 3 naboje, niebieski zwalnia ziemniaki.
 
 | Sterowanie | Co robi |
 |---|---|
@@ -550,4 +551,4 @@ Strzelanie do kaczek w stylu gier z Pegasusa. Kaczkom nic się nie dzieje: trafi
 | `Q` | powrót do menu / do strony z grami |
 | `M` | wycisz dźwięk |
 
-Trudność zmienisz w `POZIOMY` w `kaczki/gra.js`, a krajobrazy w `kaczki/plansze.js`. Zapis: `localStorage` pod kluczem `kwa-pudlo-zapis`.
+Trudność zmienisz w `POZIOMY` w `ziemniaki/gra.js`, a krajobrazy w `ziemniaki/plansze.js`. Zapis: `localStorage` pod kluczem `kwa-pudlo-zapis`.
