@@ -521,7 +521,7 @@ Ozdoby, ceny, przeszkody i prędkości zmienisz w `jazda/wyposazenie.js`. Zapis:
 
 ## 🥔 Fry! Fry! Fryteczki!
 
-Strzelanie do latających ziemniaków w stylu gier z Pegasusa. Ziemniakom nic się nie dzieje: trafione robią zdziwioną minę i opadają na spadochronach, a pies Łatek je łapie. Jak spudłujesz, Łatek się śmieje! Pomysł: Kuba.
+Ziemniaki dostały skrzydeł! Traf je, zanim odlecą. Nic im się nie dzieje: trafione robią zdziwioną minę i opadają na spadochronach, a pies Łatek je łapie. Jak spudłujesz, Łatek się śmieje! Pomysł: Kuba.
 
 | Tryb | Zasady |
 |---|---|

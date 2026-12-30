@@ -1,7 +1,7 @@
 'use strict';
 
 // =====================================================
-//   FRY! FRY! FRYTECZKI! – strzelanie do latających ziemniaków jak na Pegasusie
+//   FRY! FRY! FRYTECZKI! – strzelanie do latających ziemniaków
 //   Pomysł: Kuba
 // =====================================================
 //
